@@ -1,0 +1,215 @@
+/* MIHx01 diagrams. Only tokens from src/styles/tokens.css are used, so every diagram follows the dark and light themes.
+   Visual language: schematic boxes with soft tone fills, orthogonal arrows with rounded corners,
+   Inter for labels, JetBrains Mono for addresses, bytes and values. */
+
+/* ---------- frame ---------- */
+.dg {
+  margin: var(--sp-6) 0;
+  padding: var(--sp-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+}
+.dg-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.dg-top-label { font: 500 var(--fs-sm)/1.4 var(--font-sans); color: var(--text-2); }
+.dg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  font-family: var(--font-sans);
+}
+.dg-cap {
+  margin-top: var(--sp-3);
+  font: 400 var(--fs-sm)/var(--lh-snug) var(--font-sans);
+  color: var(--text-3);
+}
+
+/* ---------- text ---------- */
+.dg-svg text { fill: var(--text); font-family: var(--font-sans); }
+.dg-svg text.dg-mono, .dg-svg .dg-mono text { font-family: var(--font-mono); }
+.dg-svg text.dg-sub { fill: var(--text-2); }
+.dg-svg text.dg-muted { fill: var(--text-3); }
+.dg-svg text.dg-strong { font-weight: 600; }
+.dg-svg text.dg-tx { fill: currentColor; }
+.dg-svg text.dg-inv { fill: var(--text-inverse); }
+
+/* ---------- tones: color drives arrows and tone text, rect rules drive boxes and cells ---------- */
+.t-neutral { color: var(--text-3); }
+.t-accent { color: var(--accent); }
+.t-teal { color: var(--teal); }
+.t-violet { color: var(--violet); }
+.t-amber { color: var(--amber); }
+.t-red { color: var(--red); }
+.t-green { color: var(--green); }
+.t-pink { color: var(--pink); }
+
+.dg-box > rect, .dg-cell > rect { stroke-width: 1.25; transition: fill var(--dur) var(--ease), stroke var(--dur) var(--ease), stroke-width var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+.dg-box.t-neutral > rect, .dg-cell.t-neutral > rect { fill: var(--surface-2); stroke: var(--border-strong); }
+.dg-box.t-accent > rect, .dg-cell.t-accent > rect { fill: var(--accent-soft); stroke: var(--accent); }
+.dg-box.t-teal > rect, .dg-cell.t-teal > rect { fill: var(--teal-soft); stroke: var(--teal); }
+.dg-box.t-violet > rect, .dg-cell.t-violet > rect { fill: var(--violet-soft); stroke: var(--violet); }
+.dg-box.t-amber > rect, .dg-cell.t-amber > rect { fill: var(--amber-soft); stroke: var(--amber); }
+.dg-box.t-red > rect, .dg-cell.t-red > rect { fill: var(--red-soft); stroke: var(--red); }
+.dg-box.t-green > rect, .dg-cell.t-green > rect { fill: var(--green-soft); stroke: var(--green); }
+.dg-box.t-pink > rect, .dg-cell.t-pink > rect { fill: var(--pink-soft); stroke: var(--pink); }
+
+/* plain surfaces: containers and lanes */
+.dg-box.t-plain > rect { fill: var(--surface); stroke: var(--border); }
+.dg-box.t-ghost > rect { fill: none; stroke: var(--border-strong); }
+.dg-lane > rect { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+.dg-lane.t-accent > rect { fill: var(--accent-soft); stroke: var(--accent); }
+.dg-lane.t-teal > rect { fill: var(--teal-soft); stroke: var(--teal); }
+.dg-lane.t-violet > rect { fill: var(--violet-soft); stroke: var(--violet); }
+.dg-lane.t-amber > rect { fill: var(--amber-soft); stroke: var(--amber); }
+.dg-lane.t-red > rect { fill: var(--red-soft); stroke: var(--red); }
+.dg-lane.t-green > rect { fill: var(--green-soft); stroke: var(--green); }
+.dg-lane.t-pink > rect { fill: var(--pink-soft); stroke: var(--pink); }
+.dg-lane.is-dashed > rect { stroke-dasharray: 6 5; }
+
+/* solid boxes: the one thing that is "current" */
+.dg-box.is-solid.t-neutral > rect, .dg-cell.is-solid.t-neutral > rect { fill: var(--text-2); }
+.dg-box.is-solid.t-accent > rect, .dg-cell.is-solid.t-accent > rect { fill: var(--accent); }
+.dg-box.is-solid.t-teal > rect, .dg-cell.is-solid.t-teal > rect { fill: var(--teal); }
+.dg-box.is-solid.t-violet > rect, .dg-cell.is-solid.t-violet > rect { fill: var(--violet); }
+.dg-box.is-solid.t-amber > rect, .dg-cell.is-solid.t-amber > rect { fill: var(--amber); }
+.dg-box.is-solid.t-red > rect, .dg-cell.is-solid.t-red > rect { fill: var(--red); }
+.dg-box.is-solid.t-green > rect, .dg-cell.is-solid.t-green > rect { fill: var(--green); }
+.dg-box.is-solid.t-pink > rect, .dg-cell.is-solid.t-pink > rect { fill: var(--pink); }
+.dg-box.is-solid text, .dg-cell.is-solid text { fill: var(--text-inverse); }
+
+.dg-box.is-dashed > rect, .dg-cell.is-dashed > rect { stroke-dasharray: 5 4; }
+.dg-box.is-active > rect, .dg-cell.is-active > rect { stroke-width: 2.5; }
+.is-dim { opacity: 0.32; transition: opacity var(--dur) var(--ease); }
+.dg-fade { transition: opacity var(--dur) var(--ease); }
+
+/* ---------- arrows and lines ---------- */
+.dg-arrow path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity var(--dur) var(--ease), stroke-width var(--dur) var(--ease); }
+.dg-arrow polygon { fill: currentColor; stroke: none; }
+.dg-arrow.is-dashed path { stroke-dasharray: 6 5; }
+.dg-arrow.is-active path { stroke-width: 2.8; }
+.dg-arrow .dg-arrow-bg, .dg-label-bg { fill: var(--bg-raised); stroke: none; }
+.dg-line { stroke: var(--border-strong); stroke-width: 1; fill: none; }
+.dg-line.is-dashed { stroke-dasharray: 4 4; }
+.dg-rule { stroke: var(--border); stroke-width: 1; fill: none; }
+.dg-boundary { stroke: var(--amber); stroke-width: 1.6; stroke-dasharray: 8 6; fill: none; }
+.dg-bracket { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.dg-cross { stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; }
+
+/* ---------- badges ---------- */
+.dg-badge > rect { stroke: none; }
+.dg-svg .dg-badge > rect.dg-label-bg { fill: var(--bg-raised); }
+.dg-badge.t-neutral > rect { fill: var(--surface-3); }
+.dg-badge.t-accent > rect { fill: var(--accent-soft); }
+.dg-badge.t-teal > rect { fill: var(--teal-soft); }
+.dg-badge.t-violet > rect { fill: var(--violet-soft); }
+.dg-badge.t-amber > rect { fill: var(--amber-soft); }
+.dg-badge.t-red > rect { fill: var(--red-soft); }
+.dg-badge.t-green > rect { fill: var(--green-soft); }
+.dg-badge.t-pink > rect { fill: var(--pink-soft); }
+.dg-badge text { fill: currentColor; font-weight: 600; }
+.dg-badge.t-neutral text { fill: var(--text-2); }
+
+/* ---------- moving parts (pointers, mapped images) ---------- */
+.dg-move { transition: transform var(--dur-slow) cubic-bezier(0.645, 0.045, 0.355, 1); }
+
+/* ---------- interactive parts ---------- */
+.dg-hot { cursor: pointer; outline: none; }
+.dg-hot .dg-ring { fill: none; stroke: none; stroke-width: 2; }
+.dg-hot:hover .dg-ring { stroke: var(--border-strong); }
+.dg-hot.is-on .dg-ring { stroke: var(--accent); }
+.dg-hot:focus-visible .dg-ring { stroke: var(--accent); stroke-width: 3; }
+.dg-hot:focus { outline: none; }
+
+/* ---------- explanation panel ---------- */
+.dg-explain {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  min-height: 72px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  font: 400 var(--fs-sm)/var(--lh-snug) var(--font-sans);
+  color: var(--text-2);
+}
+.dg-explain-title { margin: 0 0 var(--sp-1); font: 600 var(--fs-md)/1.3 var(--font-sans); color: var(--text); }
+.dg-explain code, .dg-step-text code { font-family: var(--font-mono); font-size: 0.92em; color: var(--text); }
+.dg-hint { margin-top: var(--sp-2); font: 400 var(--fs-xs)/1.4 var(--font-sans); color: var(--text-3); }
+
+/* ---------- step controls ---------- */
+.dg-steps { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3); }
+.dg-step-text {
+  min-height: 64px;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  font: 400 var(--fs-sm)/var(--lh-snug) var(--font-sans);
+  color: var(--text-2);
+}
+.dg-step-n { display: block; margin-bottom: 2px; font: 600 var(--fs-xs)/1.4 var(--font-sans); color: var(--text-3); }
+.dg-step-title { display: block; margin-bottom: 2px; font: 600 var(--fs-md)/1.3 var(--font-sans); color: var(--text); }
+.dg-step-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.dg-dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-3); transition: background var(--dur) var(--ease); }
+.dg-dot.is-done { background: var(--accent-soft); }
+.dg-dot.is-on { background: var(--accent); }
+.dg-steps .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- legend ---------- */
+.dg-legend { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); font: 400 var(--fs-xs)/1.4 var(--font-sans); color: var(--text-2); }
+.dg-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.dg-swatch { display: inline-block; width: 14px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; }
+.dg-swatch.is-line { height: 0; border-width: 2px 0 0; border-radius: 0; width: 18px; }
+.dg-swatch.is-dashed { border-style: dashed; }
+.dg-legend-item.t-neutral .dg-swatch { background: var(--surface-2); color: var(--border-strong); }
+.dg-legend-item.t-accent .dg-swatch { background: var(--accent-soft); }
+.dg-legend-item.t-teal .dg-swatch { background: var(--teal-soft); }
+.dg-legend-item.t-violet .dg-swatch { background: var(--violet-soft); }
+.dg-legend-item.t-amber .dg-swatch { background: var(--amber-soft); }
+.dg-legend-item.t-red .dg-swatch { background: var(--red-soft); }
+.dg-legend-item.t-green .dg-swatch { background: var(--green-soft); }
+.dg-legend-item.t-pink .dg-swatch { background: var(--pink-soft); }
+.dg-legend-item .dg-swatch.is-line { background: none; }
+.dg-legend-text { color: var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-box > rect, .dg-cell > rect, .dg-arrow path, .is-dim, .dg-fade, .dg-move, .dg-dot { transition: none; }
+}
+
+/* ---------- inside a lesson the host figure already shows the title, caption and text version ---------- */
+.diagram-body > .dg { margin: 0; padding: 0; background: none; border: 0; }
+.diagram-body .dg-cap { display: none; }
+
+/* ---------- small extras ---------- */
+.dg-svg .dg-fill-soft { fill: var(--surface); stroke: var(--border); }
+.dg-svg .dg-band { fill: var(--surface-2); stroke: none; }
+.dg-svg .dg-hl { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.dg-svg .dg-hl-amber { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.5; }
+.dg-svg .dg-hl-red { fill: var(--red-soft); stroke: var(--red); stroke-width: 1.5; }
+.dg-svg .dg-dot-mark { fill: currentColor; stroke: none; }
+.dg-svg .dg-tick { stroke: var(--text-3); stroke-width: 1; }
+.dg-svg .dg-node > circle, .dg-svg .dg-node > ellipse { stroke-width: 1.5; transition: fill var(--dur) var(--ease), stroke-width var(--dur) var(--ease); }
+.dg-svg .dg-node.t-neutral > circle, .dg-svg .dg-node.t-neutral > ellipse { fill: var(--surface-2); stroke: var(--border-strong); }
+.dg-svg .dg-node.t-accent > circle, .dg-svg .dg-node.t-accent > ellipse { fill: var(--accent-soft); stroke: var(--accent); }
+.dg-svg .dg-node.t-green > circle, .dg-svg .dg-node.t-green > ellipse { fill: var(--green-soft); stroke: var(--green); }
+.dg-svg .dg-node.t-amber > circle, .dg-svg .dg-node.t-amber > ellipse { fill: var(--amber-soft); stroke: var(--amber); }
+.dg-svg .dg-node.t-red > circle, .dg-svg .dg-node.t-red > ellipse { fill: var(--red-soft); stroke: var(--red); }
+.dg-svg .dg-node.t-violet > circle, .dg-svg .dg-node.t-violet > ellipse { fill: var(--violet-soft); stroke: var(--violet); }
+.dg-svg .dg-node.t-teal > circle, .dg-svg .dg-node.t-teal > ellipse { fill: var(--teal-soft); stroke: var(--teal); }
+.dg-svg .dg-node.is-active > circle, .dg-svg .dg-node.is-active > ellipse { stroke-width: 3; }
+.dg-svg .dg-gauge { fill: currentColor; stroke: none; }
+.dg-svg .dg-bar-bg { fill: var(--surface-2); stroke: var(--border); stroke-width: 1; }
+.dg-svg .dg-pc { fill: var(--accent); }
+.dg-svg .dg-pc-text { fill: var(--text-inverse); font-weight: 700; }
+.dg-svg .dg-strike { stroke: var(--red); stroke-width: 1.6; }
+.dg-svg .dg-focus-target { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-svg .dg-node > circle, .dg-svg .dg-node > ellipse { transition: none; }
+}
+.dg-svg .dg-hidden { display: none; }

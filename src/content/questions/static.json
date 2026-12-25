@@ -1,0 +1,2747 @@
+[
+  {
+    "id": "static-methodology-01",
+    "lesson": "static-methodology",
+    "tags": [
+      "hypothesis",
+      "strings",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "In `notes_sync.exe` you find the string `http://update.example.com/feed` and the import `InternetOpenUrlA`. How should this go into your evidence log?",
+    "options": [
+      "As proof that the file is malware",
+      "As irrelevant, because many programs use the internet",
+      "As proven behaviour",
+      "As a hypothesis to test in dynamic analysis"
+    ],
+    "answer": 3,
+    "why": [
+      "A download capability is not a verdict. Many normal programs download updates.",
+      "Agreeing clues are exactly what you should record. Ignoring them loses evidence.",
+      "Static analysis shows the potential. It does not prove that the code path runs.",
+      "Two agreeing clues make a good hypothesis. Dynamic analysis (FakeNet, DNS logs) can confirm it."
+    ],
+    "explain": "Static findings are facts (the bytes exist) and indicators (what they suggest). Behaviour is confirmed by running the sample or by reading the code that links the string to the call."
+  },
+  {
+    "id": "static-methodology-02",
+    "lesson": "static-methodology",
+    "tags": [
+      "triage",
+      "hash"
+    ],
+    "type": "mcq",
+    "prompt": "Which order of the first three triage steps is correct?",
+    "options": [
+      "Hash, upload, identify",
+      "Look up, identify, hash",
+      "Identify, hash, look up by hash",
+      "Strings, hash, identify"
+    ],
+    "answer": 2,
+    "why": [
+      "Uploading is not part of the safe workflow, and identification should come first.",
+      "You cannot look up a file before you have its hash.",
+      "Identify first (it decides the toolset), hash before you touch the file, then look up the hash.",
+      "Strings is useful but comes after the basic identification and hash."
+    ],
+    "explain": "Identify, hash, look up: cheap steps that decide everything that follows."
+  },
+  {
+    "id": "static-methodology-03",
+    "lesson": "static-methodology",
+    "tags": [
+      "opsec",
+      "hash"
+    ],
+    "type": "mcq",
+    "prompt": "A colleague gives you a sample from a customer incident. You want to know if it is already known. What do you do?",
+    "options": [
+      "Email it to an antivirus vendor without asking",
+      "Run it in a public online sandbox",
+      "Search its SHA-256 on a reputation service",
+      "Upload the file to a public scanner"
+    ],
+    "answer": 2,
+    "why": [
+      "Sharing a customer's sample needs permission.",
+      "A public sandbox is an upload too, with the same problems.",
+      "A hash search shares nothing new and tells you whether the file is known.",
+      "Uploading shares the file, which may contain customer data and may alert the attacker."
+    ],
+    "explain": "OPSEC rule: look up by hash, do not upload."
+  },
+  {
+    "id": "static-methodology-04",
+    "lesson": "static-methodology",
+    "tags": [
+      "evidence-log"
+    ],
+    "type": "multi",
+    "prompt": "Which of these lines are observations rather than interpretations? (choose all)",
+    "options": [
+      "The string at offset 0x4D34 reads http://update.example.com/feed",
+      "Injects code into explorer.exe",
+      "SHA-256 is 52d6e3de...",
+      "Imports CreateRemoteThread from KERNEL32.dll"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "why": [
+      "A string at a known offset is an observed fact.",
+      "This is an interpretation that needs dynamic proof.",
+      "A hash is a measured fact.",
+      "The presence of an import is an observed fact."
+    ],
+    "explain": "Keep observations and interpretations apart so others can verify your claims."
+  },
+  {
+    "id": "static-methodology-05",
+    "lesson": "static-methodology",
+    "tags": [
+      "packer",
+      "strings"
+    ],
+    "type": "mcq",
+    "prompt": "A sample shows only 14 random-looking strings and 6 imports. What does that mean for the rest of your static work?",
+    "options": [
+      "Static analysis is finished",
+      "Its strings and imports probably describe a packer stub, so check for packing first",
+      "The program does nothing",
+      "It is a .NET program"
+    ],
+    "answer": 1,
+    "why": [
+      "You still check entropy and sections, and may unpack to continue.",
+      "Few strings and few imports are classic packing indicators. The real program is hidden in the payload.",
+      "Little visible content does not mean little behaviour.",
+      ".NET files have many readable names and strings in their metadata."
+    ],
+    "explain": "When a file is packed, re-run strings and imports on the unpacked code."
+  },
+  {
+    "id": "static-methodology-06",
+    "lesson": "static-methodology",
+    "tags": [
+      "hypothesis",
+      "persistence"
+    ],
+    "type": "mcq",
+    "prompt": "Hypothesis H2: the sample adds itself to `Software\\Microsoft\\Windows\\CurrentVersion\\Run` (string plus the import `RegSetValueExA`). Which dynamic test fits best?",
+    "options": [
+      "Computing the imphash",
+      "Regshot before and after, plus a Procmon RegSetValue filter",
+      "Running strings again",
+      "Wireshark capture only"
+    ],
+    "answer": 1,
+    "why": [
+      "imphash compares builds, it does not test behaviour.",
+      "Registry snapshots and registry events directly test a Run-key write.",
+      "Strings is static and cannot confirm behaviour.",
+      "Network capture does not show registry changes."
+    ],
+    "explain": "Each hypothesis names the dynamic test that can confirm or falsify it."
+  },
+  {
+    "id": "static-methodology-07",
+    "lesson": "static-methodology",
+    "tags": [
+      "opsec",
+      "tools"
+    ],
+    "type": "mcq",
+    "prompt": "Which identification tool should you only use inside the analysis VM because some of its plugins may run the sample?",
+    "options": [
+      "certutil",
+      "Exeinfo PE",
+      "HxD",
+      "PE-bear"
+    ],
+    "answer": 1,
+    "why": [
+      "certutil only reads the file to hash it.",
+      "Some Exeinfo PE plugins execute the file to detect the packer.",
+      "HxD only reads bytes.",
+      "PE-bear parses headers without running the file."
+    ],
+    "explain": "Static does not always mean safe: know which tools execute code."
+  },
+  {
+    "id": "static-methodology-08",
+    "lesson": "static-methodology",
+    "tags": [
+      "import",
+      "dynamic-resolution"
+    ],
+    "type": "mcq",
+    "prompt": "Strings show `WinExec` and `kernel32.dll`, but the import table holds only `LoadLibraryA`, `GetProcAddress` and `ExitProcess`. What is the most likely explanation?",
+    "options": [
+      "The file is a .NET assembly",
+      "Functions are resolved at runtime",
+      "WinExec is imported by ordinal",
+      "The strings are from a resource icon"
+    ],
+    "answer": 1,
+    "why": [
+      "A .NET file would import only mscoree.dll.",
+      "Function names as strings plus LoadLibraryA and GetProcAddress is the runtime-resolution pattern.",
+      "An ordinal import would still list kernel32.dll in the import table.",
+      "Icons do not contain API names."
+    ],
+    "explain": "What is missing is evidence too: names without imports point to dynamic resolution."
+  },
+  {
+    "id": "static-methodology-09",
+    "lesson": "static-methodology",
+    "tags": [
+      "ioc",
+      "opsec"
+    ],
+    "type": "mcq",
+    "prompt": "Which is a correctly defanged indicator for a shared report?",
+    "options": [
+      "update example com",
+      "hxxp://update[.]example[.]com/feed",
+      "<a href=\"http://update.example.com\">link</a>",
+      "http://update.example.com/feed"
+    ],
+    "answer": 1,
+    "why": [
+      "This loses the exact value.",
+      "hxxp and [.] stop the link from being clickable while staying readable.",
+      "This makes it even easier to click.",
+      "This is still a live, clickable link."
+    ],
+    "explain": "Defang indicators in notes and reports so nobody visits them by accident."
+  },
+  {
+    "id": "file-identification-01",
+    "lesson": "file-identification",
+    "tags": [
+      "magic-bytes"
+    ],
+    "type": "mcq",
+    "prompt": "A file named `scan.png` starts with these bytes. What is it?",
+    "code": "25 50 44 46 2D 31 2E 37 0A 25",
+    "options": [
+      "A ZIP archive",
+      "A Windows program",
+      "A PDF document",
+      "A PNG image"
+    ],
+    "answer": 2,
+    "why": [
+      "A ZIP starts with 50 4B 03 04.",
+      "A PE starts with 4D 5A.",
+      "25 50 44 46 2D is %PDF-.",
+      "A PNG starts with 89 50 4E 47 0D 0A 1A 0A."
+    ],
+    "explain": "Content, not the name, decides the type."
+  },
+  {
+    "id": "file-identification-02",
+    "lesson": "file-identification",
+    "tags": [
+      "magic-bytes",
+      "extension"
+    ],
+    "type": "mcq",
+    "prompt": "`holiday_photo.jpg` starts with `4D 5A 90 00`. What do you conclude?",
+    "options": [
+      "It is a JPEG with a damaged header",
+      "It is a BMP image",
+      "It is a Windows PE disguised as an image",
+      "It is a ZIP archive"
+    ],
+    "answer": 2,
+    "why": [
+      "A damaged JPEG would not start with exactly MZ.",
+      "BMP starts with 42 4D (BM).",
+      "MZ is the PE (DOS header) signature. JPEG would be FF D8 FF.",
+      "ZIP starts with 50 4B."
+    ],
+    "explain": "Confirm by following e_lfanew at 0x3C to PE\\0\\0."
+  },
+  {
+    "id": "file-identification-03",
+    "lesson": "file-identification",
+    "tags": [
+      "dos-header",
+      "e-lfanew"
+    ],
+    "type": "input",
+    "prompt": "The 4 bytes at offset `0x3C` of a file are `08 01 00 00`. At which file offset should `PE\\0\\0` be (hex)?",
+    "accept": [
+      "0x108"
+    ],
+    "format": "hex",
+    "explain": "e_lfanew is little-endian: 08 01 00 00 is 0x00000108."
+  },
+  {
+    "id": "file-identification-04",
+    "lesson": "file-identification",
+    "tags": [
+      "extension",
+      "magic-bytes"
+    ],
+    "type": "mcq",
+    "prompt": "You rename `report.docx` to `report.pdf`. What happens?",
+    "options": [
+      "The file is converted to a PDF",
+      "The magic bytes change to 25 50 44 46",
+      "Its SHA-256 changes",
+      "The bytes still start with 50 4B 03 04, and a PDF reader will fail to open it"
+    ],
+    "answer": 3,
+    "why": [
+      "No conversion happens on rename.",
+      "Magic bytes are content. Content does not change.",
+      "The hash depends on content only.",
+      "Renaming changes only the name. The content is still a ZIP-based DOCX."
+    ],
+    "explain": "Windows chooses the program by extension, but the content stays a DOCX."
+  },
+  {
+    "id": "file-identification-05",
+    "lesson": "file-identification",
+    "tags": [
+      "magic-bytes",
+      "zip"
+    ],
+    "type": "multi",
+    "prompt": "Which file types start with the ZIP signature `50 4B 03 04`? (choose all)",
+    "options": [
+      "JAR",
+      "APK",
+      "DOCX",
+      "Legacy DOC (Word 97-2003)"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "JAR is a ZIP of Java classes.",
+      "APK is a ZIP of an Android app.",
+      "DOCX is a ZIP with an Office layout.",
+      "Legacy DOC is an OLE compound file (D0 CF 11 E0)."
+    ],
+    "explain": "Containers share the ZIP magic. The names inside tell you which kind."
+  },
+  {
+    "id": "file-identification-06",
+    "lesson": "file-identification",
+    "tags": [
+      "double-extension"
+    ],
+    "type": "mcq",
+    "prompt": "With extensions hidden, Explorer shows `invoice.pdf` with a PDF icon. `dir` shows `invoice.pdf.exe`. What happens on double-click?",
+    "options": [
+      "A program runs",
+      "Windows asks which program to use",
+      "The PDF reader opens it",
+      "Nothing, Windows blocks double extensions"
+    ],
+    "answer": 0,
+    "why": [
+      "The last extension is .exe, so Explorer runs it. The icon is just a resource.",
+      ".exe has a known handler, so Windows does not ask.",
+      "The real extension is .exe, not .pdf.",
+      "Windows does not block double extensions."
+    ],
+    "explain": "Always read the full name in the command line."
+  },
+  {
+    "id": "file-identification-07",
+    "lesson": "file-identification",
+    "tags": [
+      "carving",
+      "e-lfanew"
+    ],
+    "type": "input",
+    "prompt": "Searching a file finds `MZ` at offset `0x8A40`. The dword at `0x8A40 + 0x3C` is `0xE8`. At which offset must `PE\\0\\0` be for this to be an embedded PE (hex)?",
+    "accept": [
+      "0x8B28"
+    ],
+    "format": "hex",
+    "explain": "e_lfanew is relative to the start of the embedded PE: 0x8A40 + 0xE8 = 0x8B28."
+  },
+  {
+    "id": "file-identification-08",
+    "lesson": "file-identification",
+    "tags": [
+      "magic-bytes",
+      "ole"
+    ],
+    "type": "mcq",
+    "prompt": "A file starts with `D0 CF 11 E0 A1 B1 1A E1`. Which description fits?",
+    "options": [
+      "A RAR archive",
+      "A 7-Zip archive",
+      "An ELF program",
+      "An OLE compound file, such as a legacy Office document or an MSI"
+    ],
+    "answer": 3,
+    "why": [
+      "RAR starts with 52 61 72 21 1A 07.",
+      "7-Zip starts with 37 7A BC AF 27 1C.",
+      "ELF starts with 7F 45 4C 46.",
+      "This is the OLE compound file signature."
+    ],
+    "explain": "Legacy DOC, XLS, PPT and MSI are OLE containers."
+  },
+  {
+    "id": "file-identification-09",
+    "lesson": "file-identification",
+    "tags": [
+      "endianness",
+      "magic-bytes"
+    ],
+    "type": "input",
+    "prompt": "Code compares the first 16-bit word of a buffer with a constant to check for `MZ`. The bytes are `4D 5A` on x86. What constant does the `cmp` use (hex)?",
+    "accept": [
+      "0x5A4D"
+    ],
+    "format": "hex",
+    "explain": "Little-endian: the first byte 4D is the low byte, so the word is 0x5A4D."
+  },
+  {
+    "id": "hashing-01",
+    "lesson": "hashing",
+    "tags": [
+      "sha256"
+    ],
+    "type": "input",
+    "prompt": "How many hex characters does a SHA-256 hash have?",
+    "accept": [
+      "64"
+    ],
+    "format": "number",
+    "explain": "256 bits = 32 bytes = 64 hex characters."
+  },
+  {
+    "id": "hashing-02",
+    "lesson": "hashing",
+    "tags": [
+      "hash",
+      "extension"
+    ],
+    "type": "mcq",
+    "prompt": "You hash `invoice_viewer.exe`, rename it to `cache.bin` and move it to another folder. The new SHA-256 is:",
+    "options": [
+      "Different only if the extension changed",
+      "The same",
+      "Different only if the folder changed",
+      "Different"
+    ],
+    "answer": 1,
+    "why": [
+      "The extension is part of the name, not the content.",
+      "A hash is computed from content only.",
+      "The folder is not part of the content.",
+      "Name and path are file system metadata, not content."
+    ],
+    "explain": "Renaming or moving never changes a content hash."
+  },
+  {
+    "id": "hashing-03",
+    "lesson": "hashing",
+    "tags": [
+      "md5"
+    ],
+    "type": "input",
+    "prompt": "How many bits long is an MD5 hash?",
+    "accept": [
+      "128"
+    ],
+    "format": "number",
+    "explain": "MD5 is 128 bits = 16 bytes = 32 hex characters."
+  },
+  {
+    "id": "hashing-04",
+    "lesson": "hashing",
+    "tags": [
+      "hash"
+    ],
+    "type": "mcq",
+    "prompt": "A report lists the hash `955fdb82458aa6086d243e9e31619dfe75ba0159`. Which algorithm is it most likely?",
+    "options": [
+      "SHA-256",
+      "SHA-1",
+      "MD5",
+      "imphash"
+    ],
+    "answer": 1,
+    "why": [
+      "SHA-256 has 64 hex characters.",
+      "40 hex characters = 160 bits = SHA-1.",
+      "MD5 has 32 hex characters.",
+      "imphash is an MD5, so it has 32 hex characters."
+    ],
+    "explain": "Count the characters: 32, 40 or 64."
+  },
+  {
+    "id": "hashing-05",
+    "lesson": "hashing",
+    "tags": [
+      "avalanche-effect"
+    ],
+    "type": "mcq",
+    "prompt": "You change one character in a file. Roughly how much of its SHA-256 changes?",
+    "options": [
+      "Nothing, if the size stays the same",
+      "Only the last few hex characters",
+      "One bit",
+      "About half of the bits"
+    ],
+    "answer": 3,
+    "why": [
+      "Size is irrelevant. Content decides.",
+      "The change is spread over the whole hash.",
+      "Good hashes never change only one bit for a small edit.",
+      "The avalanche effect spreads any change over the whole output."
+    ],
+    "explain": "That is why two hashes say nothing about how similar two files are."
+  },
+  {
+    "id": "hashing-06",
+    "lesson": "hashing",
+    "tags": [
+      "imphash",
+      "packer"
+    ],
+    "type": "mcq",
+    "prompt": "Twenty unrelated samples share the same imphash, and all have sections `UPX0` and `UPX1`. What is the best explanation?",
+    "options": [
+      "imphash is broken for 32-bit files",
+      "They are identical files",
+      "They are the same malware family",
+      "They are packed with the same packer, whose stub has the same small import list"
+    ],
+    "answer": 3,
+    "why": [
+      "imphash works on 32-bit files. It just measures the visible imports.",
+      "Identical files would share their SHA-256, not only imphash.",
+      "Shared stub imports do not prove a shared payload.",
+      "A packer stub's imports are the same for every packed file."
+    ],
+    "explain": "Unpack before comparing imphash values."
+  },
+  {
+    "id": "hashing-07",
+    "lesson": "hashing",
+    "tags": [
+      "hashing",
+      "tools"
+    ],
+    "type": "mcq",
+    "prompt": "You run `certutil -hashfile sample.exe` with no algorithm. Which hash do you get?",
+    "options": [
+      "SHA-1",
+      "MD5",
+      "SHA-256",
+      "imphash"
+    ],
+    "answer": 0,
+    "why": [
+      "certutil defaults to SHA-1.",
+      "Name MD5 explicitly to get it.",
+      "Name SHA256 explicitly to get it.",
+      "certutil does not compute imphash."
+    ],
+    "explain": "Get-FileHash defaults to SHA-256, certutil to SHA-1."
+  },
+  {
+    "id": "hashing-08",
+    "lesson": "hashing",
+    "tags": [
+      "md5"
+    ],
+    "type": "mcq",
+    "prompt": "Your tool reports MD5 `d41d8cd98f00b204e9800998ecf8427e` for a sample. What happened?",
+    "options": [
+      "You hashed an empty file",
+      "The tool used SHA-1",
+      "The sample is a well-known malware",
+      "The sample is packed"
+    ],
+    "answer": 0,
+    "why": [
+      "This is the MD5 of zero bytes. Check the path or the copy.",
+      "It has 32 hex characters, so it is MD5.",
+      "It is the hash of empty input, not of a sample.",
+      "Packing does not produce this value."
+    ],
+    "explain": "Know the empty-input hashes so you notice bad copies."
+  },
+  {
+    "id": "hashing-09",
+    "lesson": "hashing",
+    "tags": [
+      "hash",
+      "disassembler"
+    ],
+    "type": "mcq",
+    "prompt": "A function initialises five dwords: `67452301h`, `0EFCDAB89h`, `98BADCFEh`, `10325476h`, `0C3D2E1F0h`. Which algorithm does it probably implement?",
+    "options": [
+      "SHA-256",
+      "FNV-1a",
+      "SHA-1",
+      "MD5"
+    ],
+    "answer": 2,
+    "why": [
+      "SHA-256 starts with 0x6A09E667, 0xBB67AE85 and others.",
+      "FNV-1a uses 0x811C9DC5 and 0x01000193.",
+      "SHA-1 uses MD5's four start values plus the fifth 0xC3D2E1F0.",
+      "MD5 uses only the first four."
+    ],
+    "explain": "Known constants identify algorithms before you read the loop."
+  },
+  {
+    "id": "hashing-10",
+    "lesson": "hashing",
+    "tags": [
+      "md5",
+      "collision"
+    ],
+    "type": "multi",
+    "prompt": "Why should MD5 not be used to decide that a file is trusted (for example on an allow list)? (choose all)",
+    "options": [
+      "MD5 is too long to store",
+      "An attacker could prepare two files with the same MD5",
+      "MD5 changes when the file is renamed",
+      "Practical MD5 collisions exist"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "why": [
+      "MD5 is short, 16 bytes.",
+      "With a collision, a harmless and a harmful file can share one MD5.",
+      "No hash depends on the file name.",
+      "Collisions have been practical since 2004."
+    ],
+    "explain": "Use SHA-256 for trust decisions. MD5 is fine as a quick label for a file you already hold."
+  },
+  {
+    "id": "strings-analysis-01",
+    "lesson": "strings-analysis",
+    "tags": [
+      "strings",
+      "utf-16le"
+    ],
+    "type": "mcq",
+    "prompt": "On Linux, `strings -n 6 sample.exe` shows no registry paths, but Explorer-style text is expected. What should you run?",
+    "options": [
+      "strings -t x sample.exe",
+      "xxd sample.exe | head",
+      "strings -a -n 6 -e l sample.exe",
+      "strings -n 20 sample.exe"
+    ],
+    "answer": 2,
+    "why": [
+      "-t x only adds offsets.",
+      "A hex dump of the start will not list strings.",
+      "-e l searches 16-bit little-endian (UTF-16LE) strings, the Windows wide format.",
+      "A longer minimum still searches only ASCII."
+    ],
+    "explain": "Linux strings skips wide strings unless asked."
+  },
+  {
+    "id": "strings-analysis-02",
+    "lesson": "strings-analysis",
+    "tags": [
+      "utf-16le",
+      "encodings"
+    ],
+    "type": "mcq",
+    "prompt": "Which encoding are these bytes?",
+    "code": "43 00 3A 00 5C 00 55 00 73 00 65 00 72 00 73 00 5C 00 50 00 75 00 62 00 6C 00 69 00 63 00",
+    "options": [
+      "ASCII",
+      "Base64",
+      "UTF-16LE",
+      "UTF-8 with BOM"
+    ],
+    "answer": 2,
+    "why": [
+      "ASCII would have no 00 between characters.",
+      "Base64 is printable text.",
+      "Each character is followed by 00: wide characters, low byte first.",
+      "UTF-8 has no 00 bytes for ASCII characters and a BOM is EF BB BF."
+    ],
+    "explain": "The text is C:\\Users\\Public. Run a wide strings pass to find such strings."
+  },
+  {
+    "id": "strings-analysis-03",
+    "lesson": "strings-analysis",
+    "tags": [
+      "stack-string",
+      "endianness"
+    ],
+    "type": "input",
+    "prompt": "Which 4 characters does this instruction write to the stack?",
+    "code": "mov dword ptr [ebp-10h], 6E69616Dh",
+    "accept": [
+      "main"
+    ],
+    "format": "text",
+    "explain": "0x6E69616D stored little-endian gives the bytes 6D 61 69 6E, which read 'main'."
+  },
+  {
+    "id": "strings-analysis-04",
+    "lesson": "strings-analysis",
+    "tags": [
+      "ioc",
+      "strings"
+    ],
+    "type": "multi",
+    "prompt": "Which strings are good network indicators for a detection rule? (choose all)",
+    "options": [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) NotesSync/2.1",
+      "%s",
+      "bad allocation",
+      "http://update.example.com/feed"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "why": [
+      "An unusual user agent is a strong network signature.",
+      "A format string alone is far too generic.",
+      "This is a C runtime message present in many programs.",
+      "A full URL is a direct network indicator."
+    ],
+    "explain": "Pick strings that are specific to the sample and visible on the network."
+  },
+  {
+    "id": "strings-analysis-05",
+    "lesson": "strings-analysis",
+    "tags": [
+      "strings",
+      "decoy"
+    ],
+    "type": "mcq",
+    "prompt": "Strings shows `MIH{this_is_the_flag}`. In the disassembler it has no cross-references. What is the best next step?",
+    "options": [
+      "Submit it immediately",
+      "Ignore all other strings",
+      "Assume the disassembler is broken",
+      "Treat it as a possible decoy and look at the code that prints the success message"
+    ],
+    "answer": 3,
+    "why": [
+      "It may be wrong, check where flags are actually used.",
+      "Other strings may lead to the real check.",
+      "Unreferenced data is common and not a tool error.",
+      "An unreferenced flag-like string may be planted. The real flag may be built at runtime."
+    ],
+    "explain": "Cross-references separate used strings from dead or decoy data."
+  },
+  {
+    "id": "strings-analysis-06",
+    "lesson": "strings-analysis",
+    "tags": [
+      "strings",
+      "tools"
+    ],
+    "type": "mcq",
+    "prompt": "Which Sysinternals strings option sets the minimum string length?",
+    "options": [
+      "-n",
+      "-u",
+      "-a",
+      "-o"
+    ],
+    "answer": 0,
+    "why": [
+      "-n sets the minimum length (default 3).",
+      "-u limits the search to Unicode.",
+      "-a limits the search to ASCII.",
+      "-o prints offsets."
+    ],
+    "explain": "Example: strings -nobanner -n 6 -o file.exe"
+  },
+  {
+    "id": "strings-analysis-07",
+    "lesson": "strings-analysis",
+    "tags": [
+      "pdb-path"
+    ],
+    "type": "mcq",
+    "prompt": "What does the string `C:\\Users\\dev42\\source\\repos\\loader\\Release\\loader.pdb` tell you?",
+    "options": [
+      "The program's install folder on the victim",
+      "The file the program will write",
+      "A registry key",
+      "A build path from the debug directory, with a user and project name that may help clustering"
+    ],
+    "answer": 3,
+    "why": [
+      "It describes where the program was built, not where it runs.",
+      "It is the debug symbol file path from the build machine.",
+      "It has no registry hive name.",
+      "PDB paths reveal the build environment. They can also be faked."
+    ],
+    "explain": "Record PDB paths, but do not treat them as proof of attribution."
+  },
+  {
+    "id": "strings-analysis-08",
+    "lesson": "strings-analysis",
+    "tags": [
+      "format-string"
+    ],
+    "type": "mcq",
+    "prompt": "Strings shows `id=%s&os=%d&av=%s`. What is it most likely?",
+    "options": [
+      "A registry value",
+      "A format string for data the program sends, with values filled in at runtime",
+      "A Base64 string",
+      "An encoded URL"
+    ],
+    "answer": 1,
+    "why": [
+      "It has no registry structure.",
+      "%s and %d are placeholders filled by sprintf-like functions. This one looks like an HTTP query.",
+      "It contains characters (% and &) outside the Base64 alphabet.",
+      "It is plain text, not encoded."
+    ],
+    "explain": "Format strings reveal exactly what data is collected, even if values are unknown statically."
+  },
+  {
+    "id": "strings-analysis-09",
+    "lesson": "strings-analysis",
+    "tags": [
+      "strings",
+      "process-explorer"
+    ],
+    "type": "mcq",
+    "prompt": "A URL appears in Process Explorer's Strings tab with the Memory option, but not with the Image option. What does this mean?",
+    "options": [
+      "It was built or decoded at runtime",
+      "It is part of the import table",
+      "It is in the file's .rdata section",
+      "Process Explorer has a bug"
+    ],
+    "answer": 0,
+    "why": [
+      "Image shows strings in the file. Memory-only strings were created while running.",
+      "Import names are in the file and appear in Image.",
+      "Then it would appear in the Image view too.",
+      "Different results are expected for runtime data."
+    ],
+    "explain": "Comparing file and memory strings is a quick way to find decoded data."
+  },
+  {
+    "id": "entropy-and-packing-01",
+    "lesson": "entropy-and-packing",
+    "tags": [
+      "entropy"
+    ],
+    "type": "input",
+    "prompt": "What is the entropy, in bits per byte, of the 8-byte block `ABCDABCD`?",
+    "accept": [
+      "2",
+      "2.0"
+    ],
+    "format": "number",
+    "explain": "Four values, each with probability 1/4: H = -4 x (1/4 x log2(1/4)) = 2."
+  },
+  {
+    "id": "entropy-and-packing-02",
+    "lesson": "entropy-and-packing",
+    "tags": [
+      "entropy"
+    ],
+    "type": "mcq",
+    "prompt": "DIE shows a section with entropy 7.96. What is the most likely content?",
+    "options": [
+      "Compressed or encrypted data",
+      "English text",
+      "Normal x86 code",
+      "Zero padding"
+    ],
+    "answer": 0,
+    "why": [
+      "Values close to 8 mean the bytes look random, typical for compression or encryption.",
+      "Text is about 4 to 5.",
+      "Code is about 5.5 to 6.5.",
+      "Zeros give 0."
+    ],
+    "explain": "High entropy is an indicator. Combine it with section, import and string checks."
+  },
+  {
+    "id": "entropy-and-packing-03",
+    "lesson": "entropy-and-packing",
+    "tags": [
+      "entropy",
+      "xor"
+    ],
+    "type": "mcq",
+    "prompt": "A 2 KB block of English text is XOR-encoded with a single-byte key. Its entropy is now:",
+    "options": [
+      "About the same as before, around 4 to 5",
+      "Exactly 0",
+      "Close to 8",
+      "Exactly 6"
+    ],
+    "answer": 0,
+    "why": [
+      "Single-byte XOR maps each byte value to one other value, so the histogram shape and the entropy stay the same.",
+      "0 needs a single repeated value.",
+      "Only real compression or encryption pushes it near 8.",
+      "There is no fixed result of 6."
+    ],
+    "explain": "That is why a low-entropy unreadable blob suggests simple encoding."
+  },
+  {
+    "id": "entropy-and-packing-04",
+    "lesson": "entropy-and-packing",
+    "tags": [
+      "packer",
+      "section"
+    ],
+    "type": "multi",
+    "prompt": "Which observations are packing indicators? (choose all)",
+    "options": [
+      "`.text` entropy 6.1 with 120 imports",
+      "AddressOfEntryPoint inside the last section",
+      "UPX0: SizeOfRawData 0, VirtualSize 0xF000",
+      "Imports: LoadLibraryA, GetProcAddress, VirtualProtect only"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "why": [
+      "Normal entropy and many imports describe an unpacked program.",
+      "Stubs are often appended as the last section.",
+      "An empty-on-disk section that is large in memory is where code is unpacked.",
+      "A tiny import list means the real imports are rebuilt at runtime."
+    ],
+    "explain": "Look for several indicators together."
+  },
+  {
+    "id": "entropy-and-packing-05",
+    "lesson": "entropy-and-packing",
+    "tags": [
+      "section",
+      "permissions",
+      "upx"
+    ],
+    "type": "mcq",
+    "prompt": "`UPX0` has Characteristics `0xE0000080`. What does it allow?",
+    "options": [
+      "Read, write and execute, and it holds uninitialised data",
+      "Nothing, it is discarded",
+      "Read and execute code only",
+      "Read-only initialised data"
+    ],
+    "answer": 0,
+    "why": [
+      "E = 8+4+2 = write+read+execute. 0x80 = uninitialised data.",
+      "Discardable is 0x02000000, which is not set.",
+      "That would be 0x60000020.",
+      "That would be 0x40000040."
+    ],
+    "explain": "An RWX empty section is a typical unpack target."
+  },
+  {
+    "id": "entropy-and-packing-06",
+    "lesson": "entropy-and-packing",
+    "tags": [
+      "packer",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "Why does a packed file have so few imports?",
+    "options": [
+      "The real import list is inside the compressed payload, and the stub rebuilds it at runtime",
+      "Packers remove all functionality",
+      "Windows hides imports of packed files",
+      "The imports are moved to the overlay"
+    ],
+    "answer": 0,
+    "why": [
+      "The stub needs only a few functions to load DLLs and resolve the rest.",
+      "The program keeps all its functionality after unpacking.",
+      "Windows does not hide anything. The table is simply small.",
+      "The overlay is not used for imports."
+    ],
+    "explain": "Re-check imports after unpacking."
+  },
+  {
+    "id": "entropy-and-packing-07",
+    "lesson": "entropy-and-packing",
+    "tags": [
+      "oep",
+      "packer"
+    ],
+    "type": "mcq",
+    "prompt": "While stepping a UPX stub in x32dbg you reach `popad` and soon a `jmp` to an address far away in the first section. What is that jump?",
+    "options": [
+      "A call to an import",
+      "The tail jump to the original entry point",
+      "The start of the stub",
+      "An exception handler"
+    ],
+    "answer": 1,
+    "why": [
+      "Imports are called through the IAT, not by a jmp into the first section.",
+      "UPX restores registers with popad and then jumps to the OEP in the unpacked section.",
+      "The stub started with pushad at the entry point.",
+      "This is normal control flow, not an exception."
+    ],
+    "explain": "A jump across sections to code that looks like compiler startup marks the OEP."
+  },
+  {
+    "id": "entropy-and-packing-08",
+    "lesson": "entropy-and-packing",
+    "tags": [
+      "upx"
+    ],
+    "type": "mcq",
+    "prompt": "DIE reports UPX and the section names are `UPX0`, `UPX1`, `.rsrc`. What do you try first?",
+    "options": [
+      "Delete the .rsrc section",
+      "Search the strings of the packed file for URLs",
+      "`upx -d -o unpacked.exe copy.exe` on a copy, then triage the result",
+      "Run the sample on your host"
+    ],
+    "answer": 2,
+    "why": [
+      "Editing sections breaks the file and solves nothing.",
+      "Packed strings mostly describe the stub.",
+      "The official tool unpacks standard UPX files. Work on a copy and hash the result.",
+      "Never run samples outside the lab."
+    ],
+    "explain": "If upx -d fails, the headers were probably modified on purpose."
+  },
+  {
+    "id": "entropy-and-packing-09",
+    "lesson": "entropy-and-packing",
+    "tags": [
+      "entropy"
+    ],
+    "type": "mcq",
+    "prompt": "Which data has entropy 8.0 even though it is completely predictable?",
+    "options": [
+      "The 256 bytes 00 01 02 ... FF in order",
+      "An English sentence",
+      "The text AAAA repeated",
+      "256 bytes of 00"
+    ],
+    "answer": 0,
+    "why": [
+      "Each byte value occurs once, so the histogram is flat. Entropy ignores order.",
+      "Text is about 4 to 5.",
+      "One value gives 0.",
+      "One value gives 0."
+    ],
+    "explain": "Entropy measures byte frequencies, not real randomness."
+  },
+  {
+    "id": "pe-overview-01",
+    "lesson": "pe-overview",
+    "tags": [
+      "coff-header",
+      "machine"
+    ],
+    "type": "mcq",
+    "prompt": "The Machine field bytes are `64 86`. Which debugger do you choose?",
+    "options": [
+      "Neither, it is an ARM image",
+      "x32dbg, it is a 32-bit image",
+      "Neither, it is a .NET image",
+      "x64dbg, it is a 64-bit image"
+    ],
+    "answer": 3,
+    "why": [
+      "ARM64 is 0xAA64.",
+      "32-bit x86 is 0x014C.",
+      "Machine does not say .NET. Directory 14 does.",
+      "Little-endian 64 86 = 0x8664 = AMD64."
+    ],
+    "explain": "Read multi-byte fields little-endian."
+  },
+  {
+    "id": "pe-overview-02",
+    "lesson": "pe-overview",
+    "tags": [
+      "characteristics",
+      "dll"
+    ],
+    "type": "mcq",
+    "prompt": "COFF Characteristics is `0x2102`. What is the file?",
+    "options": [
+      "A 64-bit EXE",
+      "A driver",
+      "A 32-bit DLL",
+      "A 32-bit EXE"
+    ],
+    "answer": 2,
+    "why": [
+      "64-bit images do not set 0x0100 and usually set 0x0020.",
+      "Drivers are recognised by Subsystem 1.",
+      "0x2000 DLL + 0x0100 32BIT_MACHINE + 0x0002 EXECUTABLE_IMAGE.",
+      "An EXE would not have 0x2000 set."
+    ],
+    "explain": "The DLL bit, not the extension, makes a file a DLL."
+  },
+  {
+    "id": "pe-overview-03",
+    "lesson": "pe-overview",
+    "tags": [
+      "coff-header",
+      "characteristics"
+    ],
+    "type": "input",
+    "prompt": "`e_lfanew` is `0xF0`. At which file offset is the 2-byte COFF Characteristics field (hex)?",
+    "accept": [
+      "0x106"
+    ],
+    "format": "hex",
+    "explain": "Signature 4 bytes + Characteristics at offset 18 (0x12) of the COFF header: 0xF0 + 4 + 0x12 = 0x106."
+  },
+  {
+    "id": "pe-overview-04",
+    "lesson": "pe-overview",
+    "tags": [
+      "optional-header"
+    ],
+    "type": "input",
+    "prompt": "`e_lfanew` is `0x100`. At which file offset does the optional header start (hex)?",
+    "accept": [
+      "0x118"
+    ],
+    "format": "hex",
+    "explain": "0x100 + 4 (signature) + 20 (COFF header) = 0x100 + 0x18 = 0x118."
+  },
+  {
+    "id": "pe-overview-05",
+    "lesson": "pe-overview",
+    "tags": [
+      "section-table"
+    ],
+    "type": "input",
+    "prompt": "`e_lfanew` is `0xE8` and SizeOfOptionalHeader is `0xE0`. Where does the section table start (hex)?",
+    "accept": [
+      "0x1E0"
+    ],
+    "format": "hex",
+    "explain": "0xE8 + 0x18 = 0x100 (optional header), + 0xE0 = 0x1E0."
+  },
+  {
+    "id": "pe-overview-06",
+    "lesson": "pe-overview",
+    "tags": [
+      "characteristics"
+    ],
+    "type": "multi",
+    "prompt": "Which flags are set in Characteristics `0x010F`? (choose all)",
+    "options": [
+      "DLL (0x2000)",
+      "LARGE_ADDRESS_AWARE (0x0020)",
+      "RELOCS_STRIPPED (0x0001)",
+      "EXECUTABLE_IMAGE (0x0002)",
+      "32BIT_MACHINE (0x0100)"
+    ],
+    "answer": [
+      2,
+      3,
+      4
+    ],
+    "why": [
+      "The top digit is 0, so no DLL bit.",
+      "The tens digit is 0, so 0x20 is not set.",
+      "0x...F includes 0x1.",
+      "0x...F includes 0x2.",
+      "The 1 in the hundreds digit is 0x100."
+    ],
+    "explain": "0x010F = 0x100 + 0x8 + 0x4 + 0x2 + 0x1. The 0x8 and 0x4 flags are the old symbol and line-number flags."
+  },
+  {
+    "id": "pe-overview-07",
+    "lesson": "pe-overview",
+    "tags": [
+      "timestamp"
+    ],
+    "type": "mcq",
+    "prompt": "A sample's TimeDateStamp is `0x2A425E19` (1992-06-19). What is the best interpretation?",
+    "options": [
+      "The sample was really built in 1992",
+      "The timestamp field is corrupt",
+      "A default value written by old Delphi linkers, not a real build date",
+      "The file is a .NET assembly"
+    ],
+    "answer": 2,
+    "why": [
+      "A modern sample with this value was not built in 1992.",
+      "The value is valid, just not meaningful.",
+      "This exact constant is a well-known Delphi default.",
+      "Timestamps do not tell you about .NET."
+    ],
+    "explain": "Compare the timestamp with the linker version and other timestamps."
+  },
+  {
+    "id": "pe-overview-08",
+    "lesson": "pe-overview",
+    "tags": [
+      "characteristics",
+      "dll-flip"
+    ],
+    "type": "input",
+    "prompt": "In a lab copy of a DLL with Characteristics `0x2102` you clear only the DLL flag. What is the new value (hex)?",
+    "accept": [
+      "0x0102"
+    ],
+    "format": "hex",
+    "explain": "0x2102 AND NOT 0x2000 = 0x0102. The bytes change from 02 21 to 02 01."
+  },
+  {
+    "id": "pe-overview-09",
+    "lesson": "pe-overview",
+    "tags": [
+      "dos-header"
+    ],
+    "type": "mcq",
+    "prompt": "Which DOS header fields does the modern Windows loader actually use?",
+    "options": [
+      "Only e_cblp and e_cp",
+      "All 64 bytes",
+      "e_magic and e_lfanew",
+      "None, it ignores the DOS header"
+    ],
+    "answer": 2,
+    "why": [
+      "Those are DOS page counts, ignored on Windows.",
+      "The other fields are for MS-DOS only.",
+      "It checks MZ and follows e_lfanew to the PE signature.",
+      "It needs e_lfanew to find the NT headers."
+    ],
+    "explain": "This is why data can hide in unused DOS header fields."
+  },
+  {
+    "id": "pe-overview-10",
+    "lesson": "pe-overview",
+    "tags": [
+      "optional-header",
+      "pe32-plus"
+    ],
+    "type": "mcq",
+    "prompt": "SizeOfOptionalHeader is `0xF0`. What does that suggest?",
+    "options": [
+      "A PE32 (32-bit) image",
+      "A corrupt image",
+      "A PE32+ (64-bit) image",
+      "A .NET image"
+    ],
+    "answer": 2,
+    "why": [
+      "PE32 uses 224 bytes (0xE0).",
+      "0xF0 is a standard value.",
+      "PE32+ optional headers are 240 bytes (0xF0).",
+      "Size does not indicate .NET."
+    ],
+    "explain": "Confirm with Magic 0x20B in the optional header."
+  },
+  {
+    "id": "pe-optional-header-01",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "entry-point",
+      "image-base"
+    ],
+    "type": "input",
+    "prompt": "ImageBase is `0x00400000` and AddressOfEntryPoint is `0x2A40`. At which VA does execution start without ASLR (hex)?",
+    "accept": [
+      "0x00402A40",
+      "0x402A40"
+    ],
+    "format": "hex",
+    "explain": "VA = ImageBase + RVA = 0x400000 + 0x2A40 = 0x402A40."
+  },
+  {
+    "id": "pe-optional-header-02",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "optional-header"
+    ],
+    "type": "mcq",
+    "prompt": "The optional header Magic is `0x20B`. What changes in the field layout compared with `0x10B`?",
+    "options": [
+      "Only the Subsystem values change",
+      "Section headers become 80 bytes",
+      "Nothing changes",
+      "ImageBase becomes 8 bytes, BaseOfData disappears, and data directories start at offset 112"
+    ],
+    "answer": 3,
+    "why": [
+      "Subsystem values are the same.",
+      "Section headers stay 40 bytes.",
+      "The layout differs, so tools must check Magic.",
+      "PE32+ widens ImageBase and stack/heap fields and removes BaseOfData."
+    ],
+    "explain": "Always read Magic before reading any later field."
+  },
+  {
+    "id": "pe-optional-header-03",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "dll-characteristics",
+      "aslr",
+      "dep"
+    ],
+    "type": "multi",
+    "prompt": "Which flags are set in DllCharacteristics `0x8160`? (choose all)",
+    "options": [
+      "HIGH_ENTROPY_VA (0x0020)",
+      "GUARD_CF (0x4000)",
+      "NX_COMPAT (0x0100)",
+      "DYNAMIC_BASE (0x0040)"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "why": [
+      "0x60 includes 0x20.",
+      "The top digit is 8 (0x8000 TERMINAL_SERVER_AWARE), not C, so 0x4000 is not set.",
+      "The hundreds digit 1 is 0x100.",
+      "0x60 = 0x40 + 0x20, so 0x40 is set."
+    ],
+    "explain": "0x8160 = 0x8000 + 0x0100 + 0x0040 + 0x0020."
+  },
+  {
+    "id": "pe-optional-header-04",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "subsystem"
+    ],
+    "type": "mcq",
+    "prompt": "Subsystem is 3. What do you expect when the program runs?",
+    "options": [
+      "It is a kernel driver",
+      "No window at all, it is a GUI program",
+      "It is an EFI application",
+      "A console window (CUI program)"
+    ],
+    "answer": 3,
+    "why": [
+      "Native is 1.",
+      "GUI is 2.",
+      "EFI applications use 10.",
+      "3 is IMAGE_SUBSYSTEM_WINDOWS_CUI."
+    ],
+    "explain": "Run console programs from cmd.exe so you can read their output."
+  },
+  {
+    "id": "pe-optional-header-05",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "size-of-image",
+      "section-alignment"
+    ],
+    "type": "input",
+    "prompt": "The last section has VirtualAddress `0xB000` and VirtualSize `0x1A4`. SectionAlignment is `0x1000`. What must SizeOfImage be (hex)?",
+    "accept": [
+      "0xC000"
+    ],
+    "format": "hex",
+    "explain": "0x1A4 rounded up to 0x1000 is 0x1000. 0xB000 + 0x1000 = 0xC000."
+  },
+  {
+    "id": "pe-optional-header-06",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "data-directory",
+      "dotnet"
+    ],
+    "type": "mcq",
+    "prompt": "Data directory 14 has RVA `0x2008`, size `0x48`. What should you do?",
+    "options": [
+      "Check the certificate",
+      "Rebuild the import table",
+      "Open the file in a .NET decompiler such as dnSpy or ILSpy",
+      "Look for TLS callbacks"
+    ],
+    "answer": 2,
+    "why": [
+      "The certificate is directory 4.",
+      "Nothing suggests broken imports.",
+      "Directory 14 is the CLR runtime header: this is a .NET assembly.",
+      "TLS is directory 9."
+    ],
+    "explain": "0x48 = 72 bytes, the size of IMAGE_COR20_HEADER."
+  },
+  {
+    "id": "pe-optional-header-07",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "certificate",
+      "data-directory"
+    ],
+    "type": "mcq",
+    "prompt": "Data directory 4 (certificate table) holds `0x00006800`, size `0x2A48`. How do you read the value 0x6800?",
+    "options": [
+      "As an ordinal",
+      "As a file offset, the signature data is not mapped into memory",
+      "As an RVA in .rdata",
+      "As a VA"
+    ],
+    "answer": 1,
+    "why": [
+      "Ordinals belong to exports.",
+      "The certificate directory is the one entry that uses a file offset.",
+      "Converting it as an RVA gives the wrong place.",
+      "It is not a memory address."
+    ],
+    "explain": "Here the signature starts right where the section data ends, at 0x6800."
+  },
+  {
+    "id": "pe-optional-header-08",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "data-directory"
+    ],
+    "type": "input",
+    "prompt": "In a PE32 file the optional header starts at `0x108`. At which file offset is the import directory entry (data directory 1) (hex)?",
+    "accept": [
+      "0x170"
+    ],
+    "format": "hex",
+    "explain": "Directories start at optional header + 96 (0x60) = 0x168. Each is 8 bytes, so index 1 is at 0x170."
+  },
+  {
+    "id": "pe-optional-header-09",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "aslr",
+      "dll-characteristics"
+    ],
+    "type": "mcq",
+    "prompt": "A 32-bit EXE has DllCharacteristics `0x0000` and ImageBase `0x00400000`. Compared with IDA, what addresses do you expect in x32dbg?",
+    "options": [
+      "Addresses only inside ntdll.dll",
+      "Completely random addresses on every run",
+      "The same addresses, because the image is not relocated by ASLR",
+      "Addresses shifted by exactly 0x1000"
+    ],
+    "answer": 2,
+    "why": [
+      "The image itself is mapped at its base.",
+      "Randomisation needs DYNAMIC_BASE.",
+      "Without DYNAMIC_BASE the loader keeps the preferred base when it is free.",
+      "There is no fixed shift."
+    ],
+    "explain": "With 0x40 set, subtract the real base and add 0x400000 to compare."
+  },
+  {
+    "id": "pe-optional-header-10",
+    "lesson": "pe-optional-header",
+    "tags": [
+      "entry-point",
+      "packer"
+    ],
+    "type": "mcq",
+    "prompt": "AddressOfEntryPoint is `0x15A30`. The sections are UPX0 (`0x1000` to `0x10000`), UPX1 (`0x10000` to `0x16000`) and .rsrc. What does this tell you?",
+    "options": [
+      "Execution starts in the last code section, a stub: a packing indicator",
+      "The entry point is in the resources",
+      "The entry point is outside the image",
+      "Execution starts in the first section, which is normal"
+    ],
+    "answer": 0,
+    "why": [
+      "0x15A30 is inside UPX1, where the stub and payload live.",
+      ".rsrc starts at 0x16000.",
+      "It falls inside UPX1.",
+      "It is not in UPX0."
+    ],
+    "explain": "Normal MSVC programs start in .text, the first section."
+  },
+  {
+    "id": "pe-sections-01",
+    "lesson": "pe-sections",
+    "tags": [
+      "section",
+      "permissions"
+    ],
+    "type": "mcq",
+    "prompt": "A section has Characteristics `0x60000020`. What can its bytes do when loaded?",
+    "options": [
+      "Be read and executed",
+      "Nothing, it is discarded",
+      "Be written only",
+      "Be read and written"
+    ],
+    "answer": 0,
+    "why": [
+      "0x40000000 read + 0x20000000 execute, 0x20 code.",
+      "0x02000000 discardable is not set.",
+      "Write is not set and read is.",
+      "No 0x80000000 write bit."
+    ],
+    "explain": "This is the normal .text value."
+  },
+  {
+    "id": "pe-sections-02",
+    "lesson": "pe-sections",
+    "tags": [
+      "section",
+      "permissions"
+    ],
+    "type": "mcq",
+    "prompt": "Which section typically has `0xC0000040`?",
+    "options": [
+      ".text",
+      ".data",
+      ".reloc",
+      ".rdata"
+    ],
+    "answer": 1,
+    "why": [
+      ".text is 0x60000020.",
+      "Read + write + initialised data: global variables.",
+      ".reloc is 0x42000040.",
+      ".rdata is 0x40000040, read-only."
+    ],
+    "explain": "C = 8 + 4 = write + read."
+  },
+  {
+    "id": "pe-sections-03",
+    "lesson": "pe-sections",
+    "tags": [
+      "section",
+      "permissions"
+    ],
+    "type": "input",
+    "prompt": "Compose the Characteristics value for a section that contains code and is readable, writable and executable (hex).",
+    "accept": [
+      "0xE0000020"
+    ],
+    "format": "hex",
+    "explain": "0x80000000 + 0x40000000 + 0x20000000 + 0x20 = 0xE0000020."
+  },
+  {
+    "id": "pe-sections-04",
+    "lesson": "pe-sections",
+    "tags": [
+      "reloc",
+      "section"
+    ],
+    "type": "mcq",
+    "prompt": "A section has `0x42000040`. Which description fits?",
+    "options": [
+      "Executable code",
+      "Read-only initialised data that may be discarded, typical for .reloc",
+      "Shared memory",
+      "Writable data"
+    ],
+    "answer": 1,
+    "why": [
+      "Execute (0x20000000) is not set.",
+      "4 = read, 2 in the next digit = 0x02000000 discardable, 0x40 initialised data.",
+      "Shared is 0x10000000, not set.",
+      "Write (0x80000000) is not set."
+    ],
+    "explain": "Relocations are only needed while loading."
+  },
+  {
+    "id": "pe-sections-05",
+    "lesson": "pe-sections",
+    "tags": [
+      "raw-size",
+      "file-alignment"
+    ],
+    "type": "input",
+    "prompt": "A section has VirtualSize `0x2A10`. FileAlignment is `0x200`. What is its SizeOfRawData if the whole content is stored (hex)?",
+    "accept": [
+      "0x2C00"
+    ],
+    "format": "hex",
+    "explain": "0x2A10 / 0x200 = 21.08, so 22 blocks of 0x200 = 0x2C00."
+  },
+  {
+    "id": "pe-sections-06",
+    "lesson": "pe-sections",
+    "tags": [
+      "section-alignment",
+      "virtual-size"
+    ],
+    "type": "input",
+    "prompt": "`.text` has VirtualAddress `0x1000` and VirtualSize `0x3A2C`. SectionAlignment is `0x1000`. Where does the next section start (RVA, hex)?",
+    "accept": [
+      "0x5000"
+    ],
+    "format": "hex",
+    "explain": "0x3A2C rounds up to 0x4000. 0x1000 + 0x4000 = 0x5000."
+  },
+  {
+    "id": "pe-sections-07",
+    "lesson": "pe-sections",
+    "tags": [
+      "overlay",
+      "section-table"
+    ],
+    "type": "input",
+    "prompt": "The last section of a file has PointerToRawData `0x7400` and SizeOfRawData `0x200`, and no other section ends later. The file is `0x9A00` bytes. How many bytes of overlay are there (hex)?",
+    "accept": [
+      "0x2400"
+    ],
+    "format": "hex",
+    "explain": "Sections end at 0x7400 + 0x200 = 0x7600. 0x9A00 - 0x7600 = 0x2400."
+  },
+  {
+    "id": "pe-sections-08",
+    "lesson": "pe-sections",
+    "tags": [
+      "data-section",
+      "bss"
+    ],
+    "type": "mcq",
+    "prompt": "`.data` has VirtualSize `0xF1C` and SizeOfRawData `0x400`. What is the best interpretation?",
+    "options": [
+      "The file is corrupt",
+      "The section is packed",
+      "Normal: the part after 0x400 is zero-filled uninitialised globals",
+      "The section is executable"
+    ],
+    "answer": 2,
+    "why": [
+      "This is valid and common.",
+      "A few KB of zero-fill is normal, not packing.",
+      "MSVC merges .bss into .data, so the tail exists only in memory, filled with zeros.",
+      "Size says nothing about permissions."
+    ],
+    "explain": "Only a large empty-on-disk section, especially an executable one, is the packer pattern."
+  },
+  {
+    "id": "pe-sections-09",
+    "lesson": "pe-sections",
+    "tags": [
+      "section",
+      "permissions",
+      "packer"
+    ],
+    "type": "multi",
+    "prompt": "Which section table entries are suspicious? (choose all)",
+    "options": [
+      ".text 0x60000020, entropy 6.2",
+      ".xcod 0xE0000060, entropy 7.8, contains the entry point",
+      ".rsrc 0x40000040 with icons",
+      "A section with SizeOfRawData 0, VirtualSize 0x20000, flags 0xE0000080"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "why": [
+      "Normal code section.",
+      "RWX code with high entropy at the entry point suggests a self-decrypting stub.",
+      "Normal resources.",
+      "Empty on disk, huge and RWX in memory: an unpack target."
+    ],
+    "explain": "Combine flags, sizes, entropy and the entry point location."
+  },
+  {
+    "id": "pe-sections-10",
+    "lesson": "pe-sections",
+    "tags": [
+      "section",
+      "permissions"
+    ],
+    "type": "mcq",
+    "prompt": "A section named `.rdata` has Characteristics `0xE0000040`. What does the loader do?",
+    "options": [
+      "Maps it read-only because of the name",
+      "Maps it readable, writable and executable, because it ignores section names",
+      "Refuses to load the file",
+      "Treats it as resources"
+    ],
+    "answer": 1,
+    "why": [
+      "Names are labels for humans and tools.",
+      "Only the flag bits decide permissions. E = write + read + execute.",
+      "This is valid, just suspicious.",
+      "Resources are found through data directory 2."
+    ],
+    "explain": "Never trust a section name."
+  },
+  {
+    "id": "rva-va-offsets-01",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "rva",
+      "file-offset"
+    ],
+    "type": "input",
+    "prompt": "Using this section table, what is the file offset of the entry point RVA `0x14B0` (hex)?",
+    "code": "ImageBase 0x00400000\nName     VirtualAddress  VirtualSize  PointerToRawData  SizeOfRawData\n.text    0x1000          0x3A2C       0x0400            0x3C00\n.rdata   0x5000          0x1D5E       0x4000            0x1E00\n.data    0x7000          0x0F1C       0x5E00            0x0400\n.rsrc    0x8000          0x01E0       0x6200            0x0200\n.reloc   0x9000          0x0318       0x6400            0x0400",
+    "accept": [
+      "0x8B0"
+    ],
+    "format": "hex",
+    "explain": "0x14B0 is in .text. 0x14B0 - 0x1000 + 0x400 = 0x8B0."
+  },
+  {
+    "id": "rva-va-offsets-02",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "va",
+      "file-offset"
+    ],
+    "type": "input",
+    "prompt": "IDA shows a string at VA `0x00405D34`. What is its file offset (hex)?",
+    "code": "ImageBase 0x00400000\nName     VirtualAddress  VirtualSize  PointerToRawData  SizeOfRawData\n.text    0x1000          0x3A2C       0x0400            0x3C00\n.rdata   0x5000          0x1D5E       0x4000            0x1E00\n.data    0x7000          0x0F1C       0x5E00            0x0400\n.rsrc    0x8000          0x01E0       0x6200            0x0200\n.reloc   0x9000          0x0318       0x6400            0x0400",
+    "accept": [
+      "0x4D34"
+    ],
+    "format": "hex",
+    "explain": "RVA = 0x405D34 - 0x400000 = 0x5D34, in .rdata. 0x5D34 - 0x5000 + 0x4000 = 0x4D34."
+  },
+  {
+    "id": "rva-va-offsets-03",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "file-offset",
+      "va"
+    ],
+    "type": "input",
+    "prompt": "A strings tool reports a hit at file offset `0x2210`. Which VA do you jump to in IDA (hex)?",
+    "code": "ImageBase 0x00400000\nName     VirtualAddress  VirtualSize  PointerToRawData  SizeOfRawData\n.text    0x1000          0x3A2C       0x0400            0x3C00\n.rdata   0x5000          0x1D5E       0x4000            0x1E00\n.data    0x7000          0x0F1C       0x5E00            0x0400\n.rsrc    0x8000          0x01E0       0x6200            0x0200\n.reloc   0x9000          0x0318       0x6400            0x0400",
+    "accept": [
+      "0x00402E10",
+      "0x402E10"
+    ],
+    "format": "hex",
+    "explain": "0x2210 is in .text raw (0x400 to 0x4000). RVA = 0x2210 - 0x400 + 0x1000 = 0x2E10. VA = 0x402E10."
+  },
+  {
+    "id": "rva-va-offsets-04",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "aslr",
+      "patching"
+    ],
+    "type": "input",
+    "prompt": "x32dbg shows the instruction at `0x00A31F27`. The Memory Map says the module base is `0x00A30000`. At which file offset do you patch (hex)?",
+    "code": "ImageBase 0x00400000\nName     VirtualAddress  VirtualSize  PointerToRawData  SizeOfRawData\n.text    0x1000          0x3A2C       0x0400            0x3C00\n.rdata   0x5000          0x1D5E       0x4000            0x1E00\n.data    0x7000          0x0F1C       0x5E00            0x0400\n.rsrc    0x8000          0x01E0       0x6200            0x0200\n.reloc   0x9000          0x0318       0x6400            0x0400",
+    "accept": [
+      "0x1327"
+    ],
+    "format": "hex",
+    "explain": "RVA = 0xA31F27 - 0xA30000 = 0x1F27, in .text. 0x1F27 - 0x1000 + 0x400 = 0x1327."
+  },
+  {
+    "id": "rva-va-offsets-05",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "rva",
+      "zero-fill"
+    ],
+    "type": "mcq",
+    "prompt": "What is the file offset of the global variable at VA `0x00407A10`?",
+    "code": "ImageBase 0x00400000\nName     VirtualAddress  VirtualSize  PointerToRawData  SizeOfRawData\n.text    0x1000          0x3A2C       0x0400            0x3C00\n.rdata   0x5000          0x1D5E       0x4000            0x1E00\n.data    0x7000          0x0F1C       0x5E00            0x0400\n.rsrc    0x8000          0x01E0       0x6200            0x0200\n.reloc   0x9000          0x0318       0x6400            0x0400",
+    "options": [
+      "0x7A10",
+      "0x5E10",
+      "0x6810",
+      "It has none: it lies in the zero-filled part of .data"
+    ],
+    "answer": 3,
+    "why": [
+      "An RVA is not a file offset.",
+      "This mixes up the shift.",
+      "0x7A10 - 0x7000 + 0x5E00 = 0x6810 ignores that the raw data ends at RVA 0x7400. 0x6810 is even past the end of the file (0x6800).",
+      "RVA 0x7A10 is in .data, but .data has only 0x400 raw bytes (RVA 0x7000 to 0x73FF)."
+    ],
+    "explain": "Always check RVA < VirtualAddress + SizeOfRawData before converting."
+  },
+  {
+    "id": "rva-va-offsets-06",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "rva",
+      "file-offset",
+      "resource"
+    ],
+    "type": "input",
+    "prompt": "A resource data entry has OffsetToData RVA `0x8040`. What is its file offset (hex)?",
+    "code": "ImageBase 0x00400000\nName     VirtualAddress  VirtualSize  PointerToRawData  SizeOfRawData\n.text    0x1000          0x3A2C       0x0400            0x3C00\n.rdata   0x5000          0x1D5E       0x4000            0x1E00\n.data    0x7000          0x0F1C       0x5E00            0x0400\n.rsrc    0x8000          0x01E0       0x6200            0x0200\n.reloc   0x9000          0x0318       0x6400            0x0400",
+    "accept": [
+      "0x6240"
+    ],
+    "format": "hex",
+    "explain": "0x8040 is in .rsrc. 0x8040 - 0x8000 + 0x6200 = 0x6240."
+  },
+  {
+    "id": "rva-va-offsets-07",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "file-offset",
+      "va"
+    ],
+    "type": "input",
+    "prompt": "A hex editor shows interesting bytes at file offset `0x5E40`. What is their VA (hex)?",
+    "code": "ImageBase 0x00400000\nName     VirtualAddress  VirtualSize  PointerToRawData  SizeOfRawData\n.text    0x1000          0x3A2C       0x0400            0x3C00\n.rdata   0x5000          0x1D5E       0x4000            0x1E00\n.data    0x7000          0x0F1C       0x5E00            0x0400\n.rsrc    0x8000          0x01E0       0x6200            0x0200\n.reloc   0x9000          0x0318       0x6400            0x0400",
+    "accept": [
+      "0x00407040",
+      "0x407040"
+    ],
+    "format": "hex",
+    "explain": "0x5E40 is in .data raw (0x5E00 to 0x6200). RVA = 0x5E40 - 0x5E00 + 0x7000 = 0x7040. VA = 0x407040."
+  },
+  {
+    "id": "rva-va-offsets-08",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "aslr",
+      "rva"
+    ],
+    "type": "mcq",
+    "prompt": "With ASLR, what changes between two runs of the same EXE?",
+    "options": [
+      "The ImageBase field in the file on disk",
+      "File offsets",
+      "VAs of its code and data",
+      "RVAs"
+    ],
+    "answer": 2,
+    "why": [
+      "The file on disk is not modified.",
+      "The file does not change.",
+      "The base changes, so every VA moves by the same delta.",
+      "RVAs are relative to the base and stay fixed."
+    ],
+    "explain": "Work with RVAs when comparing a debugger with a disassembler."
+  },
+  {
+    "id": "rva-va-offsets-09",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "relocation",
+      "aslr"
+    ],
+    "type": "input",
+    "prompt": "Code contains `push 405D34h` with a relocation entry. ImageBase is `0x00400000`, the image loads at `0x01230000`. Which value does the debugger show (hex)?",
+    "accept": [
+      "0x1235D34"
+    ],
+    "format": "hex",
+    "explain": "delta = 0x1230000 - 0x400000 = 0xE30000. 0x405D34 + 0xE30000 = 0x1235D34."
+  },
+  {
+    "id": "rva-va-offsets-10",
+    "lesson": "rva-va-offsets",
+    "tags": [
+      "file-offset",
+      "rva"
+    ],
+    "type": "mcq",
+    "prompt": "A student computes a file offset as `VA - ImageBase`. What did they actually compute?",
+    "options": [
+      "The correct file offset",
+      "The RVA, the section shift is still missing",
+      "The section's PointerToRawData",
+      "The VA"
+    ],
+    "answer": 1,
+    "why": [
+      "Only true if VirtualAddress equals PointerToRawData.",
+      "VA - ImageBase = RVA. For .text you still subtract 0xC00 here.",
+      "That is a section field, not a result.",
+      "They started from the VA."
+    ],
+    "explain": "offset = RVA - VirtualAddress + PointerToRawData."
+  },
+  {
+    "id": "imports-exports-01",
+    "lesson": "imports-exports",
+    "tags": [
+      "ordinal",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "An INT entry in a 32-bit file is `0x80000073`. What does it mean?",
+    "options": [
+      "Import by ordinal 115",
+      "Import by name, hint 0x73",
+      "Import by name, hint/name entry at RVA 0x80000073",
+      "End of the list"
+    ],
+    "answer": 0,
+    "why": [
+      "The top bit marks an ordinal. 0x73 = 115.",
+      "Hints belong to hint/name entries.",
+      "With the top bit set it is not an RVA.",
+      "The list ends with 0."
+    ],
+    "explain": "For WS2_32.dll, ordinal 115 is WSAStartup."
+  },
+  {
+    "id": "imports-exports-02",
+    "lesson": "imports-exports",
+    "tags": [
+      "iat",
+      "int"
+    ],
+    "type": "mcq",
+    "prompt": "In a memory dump of a running process, what does the IAT hold?",
+    "options": [
+      "Ordinals only",
+      "DLL names",
+      "RVAs of hint/name entries",
+      "Real addresses of the imported functions"
+    ],
+    "answer": 3,
+    "why": [
+      "Ordinals are resolved to addresses too.",
+      "DLL names are pointed to by the descriptor's Name field.",
+      "That is what the INT (and the IAT on disk) hold.",
+      "The loader overwrites each IAT slot with the function address."
+    ],
+    "explain": "The INT keeps the names, the IAT gets the addresses."
+  },
+  {
+    "id": "imports-exports-03",
+    "lesson": "imports-exports",
+    "tags": [
+      "injection",
+      "import"
+    ],
+    "type": "multi",
+    "prompt": "Which imports together form the classic remote-thread injection pattern? (choose all)",
+    "options": [
+      "VirtualAllocEx",
+      "GetSystemTimeAsFileTime",
+      "CreateRemoteThread",
+      "WriteProcessMemory"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "why": [
+      "Allocates memory in another process.",
+      "Reads the time, used by almost every program.",
+      "Starts a thread there.",
+      "Writes data there."
+    ],
+    "explain": "Only the combination, called from code, makes a strong hypothesis."
+  },
+  {
+    "id": "imports-exports-04",
+    "lesson": "imports-exports",
+    "tags": [
+      "dynamic-resolution",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "A program imports only `LoadLibraryA`, `GetProcAddress`, `VirtualAlloc` and `ExitProcess`. What is the best next step?",
+    "options": [
+      "Conclude it has no capabilities",
+      "Conclude it is a .NET program",
+      "Compute the imphash and stop",
+      "Check entropy and look for DLL and API names in strings or encoded data"
+    ],
+    "answer": 3,
+    "why": [
+      "Capabilities are just hidden.",
+      ".NET files import mscoree.dll.",
+      "imphash alone does not explain capabilities.",
+      "Tiny import lists mean packing or runtime resolution. Find out which."
+    ],
+    "explain": "Hidden imports need strings, code or dynamic analysis to recover."
+  },
+  {
+    "id": "imports-exports-05",
+    "lesson": "imports-exports",
+    "tags": [
+      "keylogging",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "Before `call ds:SetWindowsHookExA` the last push is `push 0Dh`. What does this suggest?",
+    "options": [
+      "A low-level keyboard hook (WH_KEYBOARD_LL, 13): possible keylogging",
+      "A network connection",
+      "A registry change",
+      "A mouse hook"
+    ],
+    "answer": 0,
+    "why": [
+      "The first argument (pushed last) is the hook type. 13 is WH_KEYBOARD_LL.",
+      "Hooks are not network functions.",
+      "Hooks do not touch the registry.",
+      "The low-level mouse hook is 14."
+    ],
+    "explain": "Arguments raise an import from possible to likely."
+  },
+  {
+    "id": "imports-exports-06",
+    "lesson": "imports-exports",
+    "tags": [
+      "export",
+      "ordinal"
+    ],
+    "type": "input",
+    "prompt": "Export directory: Base 1, AddressOfNames = [\"ServiceMain\", \"Start\"], AddressOfNameOrdinals = [1, 0], AddressOfFunctions = [0x1120, 0x1200, 0x1300]. What is the ordinal of `ServiceMain` (decimal)?",
+    "accept": [
+      "2"
+    ],
+    "format": "number",
+    "explain": "ServiceMain is names index 0. NameOrdinals[0] = 1. Ordinal = 1 + Base 1 = 2."
+  },
+  {
+    "id": "imports-exports-07",
+    "lesson": "imports-exports",
+    "tags": [
+      "export"
+    ],
+    "type": "input",
+    "prompt": "Same export directory. What is the RVA of `Start` (hex)?",
+    "accept": [
+      "0x1120"
+    ],
+    "format": "hex",
+    "explain": "Start is names index 1. NameOrdinals[1] = 0. AddressOfFunctions[0] = 0x1120."
+  },
+  {
+    "id": "imports-exports-08",
+    "lesson": "imports-exports",
+    "tags": [
+      "export",
+      "forwarder"
+    ],
+    "type": "mcq",
+    "prompt": "An export's function RVA lies inside the export directory's own RVA range. What is it?",
+    "options": [
+      "An ordinal-only export",
+      "A TLS callback",
+      "A forwarder string such as NTDLL.RtlAllocateHeap",
+      "Code of the function"
+    ],
+    "answer": 2,
+    "why": [
+      "Ordinal-only exports still point to code.",
+      "TLS callbacks are in the TLS directory.",
+      "The loader treats it as a pointer to a DLL.Function string and resolves that instead.",
+      "Code lives in .text, not inside the export directory."
+    ],
+    "explain": "Many forwarders to a similar DLL name can indicate DLL proxying."
+  },
+  {
+    "id": "imports-exports-09",
+    "lesson": "imports-exports",
+    "tags": [
+      "import",
+      "cross-reference"
+    ],
+    "type": "mcq",
+    "prompt": "`WriteProcessMemory` is imported, but IDA shows no cross-references to it. What is the correct conclusion?",
+    "options": [
+      "It is definitely used for injection",
+      "IDA failed, so the import is fake",
+      "The file must be packed",
+      "It is not called directly. It may be unused or called through a copied pointer, so check further"
+    ],
+    "answer": 3,
+    "why": [
+      "Presence is not use.",
+      "Unreferenced imports are common.",
+      "Packing is judged by other indicators.",
+      "No direct reference: search for reads of its IAT slot or treat it as weak evidence."
+    ],
+    "explain": "Imports suggest possibilities, references and arguments raise confidence."
+  },
+  {
+    "id": "imports-exports-10",
+    "lesson": "imports-exports",
+    "tags": [
+      "import-descriptor",
+      "rva"
+    ],
+    "type": "input",
+    "prompt": "An import descriptor in `.rdata` (VirtualAddress `0x5000`, PointerToRawData `0x4000`) has these bytes. At which file offset is the DLL name (hex)?",
+    "code": "F0 6A 00 00 00 00 00 00 00 00 00 00 20 6D 00 00 20 50 00 00",
+    "accept": [
+      "0x5D20"
+    ],
+    "format": "hex",
+    "explain": "Name is the dword at offset 12: 20 6D 00 00 = RVA 0x6D20. 0x6D20 - 0x5000 + 0x4000 = 0x5D20."
+  },
+  {
+    "id": "resources-tls-overlays-01",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "resource",
+      "dropper"
+    ],
+    "type": "mcq",
+    "prompt": "An RT_RCDATA resource of 48 KB starts with `4D 5A 90 00`. The file imports FindResourceA, LoadResource, LockResource, CreateFileA and WriteFile. What is the best hypothesis?",
+    "options": [
+      "It reads its version info",
+      "It drops an embedded PE to disk",
+      "It shows an icon",
+      "It is a .NET assembly"
+    ],
+    "answer": 1,
+    "why": [
+      "Version info is RT_VERSION.",
+      "MZ in RCDATA plus resource and file-writing APIs is the dropper pattern.",
+      "Icons are RT_ICON and do not start with MZ.",
+      "Nothing points to .NET."
+    ],
+    "explain": "Extract the resource, hash it and triage it as a new sample."
+  },
+  {
+    "id": "resources-tls-overlays-02",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "resource",
+      "rva"
+    ],
+    "type": "input",
+    "prompt": "A resource data entry has OffsetToData `0x9A60`. `.rsrc` has VirtualAddress `0x9000` and PointerToRawData `0x7400`. At which file offset does the data start (hex)?",
+    "accept": [
+      "0x7E60"
+    ],
+    "format": "hex",
+    "explain": "The data entry holds an RVA: 0x9A60 - 0x9000 + 0x7400 = 0x7E60."
+  },
+  {
+    "id": "resources-tls-overlays-03",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "tls-callback"
+    ],
+    "type": "mcq",
+    "prompt": "The TLS directory lists one callback. You put a breakpoint on the entry point only. What happens?",
+    "options": [
+      "The callback never runs under a debugger",
+      "The callback runs after main returns",
+      "The callback runs before your breakpoint is hit",
+      "The entry breakpoint is hit first, then the callback"
+    ],
+    "answer": 2,
+    "why": [
+      "Debuggers do not stop TLS callbacks from running.",
+      "Process-attach callbacks run at start.",
+      "The loader calls TLS callbacks with DLL_PROCESS_ATTACH before the entry point.",
+      "The order is the other way round."
+    ],
+    "explain": "Enable breaking on TLS callbacks in x32dbg."
+  },
+  {
+    "id": "resources-tls-overlays-04",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "tls-callback",
+      "va"
+    ],
+    "type": "input",
+    "prompt": "AddressOfCallBacks is the VA `0x00405D28`. ImageBase is `0x00400000`. `.rdata` has VirtualAddress `0x5000` and PointerToRawData `0x4000`. At which file offset is the callback array (hex)?",
+    "accept": [
+      "0x4D28"
+    ],
+    "format": "hex",
+    "explain": "TLS fields are VAs. RVA = 0x5D28. Offset = 0x5D28 - 0x5000 + 0x4000 = 0x4D28."
+  },
+  {
+    "id": "resources-tls-overlays-05",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "certificate"
+    ],
+    "type": "mcq",
+    "prompt": "A sample has a valid Authenticode signature from a company you have never heard of. What can you conclude?",
+    "options": [
+      "Who signed it and that it was not changed since signing, but not that it is safe",
+      "That its timestamp is fake",
+      "That it is safe to run",
+      "That it is malware"
+    ],
+    "answer": 0,
+    "why": [
+      "A signature proves signer and integrity only. Certificates are stolen or bought under false names.",
+      "The signature's countersigned time is actually a useful anchor.",
+      "Signed malware exists.",
+      "A signature is not evidence of malice either."
+    ],
+    "explain": "Judge behaviour, not the seal."
+  },
+  {
+    "id": "resources-tls-overlays-06",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "overlay"
+    ],
+    "type": "input",
+    "prompt": "Sections end at file offset `0xBA00`. The file is `0x12600` bytes. How large is the overlay (hex)?",
+    "accept": [
+      "0x6C00"
+    ],
+    "format": "hex",
+    "explain": "0x12600 - 0xBA00 = 0x6C00 bytes (27 KB)."
+  },
+  {
+    "id": "resources-tls-overlays-07",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "timestamp",
+      "rich-header"
+    ],
+    "type": "mcq",
+    "prompt": "The COFF timestamp says 2009, but the linker version is 14.38 and the Rich header lists a recent toolset. What is the best conclusion?",
+    "options": [
+      "The file was built in 2009",
+      "The file is a .NET assembly",
+      "The Rich header is always wrong",
+      "The timestamp was probably faked"
+    ],
+    "answer": 3,
+    "why": [
+      "The other metadata contradicts it.",
+      "Nothing here indicates .NET.",
+      "The Rich header is undocumented but usually reliable unless tampered with.",
+      "A 2009 build cannot use a toolset from many years later."
+    ],
+    "explain": "Compare several build artefacts and trust the consistent ones."
+  },
+  {
+    "id": "resources-tls-overlays-08",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "overlay",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "Which import sequence suggests the program reads its own overlay?",
+    "options": [
+      "LoadLibraryA, GetProcAddress",
+      "RegOpenKeyExA, RegQueryValueExA",
+      "GetModuleFileNameA, CreateFileA, SetFilePointer, ReadFile",
+      "FindResourceA, LoadResource"
+    ],
+    "answer": 2,
+    "why": [
+      "These resolve functions.",
+      "These read the registry.",
+      "It finds its own path, opens itself, seeks and reads: the overlay is not mapped, so it must read the file.",
+      "These read resources, which are mapped."
+    ],
+    "explain": "Overlays are ignored by the loader, so the program reads them as a file."
+  },
+  {
+    "id": "resources-tls-overlays-09",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "rich-header",
+      "xor"
+    ],
+    "type": "input",
+    "prompt": "The Rich key is `0x0DD56609`. An encoded entry dword is `0x0CD1E770`. What is the decoded comp.id (hex)?",
+    "accept": [
+      "0x1048179"
+    ],
+    "format": "hex",
+    "explain": "XOR with the key: 0x0CD1E770 XOR 0x0DD56609 = 0x01048179. Product ID 0x0104, build 0x8179 (33145)."
+  },
+  {
+    "id": "resources-tls-overlays-10",
+    "lesson": "resources-tls-overlays",
+    "tags": [
+      "manifest",
+      "resource"
+    ],
+    "type": "mcq",
+    "prompt": "The RT_MANIFEST contains `requestedExecutionLevel level=\"requireAdministrator\"`. What will you see in dynamic analysis?",
+    "options": [
+      "The program refuses to start in a VM",
+      "A UAC prompt asking for administrator rights when it starts",
+      "The program runs only as SYSTEM",
+      "Nothing, manifests are ignored"
+    ],
+    "answer": 1,
+    "why": [
+      "The manifest has no VM check.",
+      "Windows reads the manifest and asks for elevation.",
+      "Admin is not SYSTEM.",
+      "The manifest is used by the loader and shell."
+    ],
+    "explain": "Most normal tools use asInvoker."
+  },
+  {
+    "id": "managed-code-decompilation-01",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "dotnet",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "A PE imports only `mscoree.dll!_CorExeMain`. Which tool do you open first?",
+    "options": [
+      "HxD only",
+      "dnSpy or ILSpy",
+      "x32dbg",
+      "Resource Hacker"
+    ],
+    "answer": 1,
+    "why": [
+      "A hex editor will not show the logic.",
+      "It is a .NET EXE: a .NET decompiler gives near-source code.",
+      "Native debugging of the CLR is slow and unhelpful.",
+      "Resources are secondary."
+    ],
+    "explain": "Identify managed code in the first minute."
+  },
+  {
+    "id": "managed-code-decompilation-02",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "dotnet",
+      "data-directory"
+    ],
+    "type": "mcq",
+    "prompt": "Which data directory index points to the .NET CLR header?",
+    "options": [
+      "12",
+      "1",
+      "9",
+      "14"
+    ],
+    "answer": 3,
+    "why": [
+      "Index 12 is the IAT.",
+      "Index 1 is imports.",
+      "Index 9 is TLS.",
+      "Index 14 is the CLR runtime header."
+    ],
+    "explain": "Non-zero directory 14 means managed code."
+  },
+  {
+    "id": "managed-code-decompilation-03",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "decompiler",
+      "pseudocode"
+    ],
+    "type": "mcq",
+    "prompt": "How should you treat Ghidra's pseudocode of a native function?",
+    "options": [
+      "As always wrong",
+      "As the original source code",
+      "As only useful for .NET",
+      "As a useful reconstruction to verify against the assembly at key points"
+    ],
+    "answer": 3,
+    "why": [
+      "It is usually helpful and often right.",
+      "Native compilation loses names and structure.",
+      "Ghidra's decompiler is for native code.",
+      "Names, types and parameter counts are guesses. Check important decisions in the instructions."
+    ],
+    "explain": "The decompiler is a map. You check the important turns."
+  },
+  {
+    "id": "managed-code-decompilation-04",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "dotnet",
+      "in-memory-loading"
+    ],
+    "type": "mcq",
+    "prompt": "Decompiled C# contains `Assembly.Load(buffer)` where `buffer` is a `byte[]`. What does this mean?",
+    "options": [
+      "It prints a string",
+      "The program loads a DLL from System32",
+      "Another .NET assembly is loaded from memory, so find where buffer comes from",
+      "It reads a text file"
+    ],
+    "answer": 2,
+    "why": [
+      "Nothing is printed.",
+      "Loading by path would use a file name.",
+      "Loading from a byte array is an in-memory loader pattern.",
+      "No text file is involved."
+    ],
+    "explain": "Break after the buffer is ready, or decode its source statically."
+  },
+  {
+    "id": "managed-code-decompilation-05",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "java",
+      "magic-bytes"
+    ],
+    "type": "mcq",
+    "prompt": "A file starts with `CA FE BA BE`. Which tool fits?",
+    "options": [
+      "Resource Hacker",
+      "PE-bear",
+      "dnSpy",
+      "JD-GUI"
+    ],
+    "answer": 3,
+    "why": [
+      "Not a PE resource.",
+      "Not a PE.",
+      "dnSpy is for .NET.",
+      "CA FE BA BE is a Java class file. JD-GUI decompiles it."
+    ],
+    "explain": "A .jar (ZIP) of such classes opens in JD-GUI too."
+  },
+  {
+    "id": "managed-code-decompilation-06",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "dotnet",
+      "entry-point"
+    ],
+    "type": "mcq",
+    "prompt": "The entry point of a .NET EXE holds `FF 25 00 20 40 00`. What is it?",
+    "options": [
+      "The start of Main in IL",
+      "A TLS callback",
+      "A jmp through the IAT slot at 0x402000, which holds _CorExeMain",
+      "A packer stub"
+    ],
+    "answer": 2,
+    "why": [
+      "IL is not executed by the CPU.",
+      "TLS callbacks are listed in directory 9.",
+      "FF 25 is jmp dword ptr [addr]. The CLR takes over from _CorExeMain.",
+      "This 6-byte stub is standard for .NET."
+    ],
+    "explain": "The real entry is the metadata EntryPointToken (Main)."
+  },
+  {
+    "id": "managed-code-decompilation-07",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "decompiler",
+      "pseudocode"
+    ],
+    "type": "multi",
+    "prompt": "In which ways can native pseudocode be wrong? (choose all)",
+    "options": [
+      "Invented names such as local_10 that say nothing about purpose",
+      "It is always exact for optimised code",
+      "Wrong variable types",
+      "Wrong number of parameters"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "why": [
+      "Names are placeholders. You rename them.",
+      "Optimisation makes pseudocode harder, not exact.",
+      "Types are inferred from use.",
+      "Unknown calling conventions confuse parameter recovery."
+    ],
+    "explain": "Check the assembly whenever a decision matters."
+  },
+  {
+    "id": "managed-code-decompilation-08",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "calling-convention",
+      "cdecl"
+    ],
+    "type": "mcq",
+    "prompt": "After `call _strcmp` you see `add esp, 8`. What does this confirm?",
+    "options": [
+      "A cdecl call with two 4-byte arguments",
+      "A stdcall call with no arguments",
+      "A 64-bit call",
+      "A call that returns 8"
+    ],
+    "answer": 0,
+    "why": [
+      "In cdecl the caller removes the arguments: 2 x 4 = 8 bytes.",
+      "stdcall callees clean up with ret N.",
+      "64-bit code uses registers and a different stack layout.",
+      "The return value is in EAX."
+    ],
+    "explain": "Use this to check the decompiler's parameter count."
+  },
+  {
+    "id": "managed-code-decompilation-09",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "dotnet",
+      "native-aot"
+    ],
+    "type": "mcq",
+    "prompt": "DIE says .NET, but the file has no IL and no CLR directory, only a large native .text. What is it likely?",
+    "options": [
+      "An obfuscated IL assembly",
+      "A Native AOT compiled .NET program, analyse it with native tools",
+      "A Java program",
+      "A corrupt file"
+    ],
+    "answer": 1,
+    "why": [
+      "Obfuscated IL still has a CLR directory.",
+      "Native AOT compiles everything ahead of time, so there is no IL to decompile.",
+      "Java uses class files.",
+      "It is a valid native image."
+    ],
+    "explain": "Know the edge cases of managed code."
+  },
+  {
+    "id": "managed-code-decompilation-10",
+    "lesson": "managed-code-decompilation",
+    "tags": [
+      "dotnet",
+      "clr-flags"
+    ],
+    "type": "mcq",
+    "prompt": "The CLR header Flags are `0x00000003`. What do they say?",
+    "options": [
+      "Prefer 32-bit, Any CPU",
+      "IL only, and the assembly must run as 32-bit",
+      "Native entry point",
+      "Strong-name signed"
+    ],
+    "answer": 1,
+    "why": [
+      "32BITPREFERRED is 0x20000.",
+      "0x1 ILONLY + 0x2 32BITREQUIRED.",
+      "Native entry point is 0x10.",
+      "Strong-name signed is 0x8."
+    ],
+    "explain": "Use x86 tools for its runtime analysis."
+  },
+  {
+    "id": "obfuscation-indicators-01",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "xor",
+      "known-plaintext"
+    ],
+    "type": "input",
+    "prompt": "An encoded blob starts with `1E`. You expect the plain text to start with `M` (`0x4D`). What is the single-byte XOR key (hex)?",
+    "accept": [
+      "0x53"
+    ],
+    "format": "hex",
+    "explain": "key = encoded XOR plain = 0x1E XOR 0x4D = 0x53."
+  },
+  {
+    "id": "obfuscation-indicators-02",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "xor"
+    ],
+    "type": "input",
+    "prompt": "These 4 bytes were XOR-encoded with key `0x5A`. What is the plain text?",
+    "code": "32 2E 2E 2A",
+    "accept": [
+      "http"
+    ],
+    "format": "text",
+    "explain": "0x32^0x5A=0x68 h, 0x2E^0x5A=0x74 t, 0x2E^0x5A=0x74 t, 0x2A^0x5A=0x70 p."
+  },
+  {
+    "id": "obfuscation-indicators-03",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "base64"
+    ],
+    "type": "mcq",
+    "prompt": "A string starts with `aHR0cHM6Ly`. What does it most likely decode to?",
+    "options": [
+      "Text beginning with MZ",
+      "Random binary data",
+      "A registry path",
+      "Text beginning with https://"
+    ],
+    "answer": 3,
+    "why": [
+      "MZ in Base64 starts with TV.",
+      "It decodes to readable text.",
+      "A registry path would start differently (U29mdHdh for Software).",
+      "aHR0cHM6Ly is the Base64 of https:// (prefix)."
+    ],
+    "explain": "Grep for aHR0c to find encoded URLs quickly."
+  },
+  {
+    "id": "obfuscation-indicators-04",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "entropy",
+      "xor"
+    ],
+    "type": "mcq",
+    "prompt": "An unreadable 600-byte blob has entropy 4.4 and is referenced by a small loop. What is the most likely encoding?",
+    "options": [
+      "AES encryption",
+      "Random padding",
+      "Simple substitution such as single-byte XOR",
+      "zlib compression"
+    ],
+    "answer": 2,
+    "why": [
+      "Real encryption gives about 8.",
+      "Random data gives about 8.",
+      "Simple XOR keeps text-like entropy.",
+      "Compression gives about 8."
+    ],
+    "explain": "Low entropy plus unreadable bytes points to simple encoding."
+  },
+  {
+    "id": "obfuscation-indicators-05",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "peb",
+      "api-hashing"
+    ],
+    "type": "mcq",
+    "prompt": "A function starts with `mov eax, fs:[30h]`, then `mov eax, [eax+0Ch]`, then walks a list. What is it most likely doing?",
+    "options": [
+      "Allocating heap memory",
+      "Reading the command line",
+      "Checking the time",
+      "Finding loaded DLLs through the PEB without imports, as in a hand-written API resolver"
+    ],
+    "answer": 3,
+    "why": [
+      "Heap allocation uses other functions.",
+      "The command line is in process parameters, a different offset.",
+      "Time APIs do not look like this.",
+      "fs:[30h] is the PEB on 32-bit, +0Ch is PEB.Ldr with the module lists."
+    ],
+    "explain": "Look next for export-table offsets (+3Ch, +78h) and a hash loop."
+  },
+  {
+    "id": "obfuscation-indicators-06",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "junk-code",
+      "anti-disassembly"
+    ],
+    "type": "mcq",
+    "prompt": "You see `jz loc_401005+1` immediately followed by `jnz loc_401005+1`. What is this?",
+    "options": [
+      "A normal if/else",
+      "A function call",
+      "A loop",
+      "An unconditional jump in disguise into the middle of an instruction (anti-disassembly)"
+    ],
+    "answer": 3,
+    "why": [
+      "Both branches go to the same target.",
+      "No call.",
+      "No backward edge.",
+      "One of the two always jumps, and the target is inside the next decoded instruction."
+    ],
+    "explain": "Undefine the bytes and define code at the real target."
+  },
+  {
+    "id": "obfuscation-indicators-07",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "encryption",
+      "obfuscation"
+    ],
+    "type": "multi",
+    "prompt": "Which clues point to real encryption rather than simple encoding? (choose all)",
+    "options": [
+      "A data blob with entropy 7.98",
+      "A loop with `xor al, 5Ah`",
+      "A loop that fills a 256-byte array and compares its counter to 100h",
+      "The bytes 63 7C 77 7B F2 6B 6F C5 in .rdata"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "why": [
+      "Near-maximum entropy fits encrypted or compressed data.",
+      "A fixed single-byte XOR is encoding.",
+      "RC4 key setup starts this way.",
+      "This is the start of the AES S-box."
+    ],
+    "explain": "Crypto constants and entropy separate ciphers from encodings."
+  },
+  {
+    "id": "obfuscation-indicators-08",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "api-hashing",
+      "dynamic-analysis"
+    ],
+    "type": "mcq",
+    "prompt": "Code calls a resolver function 40 times with constants like `0A1B2C3D4h`. What is the fastest way to learn the API names?",
+    "options": [
+      "Break at the resolver's ret in x32dbg and log EAX, which the debugger labels with the API name",
+      "Read every hash loop by hand first",
+      "Patch the constants to zero",
+      "Search the constants with strings"
+    ],
+    "answer": 0,
+    "why": [
+      "The debugger names each returned address.",
+      "Possible, but much slower.",
+      "That breaks the program.",
+      "Hash constants are numbers, not strings."
+    ],
+    "explain": "Combine static recognition with one well-placed breakpoint."
+  },
+  {
+    "id": "obfuscation-indicators-09",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "obfuscation",
+      "packer"
+    ],
+    "type": "mcq",
+    "prompt": "A program has readable menus and error messages, 140 imports and normal section entropy, but its only URL is an unreadable 30-byte blob decoded by a loop. Which description fits?",
+    "options": [
+      "An encrypted .NET assembly",
+      "A corrupt file",
+      "A packed program",
+      "Targeted string obfuscation in an unpacked program"
+    ],
+    "answer": 3,
+    "why": [
+      "Nothing indicates .NET.",
+      "The file is consistent.",
+      "Packing would hide the strings and imports too.",
+      "Only the sensitive string is hidden. Everything else is normal."
+    ],
+    "explain": "Obfuscation often hides only what would give the author away."
+  },
+  {
+    "id": "obfuscation-indicators-10",
+    "lesson": "obfuscation-indicators",
+    "tags": [
+      "loop",
+      "xor"
+    ],
+    "type": "input",
+    "prompt": "`mov ecx, 1Eh` is followed by a loop body ending with `loop` back to its start. How many times does the body run (decimal)?",
+    "accept": [
+      "30"
+    ],
+    "format": "number",
+    "explain": "loop decrements ECX and jumps while ECX is not 0. Starting at 0x1E = 30, the body runs 30 times."
+  }
+]

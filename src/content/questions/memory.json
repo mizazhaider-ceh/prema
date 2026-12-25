@@ -1,0 +1,1342 @@
+[
+  {
+    "id": "c-for-analysts-01",
+    "lesson": "c-for-analysts",
+    "tags": [
+      "c",
+      "types"
+    ],
+    "type": "input",
+    "prompt": "What is `sizeof(long)` on **32-bit Windows**, in bytes?",
+    "accept": [
+      "4"
+    ],
+    "format": "number",
+    "explain": "On Windows `long` is 4 bytes on both 32-bit and 64-bit. It is 8 bytes only on 64-bit Linux and macOS."
+  },
+  {
+    "id": "c-for-analysts-02",
+    "lesson": "c-for-analysts",
+    "tags": [
+      "c",
+      "types"
+    ],
+    "type": "mcq",
+    "prompt": "What does this program print?",
+    "code": "#include <stdio.h>\nint main(void) {\n    unsigned char b = 250;\n    b = b + 10;\n    printf(\"%d\\n\", b);\n    return 0;\n}",
+    "options": [
+      "`4`",
+      "`255`",
+      "`260`",
+      "`-6`"
+    ],
+    "answer": 0,
+    "why": [
+      "An `unsigned char` holds 0 to 255. 260 wraps to 260 minus 256 = 4.",
+      "Unsigned values wrap around, they do not stop at the maximum.",
+      "260 does not fit in one byte.",
+      "The type is unsigned, so the result cannot be negative."
+    ],
+    "explain": "Wrap-around is just an 8-bit `add` with the carry thrown away."
+  },
+  {
+    "id": "c-for-analysts-03",
+    "lesson": "c-for-analysts",
+    "tags": [
+      "cmp",
+      "jcc"
+    ],
+    "type": "mcq",
+    "prompt": "`if (tries > 3) { ... }` compiles to `cmp dword ptr [ebp-4], 3` followed by a jump that **skips** the body. Which jump?",
+    "options": [
+      "`jg`",
+      "`jl`",
+      "`jle`",
+      "`je`"
+    ],
+    "answer": 2,
+    "why": [
+      "`jg` would jump when the condition is true, which is the opposite of skipping.",
+      "`jl` would wrongly run the body when tries equals 3.",
+      "The body is skipped when the condition is false: tries is less than or equal to 3.",
+      "`je` only covers equality."
+    ],
+    "explain": "Compilers usually invert the condition and jump over the body."
+  },
+  {
+    "id": "c-for-analysts-04",
+    "lesson": "c-for-analysts",
+    "tags": [
+      "loop"
+    ],
+    "type": "mcq",
+    "prompt": "Which sign best tells you that a block of assembly is a loop?",
+    "options": [
+      "A `push ebp` at the start",
+      "Any `call` instruction",
+      "A `ret` instruction",
+      "A conditional or unconditional jump to an **earlier** address"
+    ],
+    "answer": 3,
+    "why": [
+      "That is a function prologue.",
+      "Calls go to functions, not necessarily loops.",
+      "`ret` ends a function.",
+      "Going back to repeat code is what makes a loop."
+    ],
+    "explain": "Counter set before, compare, exit jump, and a backward jump: the loop shape."
+  },
+  {
+    "id": "c-for-analysts-05",
+    "lesson": "c-for-analysts",
+    "tags": [
+      "loop",
+      "c"
+    ],
+    "type": "input",
+    "prompt": "What does this program print?",
+    "code": "#include <stdio.h>\nint main(void) {\n    int t = 0;\n    int i;\n    for (i = 1; i <= 4; i++) {\n        if (i % 2) {\n            t = t + i * 10;\n        }\n    }\n    printf(\"%d\\n\", t);\n    return 0;\n}",
+    "accept": [
+      "40"
+    ],
+    "format": "number",
+    "explain": "Only odd `i` add: i=1 adds 10, i=3 adds 30. Total 40."
+  },
+  {
+    "id": "c-for-analysts-06",
+    "lesson": "c-for-analysts",
+    "tags": [
+      "cmp",
+      "strings"
+    ],
+    "type": "mcq",
+    "prompt": "Code that checks an entered code looks like this. When does execution reach `granted`?",
+    "code": "call    _strcmp\nadd     esp, 8\ntest    eax, eax\njnz     short wrong\ngranted:",
+    "options": [
+      "Never, because `jnz` always jumps",
+      "When the two strings are equal",
+      "When the input is longer",
+      "When they are different"
+    ],
+    "answer": 1,
+    "why": [
+      "`jnz` jumps only when ZF is 0.",
+      "`strcmp` returns 0 for a match. `test eax, eax` sets ZF, so `jnz` does not jump and execution falls through to granted.",
+      "Length alone does not decide it.",
+      "Different strings give a non-zero result, and `jnz` jumps to wrong."
+    ],
+    "explain": "`strcmp` returning 0 on a match is the most common trap in reading checks."
+  },
+  {
+    "id": "c-for-analysts-07",
+    "lesson": "c-for-analysts",
+    "tags": [
+      "cdecl",
+      "calling-convention"
+    ],
+    "type": "mcq",
+    "prompt": "After `call _add` you see `add esp, 8`. What does this tell you?",
+    "options": [
+      "The function took two 4-byte arguments and the caller cleans them up (cdecl)",
+      "The function returns 8",
+      "The callee cleans the stack (stdcall)",
+      "The function has 8 local variables"
+    ],
+    "answer": 0,
+    "why": [
+      "Two arguments of 4 bytes are removed by the caller: the cdecl convention.",
+      "The return value is in EAX, not in ESP.",
+      "With stdcall the callee uses `ret 8` and there is no `add esp` after the call.",
+      "Locals are reserved inside the function with `sub esp`."
+    ],
+    "explain": "Count the bytes removed after the call to count the arguments of a cdecl function."
+  },
+  {
+    "id": "c-for-analysts-08",
+    "lesson": "c-for-analysts",
+    "tags": [
+      "stack-frame",
+      "ebp"
+    ],
+    "type": "mcq",
+    "prompt": "In a function with a standard EBP frame on 32-bit x86, what is at `[ebp+8]`?",
+    "options": [
+      "The first argument",
+      "The first local variable",
+      "The saved EBP",
+      "The return address"
+    ],
+    "answer": 0,
+    "why": [
+      "Above the saved EBP (`[ebp]`) and return address (`[ebp+4]`) come the arguments.",
+      "Locals are at negative offsets like `[ebp-4]`.",
+      "The saved EBP is at `[ebp]`.",
+      "The return address is at `[ebp+4]`."
+    ],
+    "explain": "Arguments at positive offsets, locals at negative offsets."
+  },
+  {
+    "id": "c-for-analysts-09",
+    "lesson": "c-for-analysts",
+    "tags": [
+      "types",
+      "windows-api"
+    ],
+    "type": "mcq",
+    "prompt": "How big is the Windows type `BOOL`?",
+    "options": [
+      "It depends on TRUE or FALSE",
+      "1 byte",
+      "4 bytes, it is an `int`",
+      "2 bytes"
+    ],
+    "answer": 2,
+    "why": [
+      "Type sizes do not depend on the value.",
+      "C++ `bool` is 1 byte, but Windows `BOOL` is not that type.",
+      "`BOOL` is a typedef of `int`.",
+      "No standard Windows boolean is 2 bytes."
+    ],
+    "explain": "Many Windows APIs return BOOL in EAX. Non-zero means success."
+  },
+  {
+    "id": "pointers-01",
+    "lesson": "pointers",
+    "tags": [
+      "pointer",
+      "dereference"
+    ],
+    "type": "input",
+    "prompt": "What does this program print?",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a = 3;\n    int *p = &a;\n    *p = *p * 2;\n    printf(\"%d\\n\", a);\n    return 0;\n}",
+    "accept": [
+      "6"
+    ],
+    "format": "number",
+    "explain": "`p` points to `a`. `*p = *p * 2` reads 3, doubles it and writes 6 back into `a`."
+  },
+  {
+    "id": "pointers-02",
+    "lesson": "pointers",
+    "tags": [
+      "pointer"
+    ],
+    "type": "mcq",
+    "prompt": "What does this program print?",
+    "code": "#include <stdio.h>\nvoid bump(int n) { n = n + 10; }\nint main(void) {\n    int x = 5;\n    bump(x);\n    printf(\"%d\\n\", x);\n    return 0;\n}",
+    "options": [
+      "`10`",
+      "An address",
+      "`15`",
+      "`5`"
+    ],
+    "answer": 3,
+    "why": [
+      "Nothing adds 5.",
+      "No pointer is printed.",
+      "That would need `bump(int *n)` and `*n += 10`.",
+      "`bump` gets a copy of `x`. Changing the copy does not touch `main`'s variable."
+    ],
+    "explain": "Pass by value copies. Pass a pointer to change the caller's variable."
+  },
+  {
+    "id": "pointers-03",
+    "lesson": "pointers",
+    "tags": [
+      "lea",
+      "address-of"
+    ],
+    "type": "mcq",
+    "prompt": "Which C expression does `lea eax, [ebp-8]` most likely compute?",
+    "options": [
+      "`local - 8`",
+      "`local * 8`",
+      "`&local` (the address of a local variable)",
+      "`*local`"
+    ],
+    "answer": 2,
+    "why": [
+      "It computes an address, not arithmetic on a value.",
+      "No multiplication is involved.",
+      "`lea` computes an address without reading memory. `ebp-8` is a local's slot.",
+      "Dereferencing would use `mov` with brackets."
+    ],
+    "explain": "`lea` is `&`. A bracketed `mov` is `*`."
+  },
+  {
+    "id": "pointers-04",
+    "lesson": "pointers",
+    "tags": [
+      "pointer"
+    ],
+    "type": "mcq",
+    "prompt": "A program crashes with \"access violation reading `0x00000008`\". What is the most likely cause?",
+    "options": [
+      "Reading a field at offset 8 through a NULL struct pointer",
+      "A stack overflow",
+      "A division by zero",
+      "Reading a valid heap block"
+    ],
+    "answer": 0,
+    "why": [
+      "NULL plus a field offset gives a small address in the never-mapped low 64 KB.",
+      "A stack overflow has its own exception code.",
+      "Division errors have their own exception code.",
+      "Heap blocks are not at address 8."
+    ],
+    "explain": "Small fault addresses point to NULL pointers plus field offsets."
+  },
+  {
+    "id": "pointers-05",
+    "lesson": "pointers",
+    "tags": [
+      "pointer"
+    ],
+    "type": "input",
+    "prompt": "What is `sizeof(char *)` on 32-bit Windows, in bytes?",
+    "accept": [
+      "4"
+    ],
+    "format": "number",
+    "explain": "All pointers are 4 bytes on 32-bit, whatever they point to. The pointed-to type only changes how many bytes a dereference reads."
+  },
+  {
+    "id": "pointers-06",
+    "lesson": "pointers",
+    "tags": [
+      "void-pointer",
+      "cast"
+    ],
+    "type": "mcq",
+    "prompt": "Why is the result of `malloc` usually cast, as in `(int *)malloc(16)`?",
+    "options": [
+      "The cast makes the allocation safe",
+      "`malloc` returns an `int`",
+      "Without a cast, the memory is freed at once",
+      "`malloc` returns a `void *`, which has no type to read through"
+    ],
+    "answer": 3,
+    "why": [
+      "A cast adds no safety checks.",
+      "It returns a pointer.",
+      "Casting has nothing to do with lifetime.",
+      "`void *` is a generic address. The cast tells the compiler what is stored there. In C it is optional, in C++ required."
+    ],
+    "explain": "A cast changes how bytes are read, never the bytes themselves."
+  },
+  {
+    "id": "pointers-07",
+    "lesson": "pointers",
+    "tags": [
+      "pointer"
+    ],
+    "type": "multi",
+    "prompt": "Which statements about `NULL` are true? (choose all)",
+    "options": [
+      "Functions like `malloc` and `GetProcAddress` return it on failure",
+      "Dereferencing it raises an access violation on Windows",
+      "It is a pointer to address 0",
+      "`free` sets your pointer to NULL automatically"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "It signals failure in many APIs.",
+      "Address 0 is never mapped, so reading or writing faults.",
+      "NULL is the address 0.",
+      "`free` leaves the pointer unchanged. Set it to NULL yourself."
+    ],
+    "explain": "Check pointers for NULL before use, and set them to NULL after free."
+  },
+  {
+    "id": "pointers-08",
+    "lesson": "pointers",
+    "tags": [
+      "pointer",
+      "mov"
+    ],
+    "type": "input",
+    "prompt": "After this code runs, what is `EAX` (hex)?",
+    "code": "mov dword ptr [v], 5\nlea esi, [v]\nmov dword ptr [esi], 9\nmov eax, [v]",
+    "accept": [
+      "0x9"
+    ],
+    "format": "hex",
+    "explain": "`ESI` holds the address of `v`. Writing 9 through `[esi]` changes `v` itself, so reading `v` gives 9."
+  },
+  {
+    "id": "arrays-and-strings-01",
+    "lesson": "arrays-and-strings",
+    "tags": [
+      "array"
+    ],
+    "type": "input",
+    "prompt": "`int arr[10]` starts at `0x0019FF00`. What is the address of `arr[3]` (hex)?",
+    "accept": [
+      "0x0019FF0C"
+    ],
+    "format": "hex",
+    "explain": "start + 3 x 4 = `0x0019FF00 + 0xC` = `0x0019FF0C`."
+  },
+  {
+    "id": "arrays-and-strings-02",
+    "lesson": "arrays-and-strings",
+    "tags": [
+      "array",
+      "pointer"
+    ],
+    "type": "mcq",
+    "prompt": "Which expression is always the same as `arr[i]` in C?",
+    "options": [
+      "`*(arr + i)`",
+      "`arr * i`",
+      "`*arr + i`",
+      "`&arr + i`"
+    ],
+    "answer": 0,
+    "why": [
+      "Indexing is defined as pointer arithmetic plus a dereference.",
+      "Multiplying an array is not valid.",
+      "That reads `arr[0]` and adds `i` to the value.",
+      "That is an address, not an element."
+    ],
+    "explain": "The compiler scales `i` by the element size for you."
+  },
+  {
+    "id": "arrays-and-strings-03",
+    "lesson": "arrays-and-strings",
+    "tags": [
+      "string",
+      "null-terminator"
+    ],
+    "type": "mcq",
+    "prompt": "Given `char buf[8] = \"MIH\";`, what are `strlen(buf)` and `sizeof(buf)`?",
+    "options": [
+      "3 and 8",
+      "3 and 4",
+      "8 and 8",
+      "4 and 8"
+    ],
+    "answer": 0,
+    "why": [
+      "strlen counts characters before the `00`. sizeof is the size of the array.",
+      "sizeof gives the declared array size, not the used part.",
+      "strlen stops at the first `00`.",
+      "strlen does not count the terminator."
+    ],
+    "explain": "Two different questions: the string's length and the buffer's size."
+  },
+  {
+    "id": "arrays-and-strings-04",
+    "lesson": "arrays-and-strings",
+    "tags": [
+      "string",
+      "null-terminator"
+    ],
+    "type": "mcq",
+    "prompt": "After `char dst[4]; strncpy(dst, \"ABCDEFG\", 4);`, what is true?",
+    "options": [
+      "`dst` holds `A B C D` with no terminator",
+      "`dst` holds the whole string",
+      "strncpy fails and leaves `dst` empty",
+      "`dst` holds `ABC` plus a terminator"
+    ],
+    "answer": 0,
+    "why": [
+      "strncpy copies exactly 4 bytes and adds no `00` when the source is that long or longer.",
+      "Only 4 bytes are copied.",
+      "strncpy does not fail. It silently truncates.",
+      "That needs `n = 3` plus setting `dst[3] = 0` yourself."
+    ],
+    "explain": "Always terminate by hand after strncpy, or use snprintf."
+  },
+  {
+    "id": "arrays-and-strings-05",
+    "lesson": "arrays-and-strings",
+    "tags": [
+      "array",
+      "assembly-language"
+    ],
+    "type": "mcq",
+    "prompt": "A loop reads `movzx eax, word ptr [ebx+ecx*2]`. What kind of array is it most likely walking?",
+    "options": [
+      "An array of 2-byte items, such as `short` or wide characters",
+      "An array of single bytes",
+      "An array of 8-byte values",
+      "An array of 4-byte ints"
+    ],
+    "answer": 0,
+    "why": [
+      "The scale 2 and the `word ptr` size both say 2-byte elements.",
+      "Bytes would use `*1` and `byte ptr`.",
+      "8-byte elements would use `*8`.",
+      "4-byte elements would use `*4` and a dword."
+    ],
+    "explain": "The scale in `[base+index*scale]` reveals the element size."
+  },
+  {
+    "id": "arrays-and-strings-06",
+    "lesson": "arrays-and-strings",
+    "tags": [
+      "array"
+    ],
+    "type": "input",
+    "prompt": "For `int grid[3][4]`, at what **byte offset** from the start is `grid[2][1]`?",
+    "accept": [
+      "36"
+    ],
+    "format": "number",
+    "explain": "Row-major: (2 x 4 + 1) x 4 bytes = 9 x 4 = 36."
+  },
+  {
+    "id": "arrays-and-strings-07",
+    "lesson": "arrays-and-strings",
+    "tags": [
+      "buffer-overflow",
+      "string"
+    ],
+    "type": "multi",
+    "prompt": "Which functions copy or format with **no size limit** on the destination? (choose all)",
+    "options": [
+      "`sprintf`",
+      "`strcpy`",
+      "`strcat`",
+      "`snprintf`"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Writes as much as the format produces.",
+      "Copies until the source's `00`.",
+      "Appends until the source's `00`.",
+      "Takes the destination size and never writes more."
+    ],
+    "explain": "With outside input, these unbounded calls are where to look for overflows."
+  },
+  {
+    "id": "arrays-and-strings-08",
+    "lesson": "arrays-and-strings",
+    "tags": [
+      "string"
+    ],
+    "type": "mcq",
+    "prompt": "What happens when code runs `char *lit = \"notes\"; lit[0] = 'N';` on Windows?",
+    "options": [
+      "Usually an access violation, because the literal is in a read-only section",
+      "`lit` becomes \"Notes\" safely",
+      "A compile error is guaranteed",
+      "The string is copied to the heap first"
+    ],
+    "answer": 0,
+    "why": [
+      "String literals live in `.rdata`, which is read-only. Writing is undefined and typically faults.",
+      "That is only safe with an array: `char lit[] = \"notes\";`.",
+      "C compilers usually accept it, maybe with a warning.",
+      "No copy is made."
+    ],
+    "explain": "Arrays get their own writable copy. Pointers to literals point into read-only data."
+  },
+  {
+    "id": "arrays-and-strings-09",
+    "lesson": "arrays-and-strings",
+    "tags": [
+      "array",
+      "add"
+    ],
+    "type": "input",
+    "prompt": "After this program, what is `EAX` (hex)?",
+    "code": "xor eax, eax\nxor ecx, ecx\nnext:\nadd eax, [nums+ecx*4]\ninc ecx\ncmp ecx, 4\njl next\nhlt\nsection .data\nnums dd 1, 2, 3, 4",
+    "accept": [
+      "0xA"
+    ],
+    "format": "hex",
+    "explain": "It sums 1 + 2 + 3 + 4 = 10 = `0xA`, using `[nums+ecx*4]` to step through 4-byte elements."
+  },
+  {
+    "id": "pointers-deep-01",
+    "lesson": "pointers-deep",
+    "tags": [
+      "pointer"
+    ],
+    "type": "input",
+    "prompt": "`int *p` holds `0x00403000`. What address does `p + 3` hold (hex)?",
+    "accept": [
+      "0x0040300C"
+    ],
+    "format": "hex",
+    "explain": "Pointer arithmetic scales by `sizeof(int)`: 3 x 4 = 12 = `0xC` bytes."
+  },
+  {
+    "id": "pointers-deep-02",
+    "lesson": "pointers-deep",
+    "tags": [
+      "struct"
+    ],
+    "type": "input",
+    "prompt": "On 32-bit Windows, what is `sizeof` of this struct, in bytes?",
+    "code": "struct item {\n    char  a;\n    int   b;\n    short c;\n};",
+    "accept": [
+      "12"
+    ],
+    "format": "number",
+    "explain": "`a` at 0, 3 padding bytes, `b` at 4, `c` at 8, then 2 padding bytes so the size is a multiple of 4: 12."
+  },
+  {
+    "id": "pointers-deep-03",
+    "lesson": "pointers-deep",
+    "tags": [
+      "indirect-call",
+      "function-pointer"
+    ],
+    "type": "mcq",
+    "prompt": "What does this sequence most likely show?",
+    "code": "mov eax, [ecx]\ncall dword ptr [eax+8]",
+    "options": [
+      "A direct call to a function at address 8",
+      "A C++ virtual call to the third function in the object's vtable",
+      "A call to `main`",
+      "A stack overflow"
+    ],
+    "answer": 1,
+    "why": [
+      "The target comes from memory, so it is indirect.",
+      "The object starts with a vtable pointer. `[eax+8]` is entry index 2, the third pointer.",
+      "main is called directly by start code.",
+      "Nothing is overflowing."
+    ],
+    "explain": "`mov eax, [ecx]` then `call [eax+N]` is the classic virtual call shape."
+  },
+  {
+    "id": "pointers-deep-04",
+    "lesson": "pointers-deep",
+    "tags": [
+      "struct"
+    ],
+    "type": "mcq",
+    "prompt": "With a struct pointer in `ECX`, what does `movsx edx, word ptr [ecx+8]` read?",
+    "options": [
+      "An unsigned 4-byte field at offset 8",
+      "A pointer to the struct",
+      "A signed 2-byte field at offset 8",
+      "The 8th element of an array of bytes"
+    ],
+    "answer": 2,
+    "why": [
+      "That would be `mov edx, [ecx+8]`.",
+      "It reads data at an offset, not the base pointer.",
+      "`word ptr` is 2 bytes and `movsx` means signed: a `short` at offset 8.",
+      "It is a base plus a fixed offset, a field."
+    ],
+    "explain": "Base register plus small fixed offsets equals struct fields."
+  },
+  {
+    "id": "pointers-deep-05",
+    "lesson": "pointers-deep",
+    "tags": [
+      "function-pointer"
+    ],
+    "type": "mcq",
+    "prompt": "What is `f` in `int (*f)(int);`?",
+    "options": [
+      "A pointer to an int",
+      "A pointer to a function that takes an int and returns an int",
+      "An array of ints",
+      "A function that returns a pointer to int"
+    ],
+    "answer": 1,
+    "why": [
+      "The `(int)` after it makes it a function type.",
+      "The brackets bind the star to `f`, making it a pointer to a function.",
+      "No square brackets, so no array.",
+      "That would be `int *f(int);`."
+    ],
+    "explain": "Read from the name outward: `f` is a pointer, to a function of (int), returning int."
+  },
+  {
+    "id": "pointers-deep-06",
+    "lesson": "pointers-deep",
+    "tags": [
+      "pointer",
+      "loop"
+    ],
+    "type": "mcq",
+    "prompt": "A loop moves its pointer with `add esi, 0Ch` each time. What is it walking?",
+    "options": [
+      "An array of 4-byte ints",
+      "An array of 12-byte items",
+      "A linked list",
+      "An array of bytes, 12 at a time"
+    ],
+    "answer": 1,
+    "why": [
+      "ints would step by 4.",
+      "`p++` on a pointer to a 12-byte struct adds `0xC`.",
+      "Linked lists follow a next pointer, `mov esi, [esi+N]`.",
+      "Byte arrays would step by 1 per element."
+    ],
+    "explain": "The step size of a pointer loop reveals the element size."
+  },
+  {
+    "id": "pointers-deep-07",
+    "lesson": "pointers-deep",
+    "tags": [
+      "cast",
+      "endianness"
+    ],
+    "type": "mcq",
+    "prompt": "What does this print on x86?",
+    "code": "unsigned int v = 0x44434241;\nchar *t = (char *)&v;\nprintf(\"%c%c%c%c\\n\", t[0], t[1], t[2], t[3]);",
+    "options": [
+      "`DBCA`",
+      "`DCBA`",
+      "`ABCD`",
+      "`0x44434241`"
+    ],
+    "answer": 2,
+    "why": [
+      "Bytes are not shuffled.",
+      "That would be big-endian.",
+      "The DWORD is stored `41 42 43 44`. Read as chars from the lowest address: A, B, C, D.",
+      "It prints characters, not the number."
+    ],
+    "explain": "This is why the disassembler shows short strings written with one `mov` as reversed-looking numbers."
+  },
+  {
+    "id": "pointers-deep-08",
+    "lesson": "pointers-deep",
+    "tags": [
+      "cast"
+    ],
+    "type": "input",
+    "prompt": "What does `printf(\"%d\", (char)300);` print on a platform where `char` is signed?",
+    "accept": [
+      "44"
+    ],
+    "format": "number",
+    "explain": "300 is `0x12C`. A `char` keeps only the low byte, `0x2C`, which is 44."
+  },
+  {
+    "id": "pointers-deep-09",
+    "lesson": "pointers-deep",
+    "tags": [
+      "pointer"
+    ],
+    "type": "mcq",
+    "prompt": "Why does `pick_label(int level, const char **out)` take a double pointer?",
+    "options": [
+      "So it can write an address into the caller's pointer variable",
+      "To make the function faster",
+      "Because `level` is an array",
+      "Because strings always need two stars"
+    ],
+    "answer": 0,
+    "why": [
+      "To change the caller's `const char *`, the function needs its address: a pointer to a pointer.",
+      "Speed is not the reason.",
+      "`level` is a plain int.",
+      "A plain `const char *` is enough to read a string."
+    ],
+    "explain": "Double pointers are the C way to return an address through an argument."
+  },
+  {
+    "id": "stack-and-heap-01",
+    "lesson": "stack-and-heap",
+    "tags": [
+      "push",
+      "esp"
+    ],
+    "type": "input",
+    "prompt": "`ESP` is `0x0019FF80`. After `push eax` and `push ebx`, what is `ESP` (hex)?",
+    "accept": [
+      "0x0019FF78"
+    ],
+    "format": "hex",
+    "explain": "Each 32-bit push subtracts 4. Two pushes: `0x0019FF80 - 8 = 0x0019FF78`."
+  },
+  {
+    "id": "stack-and-heap-02",
+    "lesson": "stack-and-heap",
+    "tags": [
+      "stack-frame"
+    ],
+    "type": "mcq",
+    "prompt": "In a standard 32-bit EBP frame, what is stored at `[ebp+4]`?",
+    "options": [
+      "The caller's saved EBP",
+      "The first argument",
+      "The return address",
+      "The first local"
+    ],
+    "answer": 2,
+    "why": [
+      "That is at `[ebp]`.",
+      "The first argument is at `[ebp+8]`.",
+      "`call` pushed it just before the prologue pushed EBP.",
+      "Locals are below EBP."
+    ],
+    "explain": "From EBP up: saved EBP, return address, then arguments."
+  },
+  {
+    "id": "stack-and-heap-03",
+    "lesson": "stack-and-heap",
+    "tags": [
+      "heap",
+      "malloc"
+    ],
+    "type": "mcq",
+    "prompt": "Why should you write `tmp = realloc(list, n)` and check `tmp` before assigning it to `list`?",
+    "options": [
+      "realloc always returns the same address",
+      "If realloc fails it returns NULL and leaves the old block, so writing NULL into `list` would leak it",
+      "It is only a style rule",
+      "realloc frees the block on success, so you must not keep it"
+    ],
+    "answer": 1,
+    "why": [
+      "realloc may move the block.",
+      "Keeping the old address lets you still free or use it on failure.",
+      "It prevents a real leak.",
+      "It frees the old block only when it moved it, and the new address is what you keep."
+    ],
+    "explain": "Use the new address when it succeeds. Keep the old one when it fails."
+  },
+  {
+    "id": "stack-and-heap-04",
+    "lesson": "stack-and-heap",
+    "tags": [
+      "heap",
+      "stack"
+    ],
+    "type": "mcq",
+    "prompt": "`int *box = malloc(sizeof(int));` inside `main`. Where do `box` and `*box` live?",
+    "options": [
+      "`box` on the stack, `*box` on the heap",
+      "`box` on the heap, `*box` on the stack",
+      "Both on the heap",
+      "Both on the stack"
+    ],
+    "answer": 0,
+    "why": [
+      "The pointer is a local variable. The block it points to came from malloc.",
+      "That is the wrong way round.",
+      "Only the allocated block is on the heap.",
+      "malloc memory is never on the stack."
+    ],
+    "explain": "Pointers on the stack leading to heap blocks is the normal picture."
+  },
+  {
+    "id": "stack-and-heap-05",
+    "lesson": "stack-and-heap",
+    "tags": [
+      "call",
+      "stack"
+    ],
+    "type": "input",
+    "prompt": "After `push 6` and `call square`, execution is at the first instruction of `square`, before its prologue. What value is at `[esp+4]`?",
+    "accept": [
+      "6"
+    ],
+    "format": "number",
+    "explain": "`[esp]` is the return address pushed by `call`. The argument 6 is just above it at `[esp+4]`."
+  },
+  {
+    "id": "stack-and-heap-06",
+    "lesson": "stack-and-heap",
+    "tags": [
+      "heap",
+      "windows-api"
+    ],
+    "type": "mcq",
+    "prompt": "A sample calls `VirtualAlloc(NULL, size, 0x3000, 0x40)`, copies bytes into the result and then calls into it. What is the best reading?",
+    "options": [
+      "It frees memory",
+      "It reserves read-only memory for a config file",
+      "It makes executable memory and runs code it wrote there, typical of unpacking or loading code",
+      "It is a normal stack allocation"
+    ],
+    "answer": 2,
+    "why": [
+      "VirtualAlloc allocates, VirtualFree frees.",
+      "`0x40` is not read-only.",
+      "`0x40` is execute plus read plus write, and calling into it runs the copied bytes.",
+      "The stack is not allocated this way."
+    ],
+    "explain": "Break on that call in a debugger and dump the region to analyse the new code."
+  },
+  {
+    "id": "stack-and-heap-07",
+    "lesson": "stack-and-heap",
+    "tags": [
+      "stack",
+      "heap"
+    ],
+    "type": "multi",
+    "prompt": "Which statements are true? (choose all)",
+    "options": [
+      "Heap memory lives until it is freed",
+      "Each process has only one stack, shared by all threads",
+      "The x86 stack grows toward lower addresses",
+      "Stack item sizes must be known at compile time"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "why": [
+      "Its lifetime is controlled by free, not by functions returning.",
+      "Each thread has its own stack.",
+      "`push` subtracts from ESP.",
+      "The compiler reserves fixed frame space with `sub esp, N`."
+    ],
+    "explain": "Stack: fixed sizes, automatic lifetime. Heap: runtime sizes, manual lifetime."
+  },
+  {
+    "id": "stack-and-heap-08",
+    "lesson": "stack-and-heap",
+    "tags": [
+      "stack-frame"
+    ],
+    "type": "mcq",
+    "prompt": "In this recursive function, `factorial(4)` is called from main. Which line is printed **first**?",
+    "code": "int factorial(int n) {\n    int result;\n    if (n <= 1) return 1;\n    result = n * factorial(n - 1);\n    printf(\"frame for n=%d returns %d\\n\", n, result);\n    return result;\n}",
+    "options": [
+      "`frame for n=2 returns 2`",
+      "`frame for n=3 returns 6`",
+      "`frame for n=4 returns 24`",
+      "`frame for n=1 returns 1`"
+    ],
+    "answer": 0,
+    "why": [
+      "n=1 returns early without printing. n=2 is the deepest frame that prints, and LIFO means it finishes first.",
+      "n=3 prints after n=2 has returned to it.",
+      "n=4 is the oldest frame. It finishes last.",
+      "The n=1 case returns 1 before reaching printf."
+    ],
+    "explain": "Last in, first out: the deepest call finishes first."
+  },
+  {
+    "id": "stack-and-heap-09",
+    "lesson": "stack-and-heap",
+    "tags": [
+      "stack"
+    ],
+    "type": "mcq",
+    "prompt": "A program stops with exception `0xC00000FD`. What happened?",
+    "options": [
+      "A NULL pointer was read",
+      "A /GS cookie check failed",
+      "Stack overflow, for example endless recursion",
+      "Heap corruption"
+    ],
+    "answer": 2,
+    "why": [
+      "NULL reads are access violations, `0xC0000005`.",
+      "A failed cookie check is `0xC0000409`.",
+      "`0xC00000FD` is STATUS_STACK_OVERFLOW: the stack ran out of room.",
+      "Heap corruption is `0xC0000374`."
+    ],
+    "explain": "Each crash code points to a different family of bug."
+  },
+  {
+    "id": "memory-bugs-01",
+    "lesson": "memory-bugs",
+    "tags": [
+      "double-free"
+    ],
+    "type": "mcq",
+    "prompt": "What is the bug in this code?",
+    "code": "char *buf = malloc(64);\nif (buf == NULL) return;\nfree(buf);\nif (error) {\n    free(buf);\n}",
+    "options": [
+      "Buffer overflow",
+      "Memory leak",
+      "Nothing, it is correct",
+      "Double free"
+    ],
+    "answer": 3,
+    "why": [
+      "No write goes past 64 bytes here.",
+      "The block is freed, so it is not leaked.",
+      "Freeing twice corrupts the heap's records.",
+      "`buf` is freed twice on the error path."
+    ],
+    "explain": "Set the pointer to NULL after the first free. `free(NULL)` is harmless."
+  },
+  {
+    "id": "memory-bugs-02",
+    "lesson": "memory-bugs",
+    "tags": [
+      "use-after-free"
+    ],
+    "type": "mcq",
+    "prompt": "What is wrong with this function?",
+    "code": "int *make_counter(void) {\n    int count = 0;\n    return &count;\n}",
+    "options": [
+      "It returns a dangling pointer to a local that dies when the function returns",
+      "Nothing, `count` lives forever",
+      "It leaks memory",
+      "It frees the stack"
+    ],
+    "answer": 0,
+    "why": [
+      "`count` lives in the function's stack frame, which is reused after return.",
+      "Only static or heap data outlives the function.",
+      "No heap memory is involved.",
+      "Nothing calls free."
+    ],
+    "explain": "The address is valid only while the function runs."
+  },
+  {
+    "id": "memory-bugs-03",
+    "lesson": "memory-bugs",
+    "tags": [
+      "buffer-overflow"
+    ],
+    "type": "mcq",
+    "prompt": "A program under test crashes with `EIP = 0x41414141` after reading a long name full of `A` characters. What is the best reading?",
+    "options": [
+      "A stack buffer overflow reached the saved return address with input bytes",
+      "A double free happened",
+      "A NULL pointer was dereferenced",
+      "The heap was exhausted"
+    ],
+    "answer": 0,
+    "why": [
+      "`0x41` is `A`. The CPU returned to an address made of input.",
+      "Double frees usually crash inside heap functions.",
+      "A NULL dereference faults near address 0.",
+      "Running out of heap gives allocation failures, not this EIP."
+    ],
+    "explain": "A crash address made of input bytes is the fingerprint of a stack overflow."
+  },
+  {
+    "id": "memory-bugs-04",
+    "lesson": "memory-bugs",
+    "tags": [
+      "stack-cookie"
+    ],
+    "type": "mcq",
+    "prompt": "A process ends with `0xC0000409`. What most likely stopped it?",
+    "options": [
+      "A NULL pointer read",
+      "A missing DLL",
+      "A garbage collector",
+      "A /GS stack cookie check that found the cookie changed"
+    ],
+    "answer": 3,
+    "why": [
+      "That would be `0xC0000005`.",
+      "Missing DLLs fail at load time with other errors.",
+      "Native C programs have no garbage collector.",
+      "`__security_check_cookie` ends the process with STATUS_STACK_BUFFER_OVERRUN."
+    ],
+    "explain": "The cookie turns a hijack into a clean stop."
+  },
+  {
+    "id": "memory-bugs-05",
+    "lesson": "memory-bugs",
+    "tags": [
+      "memory-leak",
+      "free"
+    ],
+    "type": "multi",
+    "prompt": "Which habits prevent memory bugs? (choose all)",
+    "options": [
+      "Free every block twice to be sure",
+      "Set a pointer to NULL right after freeing it",
+      "Avoid `strcpy`, `sprintf` and `gets`",
+      "Pass the real destination size to copy functions"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "why": [
+      "That creates a double free.",
+      "It turns later misuse into a visible NULL, and a second free into a harmless call.",
+      "These have no size limit.",
+      "Explicit sizes stop overflows."
+    ],
+    "explain": "Also: compile with warnings and decide who owns each heap block."
+  },
+  {
+    "id": "memory-bugs-06",
+    "lesson": "memory-bugs",
+    "tags": [
+      "use-after-free"
+    ],
+    "type": "mcq",
+    "prompt": "When does Rust's borrow checker catch a use-after-free?",
+    "options": [
+      "Never, Rust has a garbage collector",
+      "At runtime, by stopping the program",
+      "Only in debug builds",
+      "At compile time: the program does not compile"
+    ],
+    "answer": 3,
+    "why": [
+      "Rust has no garbage collector.",
+      "Runtime checks in Rust are for things like array bounds, not ownership.",
+      "The checks are part of every build.",
+      "Ownership and borrowing rules are checked by the compiler."
+    ],
+    "explain": "Rust moves a whole class of runtime bugs to compile time."
+  },
+  {
+    "id": "memory-bugs-07",
+    "lesson": "memory-bugs",
+    "tags": [
+      "free"
+    ],
+    "type": "mcq",
+    "prompt": "When does a C++ `std::shared_ptr` free its object?",
+    "options": [
+      "When the last shared_ptr owning it is destroyed and the reference count reaches 0",
+      "As soon as the first owner goes out of scope",
+      "When the garbage collector runs",
+      "Only when the program exits"
+    ],
+    "answer": 0,
+    "why": [
+      "Each copy adds 1, each destroyed copy subtracts 1. At 0 it frees.",
+      "That is how `unique_ptr` behaves, since it has one owner.",
+      "C++ has no garbage collector.",
+      "It frees as soon as the count reaches 0."
+    ],
+    "explain": "unique_ptr: one owner. shared_ptr: counted owners."
+  },
+  {
+    "id": "memory-bugs-08",
+    "lesson": "memory-bugs",
+    "tags": [
+      "memory-leak"
+    ],
+    "type": "mcq",
+    "prompt": "What is wrong with this function?",
+    "code": "void log_event(const char *msg) {\n    char *copy = malloc(strlen(msg) + 1);\n    if (copy == NULL) return;\n    strcpy(copy, msg);\n    if (msg[0] == '#') return;\n    puts(copy);\n    free(copy);\n}",
+    "options": [
+      "Nothing",
+      "It overflows `copy`",
+      "It frees `copy` twice",
+      "It leaks `copy` when the message starts with `#`"
+    ],
+    "answer": 3,
+    "why": [
+      "The `#` path leaks every time.",
+      "`copy` is sized to the message plus the terminator.",
+      "Only one free can run.",
+      "The early return skips the free on that path."
+    ],
+    "explain": "Free on every exit path. A single clean-up point helps."
+  },
+  {
+    "id": "memory-bugs-09",
+    "lesson": "memory-bugs",
+    "tags": [
+      "undefined-behaviour"
+    ],
+    "type": "mcq",
+    "prompt": "A use-after-free prints the right value in a debug build but garbage in a release build. Why?",
+    "options": [
+      "printf behaves differently in release builds",
+      "Release builds have more bugs",
+      "It is undefined behaviour, so the result depends on compiler, options and memory state",
+      "Debug builds fix memory bugs automatically"
+    ],
+    "answer": 2,
+    "why": [
+      "printf is the same.",
+      "Same source, same bug: only its visible effect changed.",
+      "UB has no defined result. It can look correct by chance.",
+      "Debug builds may fill memory with patterns, but they do not fix bugs."
+    ],
+    "explain": "\"It works\" is not proof of correctness when UB is involved."
+  },
+  {
+    "id": "bitwise-ops-01",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "and"
+    ],
+    "type": "input",
+    "prompt": "What is `0xCA & 0xF0` (hex)?",
+    "accept": [
+      "0xC0"
+    ],
+    "format": "hex",
+    "explain": "`1100 1010 AND 1111 0000` keeps the high nibble: `1100 0000` = `0xC0`."
+  },
+  {
+    "id": "bitwise-ops-02",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "xor"
+    ],
+    "type": "input",
+    "prompt": "What is `0xCA ^ 0xFF` (hex)?",
+    "accept": [
+      "0x35"
+    ],
+    "format": "hex",
+    "explain": "XOR with all ones flips every bit: `1100 1010` becomes `0011 0101` = `0x35`."
+  },
+  {
+    "id": "bitwise-ops-03",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "pe-format",
+      "test"
+    ],
+    "type": "mcq",
+    "prompt": "A PE file header has `Characteristics = 0x2102`. Code runs `test eax, 2000h` on it. What does the test find?",
+    "options": [
+      "The file is 64-bit",
+      "The DLL flag is clear, ZF = 1",
+      "The DLL flag is set, so the result is non-zero and ZF = 0",
+      "The test changes EAX to 0x2000"
+    ],
+    "answer": 2,
+    "why": [
+      "`0x0100` means a 32-bit machine.",
+      "The bit is set.",
+      "`0x2102 & 0x2000 = 0x2000`, non-zero. `0x2000` is IMAGE_FILE_DLL.",
+      "`test` only sets flags. EAX is unchanged."
+    ],
+    "explain": "Mask test: AND with the flag, check for zero."
+  },
+  {
+    "id": "bitwise-ops-04",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "shr"
+    ],
+    "type": "input",
+    "prompt": "What is `EAX` after `mov eax, 0x80000001` and `sar eax, 1` (hex)?",
+    "accept": [
+      "0xC0000000"
+    ],
+    "format": "hex",
+    "explain": "`sar` copies the sign bit into the top: `1000...0001` becomes `1100...0000`. The low 1 bit falls into CF."
+  },
+  {
+    "id": "bitwise-ops-05",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "shl"
+    ],
+    "type": "input",
+    "prompt": "What is `EAX` after `mov eax, 0x12345678` and `rol eax, 8` (hex)?",
+    "accept": [
+      "0x34567812"
+    ],
+    "format": "hex",
+    "explain": "Rotating left by 8 bits moves the top byte `12` round to the bottom."
+  },
+  {
+    "id": "bitwise-ops-06",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "xor",
+      "magic-bytes"
+    ],
+    "type": "input",
+    "prompt": "An XOR-encoded blob is expected to be a PE file. It starts with `1D 0A`. What single-byte key was used (hex)?",
+    "accept": [
+      "0x50"
+    ],
+    "format": "hex",
+    "explain": "Known plaintext `4D 5A`: `0x4D ^ 0x1D = 0x50` and `0x5A ^ 0x0A = 0x50`. Both bytes agree."
+  },
+  {
+    "id": "bitwise-ops-07",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "xor"
+    ],
+    "type": "mcq",
+    "prompt": "What does `xor eax, eax` do?",
+    "options": [
+      "Encodes EAX with a secret key",
+      "Flips all bits of EAX",
+      "Sets EAX to 0, a common zeroing idiom",
+      "Leaves EAX unchanged"
+    ],
+    "answer": 2,
+    "why": [
+      "Encoding needs a key that differs from the data.",
+      "That would be `not eax` or XOR with `0xFFFFFFFF`.",
+      "Any value XOR itself is 0. It is shorter than `mov eax, 0`.",
+      "It always produces 0."
+    ],
+    "explain": "Do not mistake the zeroing idiom for encoding."
+  },
+  {
+    "id": "bitwise-ops-08",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "section",
+      "pe-format"
+    ],
+    "type": "mcq",
+    "prompt": "A section has `Characteristics = 0xE0000020`. What does this mean?",
+    "options": [
+      "Uninitialised data, read and write",
+      "A discardable section",
+      "Code that is readable, writable and executable",
+      "Read-only data"
+    ],
+    "answer": 2,
+    "why": [
+      "Uninitialised data is `0x80`, which is not set.",
+      "Discardable is `0x02000000`, which is not set.",
+      "`0x20000000` execute, `0x40000000` read, `0x80000000` write, `0x20` code.",
+      "There are write and execute bits set."
+    ],
+    "explain": "Write plus execute in one section is unusual and common in packed files."
+  },
+  {
+    "id": "bitwise-ops-09",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "xor"
+    ],
+    "type": "input",
+    "prompt": "Decode the encoded byte `0x17` with the key `0x5A`. What is the plain byte (hex)?",
+    "accept": [
+      "0x4D"
+    ],
+    "format": "hex",
+    "explain": "`0x17 ^ 0x5A = 0x4D`, the letter M. XOR with the same key undoes the encoding."
+  },
+  {
+    "id": "bitwise-ops-10",
+    "lesson": "bitwise-ops",
+    "tags": [
+      "xor",
+      "obfuscation"
+    ],
+    "type": "mcq",
+    "prompt": "An encoded blob in `.data` contains long runs of the byte `0x37`. What is the most likely explanation?",
+    "options": [
+      "The data is Base64",
+      "The data is compressed",
+      "It is padding added by the compiler",
+      "Zero bytes in the plain data were XORed with the key `0x37`"
+    ],
+    "answer": 3,
+    "why": [
+      "Base64 uses printable characters, not runs of one byte.",
+      "Compressed data looks random, without long runs.",
+      "Compiler padding is usually `00`, `CC` or `90`, not inside an encoded blob.",
+      "`0x00 ^ k = k`, so runs of zeros reveal the key."
+    ],
+    "explain": "Try `0x37` as the key and look for readable text or `MZ`."
+  }
+]

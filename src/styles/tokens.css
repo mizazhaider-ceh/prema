@@ -1,0 +1,151 @@
+/* MIHx01 design tokens. Every colour, size and duration in the app comes from here. */
+@font-face { font-family: "Inter"; src: url("../assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../assets/fonts/inter-latin-wght-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("../assets/fonts/unbounded-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
+:root {
+  /* surfaces (dark, default) */
+  --bg: #0b0f14;
+  --bg-raised: #0f141b;
+  --surface: #131a22;
+  --surface-2: #19212b;
+  --surface-3: #212b37;
+  --border: #263241;
+  --border-strong: #35445a;
+  --overlay: rgba(5, 8, 12, 0.72);
+
+  /* text */
+  --text: #e6ebf1;
+  --text-2: #b3bdc9;
+  --text-3: #909cab;
+  --text-inverse: #0b0f14;
+
+  /* accents: restrained, one primary */
+  --accent: #6ea8fe;          /* primary: links, focus, selection */
+  --accent-strong: #8fbcff;
+  --accent-soft: rgba(110, 168, 254, 0.14);
+  --teal: #4fc9bd;            /* data / memory */
+  --teal-soft: rgba(79, 201, 189, 0.14);
+  --violet: #a994f5;          /* assembly / CPU */
+  --violet-soft: rgba(169, 148, 245, 0.14);
+  --amber: #e9b35f;           /* warnings, highlights, changed values */
+  --amber-soft: rgba(233, 179, 95, 0.15);
+  --red: #f08080;             /* danger, errors, malicious-only signals */
+  --red-soft: rgba(240, 128, 128, 0.14);
+  --green: #63d297;           /* success, correct */
+  --green-soft: rgba(99, 210, 151, 0.14);
+  --pink: #ec8fc0;
+  --pink-soft: rgba(236, 143, 192, 0.14);
+
+  /* track colours */
+  --track-foundations: var(--accent);
+  --track-memory: var(--teal);
+  --track-windows: #7fb8e8;
+  --track-static: #6ea8fe;
+  --track-assembly: var(--violet);
+  --track-advanced-static: #8f9cf5;
+  --track-dynamic: var(--amber);
+  --track-debugging: var(--pink);
+  --track-malware: var(--red);
+
+
+  /* banner art colours (neon, from the track artwork). Use for glows, rings and bars on dark art surfaces only, never for body text. */
+  --art-foundations: #2fd0ff;
+  --art-memory: #4fe36b;
+  --art-windows: #3c9dff;
+  --art-static: #a868ff;
+  --art-advanced-static: #ff4aa6;
+  --art-assembly: #ff9a2a;
+  --art-dynamic: #24d9f0;
+  --art-debugging: #ff3a4c;
+  --art-malware: #ff3040;
+  --art-ink: #05070b;
+  --art-text: #f2f5f8;
+  --art-text-2: #b9c3ce;
+  --art-white: #ffffff;
+
+  /* code */
+  --code-bg: #0d1218;
+  --code-text: #d6dee8;
+  --code-comment: #7c8a99;
+  --code-keyword: #a994f5;
+  --code-string: #8fd6a8;
+  --code-number: #e9b35f;
+  --code-register: #6ea8fe;
+  --code-label: #ec8fc0;
+
+  /* typography */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Unbounded", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --fs-xs: 0.75rem;   /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-md: 0.9375rem; /* 15 */
+  --fs-base: 1rem;    /* 16 */
+  --fs-lg: 1.125rem;  /* 18 */
+  --fs-xl: 1.3125rem; /* 21 */
+  --fs-2xl: 1.625rem; /* 26 */
+  --fs-3xl: 2.125rem; /* 34 */
+  --fs-4xl: 2.75rem;  /* 44 */
+  --lh-tight: 1.2;
+  --lh-snug: 1.4;
+  --lh-body: 1.65;
+  --measure: 70ch;
+
+  /* spacing (4 px grid) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+
+  /* shape */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 8px 28px rgba(0, 0, 0, 0.38);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  /* motion */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 360ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* layout */
+  --header-h: 56px;
+  --sidebar-w: 272px;
+  --rail-w: 240px;
+}
+
+:root[data-theme="light"] {
+  --bg: #f6f7f9;
+  --bg-raised: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --surface-3: #e7ebf0;
+  --border: #d9dfe7;
+  --border-strong: #c3ccd8;
+  --overlay: rgba(20, 26, 34, 0.45);
+  --text: #141a21;
+  --text-2: #3d4854;
+  --text-3: #5f6b78;
+  --text-inverse: #ffffff;
+  --accent: #2563c9;
+  --accent-strong: #1d4fa3;
+  --accent-soft: rgba(37, 99, 201, 0.1);
+  --teal: #0c6d64; --teal-soft: rgba(15, 127, 116, 0.1);
+  --violet: #6a4fd1; --violet-soft: rgba(106, 79, 209, 0.1);
+  --amber: #855400; --amber-soft: rgba(176, 116, 0, 0.12);
+  --red: #b83232; --red-soft: rgba(184, 50, 50, 0.1);
+  --green: #1a6e3f; --green-soft: rgba(29, 122, 70, 0.1);
+  --pink: #a83f78; --pink-soft: rgba(168, 63, 120, 0.1);
+  --track-windows: #2f6f9f;
+  --track-static: #2563c9;
+  --track-advanced-static: #4a55c9;
+  --code-bg: #0f151c;
+  --shadow-2: 0 8px 28px rgba(20, 30, 45, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
+}

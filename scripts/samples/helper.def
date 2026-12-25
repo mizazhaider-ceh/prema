@@ -1,0 +1,6 @@
+LIBRARY helper.dll
+EXPORTS
+    Install @1
+    Uninstall @2
+    GetVersionInfo @3
+    HiddenOrdinal @7 NONAME

@@ -1,0 +1,1897 @@
+[
+  {
+    "id": "dynamic-methodology-01",
+    "lesson": "dynamic-methodology",
+    "tags": [
+      "dynamic-linking",
+      "obfuscation"
+    ],
+    "type": "mcq",
+    "prompt": "Static triage of `notes_sync.exe` shows an import table with only `LoadLibraryA`, `GetProcAddress` and `ExitProcess`, and very few readable strings. What is the best hypothesis to test dynamically?",
+    "options": [
+      "The sample resolves its real APIs at runtime, so its behaviour is hidden from the import table",
+      "The sample can do almost nothing, because it imports almost nothing",
+      "The sample is a .NET program, so the imports do not matter",
+      "The sample is corrupt, because every program imports many APIs"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `LoadLibraryA` plus `GetProcAddress` let code get any API address by name at runtime. With few strings, the names are probably encrypted too.",
+      "A tiny import table often means the opposite: the real imports are hidden.",
+      ".NET programs import `_CorExeMain` from `mscoree.dll`, not this pattern.",
+      "A small import table is normal for packed or runtime resolving code. It does not mean the file is damaged."
+    ],
+    "explain": "Hidden imports are a classic reason to move to dynamic analysis: Procmon `Load Image` events and API breakpoints show what the code really uses."
+  },
+  {
+    "id": "dynamic-methodology-02",
+    "lesson": "dynamic-methodology",
+    "tags": [
+      "regshot",
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "Why should you take the first Regshot shot **before** you start the Procmon capture?",
+    "options": [
+      "Regshot reads the whole registry, and Procmon would record all those reads as noise",
+      "Regshot cannot run while Procmon is installed",
+      "Procmon deletes Regshot's snapshot file",
+      "The order does not matter at all"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A Regshot shot walks every key and value, producing a huge number of `RegOpenKey` and `RegQueryValue` events.",
+      "Both tools run fine together. It is only a noise problem.",
+      "Procmon does not delete files.",
+      "The order matters for log quality, even though both work either way."
+    ],
+    "explain": "Order your tools so each one records as little of the others as possible: Regshot shot 1, then Procmon, then FakeNet-NG, then the sample."
+  },
+  {
+    "id": "dynamic-methodology-03",
+    "lesson": "dynamic-methodology",
+    "tags": [
+      "fakenet",
+      "dns"
+    ],
+    "type": "mcq",
+    "prompt": "A sample does a DNS lookup in its first second. You start FakeNet-NG ten seconds **after** the sample. What is the main risk?",
+    "options": [
+      "The first lookup fails, so the sample may give up or take a fallback path, and you never see the main network behaviour",
+      "FakeNet-NG will crash because the sample is already running",
+      "The sample will reach the real internet through FakeNet-NG",
+      "Nothing, FakeNet-NG replays missed traffic"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Many samples check connectivity once. A failed first lookup changes everything that follows.",
+      "FakeNet-NG starts fine at any time; it just cannot answer what already happened.",
+      "FakeNet-NG fakes services; it does not forward to the internet by default.",
+      "It cannot replay traffic that happened before it started."
+    ],
+    "explain": "All monitors and fakes must run before the sample starts. Observation only covers the time they were running."
+  },
+  {
+    "id": "dynamic-methodology-04",
+    "lesson": "dynamic-methodology",
+    "tags": [
+      "packer",
+      "dropper",
+      "obfuscation"
+    ],
+    "type": "multi",
+    "prompt": "Which of these are limits of static analysis that a dynamic run can help with? (choose all)",
+    "options": [
+      "The real code is packed and only appears in memory at runtime",
+      "API names are resolved at runtime with `GetProcAddress`",
+      "A dropper writes a second program only when it runs",
+      "Reading the `TimeDateStamp` field of the PE header"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Correct. Unpacking happens at runtime; a dynamic run sees its effects and memory.",
+      "Correct. The resolved calls and their effects become visible when the code runs.",
+      "Correct. The dropped file does not exist until the sample runs.",
+      "Wrong. Header fields are fully readable statically; no execution is needed."
+    ],
+    "explain": "Static and dynamic analysis complement each other: static is safe and complete for what is in the file; dynamic shows what is created, decoded or resolved at runtime."
+  },
+  {
+    "id": "dynamic-methodology-05",
+    "lesson": "dynamic-methodology",
+    "tags": [
+      "evidence-log"
+    ],
+    "type": "mcq",
+    "prompt": "You ran a sample for 10 seconds with all monitors on and saw no file, registry or network activity. What is the best conclusion to write?",
+    "options": [
+      "No activity observed during a 10 second run; the sample may sleep, check the environment or need input. Longer and varied runs are needed",
+      "The sample is harmless",
+      "The sample has no network capability",
+      "The monitoring tools are broken"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It states what was tested and keeps the open possibilities.",
+      "Ten silent seconds prove nothing about intent or capability.",
+      "Absence of evidence in one short run is not evidence of absence.",
+      "Possible, but the more likely explanations are timing, checks or missing input. Verify the tools with a known program if unsure."
+    ],
+    "explain": "Always write conditions and limits. 'Nothing observed in X under Y' is a fact; 'it does nothing' is an overclaim."
+  },
+  {
+    "id": "dynamic-methodology-06",
+    "lesson": "dynamic-methodology",
+    "tags": [
+      "run-key",
+      "registry"
+    ],
+    "type": "mcq",
+    "prompt": "Static analysis shows `RegSetValueExW` and the string `Software\\Microsoft\\Windows\\CurrentVersion\\Run`. Which dynamic test checks this hypothesis most directly?",
+    "options": [
+      "Procmon filter `Operation is RegSetValue` on the sample, plus a Regshot before and after diff",
+      "Wireshark with the filter `http`",
+      "Process Explorer's DLL view",
+      "Run `strings` again on the file"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Procmon shows who wrote which value and when; Regshot confirms the value is still there after the run.",
+      "HTTP traffic has nothing to do with a registry write.",
+      "The DLL view shows loaded libraries, not registry writes.",
+      "Strings is static and only repeats what you already know."
+    ],
+    "explain": "Each static clue should map to a concrete tool and filter. That is how a hypothesis becomes a test."
+  },
+  {
+    "id": "dynamic-methodology-07",
+    "lesson": "dynamic-methodology",
+    "tags": [
+      "evidence-log",
+      "ioc"
+    ],
+    "type": "mcq",
+    "prompt": "Which evidence log entry is written best?",
+    "options": [
+      "14:02:11 Procmon: `notes_sync.exe` (PID 2944) `RegSetValue` `HKCU\\...\\Run\\NotesSync` = `C:\\Users\\lab\\AppData\\Roaming\\nsync\\nsync.exe`",
+      "It installs persistence",
+      "Something changed in the registry around 14:00",
+      "Malware detected"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Time, source, process, PID, operation, exact path and data: a fact anyone can check.",
+      "This is an interpretation without the observation behind it.",
+      "Too vague to be useful or reproducible.",
+      "A verdict, not evidence."
+    ],
+    "explain": "Record observations first, exactly. Interpretations such as 'persistence' come later and point back to the facts."
+  },
+  {
+    "id": "dynamic-methodology-08",
+    "lesson": "dynamic-methodology",
+    "tags": [
+      "snapshot"
+    ],
+    "type": "mcq",
+    "prompt": "You want to know whether a sample uses `HKLM` when it has admin rights and `HKCU` otherwise. Which plan is sound?",
+    "options": [
+      "Run as standard user, save logs, restore the snapshot, run as administrator, compare",
+      "Run as administrator, then immediately run again as user without restoring",
+      "Run as user with FakeNet-NG, then as admin without FakeNet-NG, and compare",
+      "Run once as administrator; the user case can be deduced"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. One variable changes, and both runs start from the same clean state.",
+      "The second run finds what the first left behind and may skip its install code.",
+      "Two variables changed (rights and network), so you cannot tell which caused a difference.",
+      "Deduction is not observation. Test both cases."
+    ],
+    "explain": "Treat runs as experiments: one change per run, same snapshot every time."
+  },
+  {
+    "id": "dynamic-methodology-09",
+    "lesson": "dynamic-methodology",
+    "tags": [
+      "process"
+    ],
+    "type": "mcq",
+    "prompt": "Why run samples from `cmd.exe` instead of double clicking them?",
+    "options": [
+      "You see console output, can pass arguments and read the exit code",
+      "cmd.exe protects the system from the sample",
+      "Double clicking runs the sample as administrator",
+      "Samples started from cmd cannot write to the registry"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A sample may print a usage message or a status line, and some need command line switches.",
+      "cmd.exe is not a sandbox; the sample has the same rights.",
+      "Double clicking does not raise rights. The issue is lost output and no arguments.",
+      "A process started from cmd has the same access as any other."
+    ],
+    "explain": "Starting from cmd also gives a clear parent process (`cmd.exe`) in the process tree, which makes the sample easy to find."
+  },
+  {
+    "id": "sandboxes-01",
+    "lesson": "sandboxes",
+    "tags": [
+      "opsec",
+      "hash"
+    ],
+    "type": "mcq",
+    "prompt": "You get a sample from a CTF event and want to know whether it is already known. What do you do?",
+    "options": [
+      "Compute its SHA-256 locally and search for that hash, without uploading the file",
+      "Upload it to an online sandbox to see the report",
+      "Upload it to VirusTotal, which is private",
+      "Post the file in a forum and ask"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A hash search does not share the file. CTF and exam samples must never be uploaded.",
+      "Uploading shares the sample and often makes the report public.",
+      "Uploaded files on VirusTotal are available to paying users. It is not private.",
+      "That shares the sample publicly and breaks the rules of the event."
+    ],
+    "explain": "Search, do not upload. Even a search can be logged, but it never gives away the file."
+  },
+  {
+    "id": "sandboxes-02",
+    "lesson": "sandboxes",
+    "tags": [
+      "sandbox"
+    ],
+    "type": "input",
+    "prompt": "A sample does `push 1B7740h` then `call ds:Sleep`. How many **minutes** does it sleep?",
+    "accept": [
+      "30"
+    ],
+    "format": "number",
+    "explain": "`0x1B7740` = 1 800 000 milliseconds = 1800 seconds = 30 minutes. A sandbox that watches for 2 minutes sees nothing."
+  },
+  {
+    "id": "sandboxes-03",
+    "lesson": "sandboxes",
+    "tags": [
+      "sandbox",
+      "vm-detection"
+    ],
+    "type": "multi",
+    "prompt": "Which of these can make an automated sandbox miss a sample's behaviour? (choose all)",
+    "options": [
+      "The sample sleeps for 20 minutes before acting",
+      "The sample only runs its payload when started with `/install`",
+      "The sample exits when it finds `vmtoolsd.exe`",
+      "The sample has a high entropy `.text` section"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Correct. The sandbox stops watching first.",
+      "Correct. Without the argument the payload path never runs.",
+      "Correct. VM detection makes it act innocent.",
+      "Wrong. Packing is a static obstacle. Once the sample runs, the unpacked code still acts and the sandbox can see it."
+    ],
+    "explain": "Sandbox verdicts are 'what happened under these conditions'. Time, arguments and environment checks are the usual blind spots."
+  },
+  {
+    "id": "sandboxes-04",
+    "lesson": "sandboxes",
+    "tags": [
+      "sandbox"
+    ],
+    "type": "mcq",
+    "prompt": "What is Sandboxie Plus best described as?",
+    "options": [
+      "A tool that isolates a program's changes into a container, not a malware behaviour reporter",
+      "A cloud service that analyses samples and writes reports",
+      "A full replacement for an analysis VM",
+      "A network simulator like FakeNet-NG"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It redirects changes into a sandbox folder. It was not designed to withstand hostile code.",
+      "That describes services like Hybrid Analysis or Any.run.",
+      "It runs on your real system; a VM gives much stronger isolation.",
+      "It does not simulate network services."
+    ],
+    "explain": "Know what each tool is for. For malware, use an isolated VM; containers are convenience tools."
+  },
+  {
+    "id": "sandboxes-05",
+    "lesson": "sandboxes",
+    "tags": [
+      "opsec"
+    ],
+    "type": "mcq",
+    "prompt": "A colleague runs a sample on the free plan of an interactive online sandbox. What should they assume about the task?",
+    "options": [
+      "The task and its report are public and can be seen by others, including the sample's authors",
+      "Only they can see it",
+      "It is deleted after one hour",
+      "Free plans never run the sample"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Free tiers of public sandboxes typically publish tasks.",
+      "Private analysis normally needs a paid plan, and even then the provider keeps the sample.",
+      "Reports are usually kept and searchable.",
+      "Free plans do run samples; that is the point of the service."
+    ],
+    "explain": "Never use public sandboxes for private, client, exam or CTF samples."
+  },
+  {
+    "id": "sandboxes-06",
+    "lesson": "sandboxes",
+    "tags": [
+      "dll",
+      "sandbox"
+    ],
+    "type": "mcq",
+    "prompt": "A sandbox report for `mih-sample-07.dll` shows the DLL being loaded and then nothing. What is the most likely reason?",
+    "options": [
+      "No export was called; the DLL's code only runs when a host calls its exports (beyond DllMain)",
+      "DLLs cannot be malicious",
+      "The DLL was too large for the sandbox",
+      "The sandbox does not support 32-bit files"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Many DLL samples do their work in an export such as `Install` or `Start`.",
+      "DLLs are very often malicious; they just need a host.",
+      "Size is rarely the issue.",
+      "Sandboxes run 32-bit code routinely."
+    ],
+    "explain": "Find exports first and call them with rundll32 in your own lab, one per run."
+  },
+  {
+    "id": "sandboxes-07",
+    "lesson": "sandboxes",
+    "tags": [
+      "opsec"
+    ],
+    "type": "mcq",
+    "prompt": "Why is it an OPSEC risk when an online sandbox lets the sample reach the real internet?",
+    "options": [
+      "The sample contacts live servers, so the operators may see that their sample is being analysed",
+      "The sandbox will be infected permanently",
+      "It makes the report less detailed",
+      "The sample will run faster"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A request from a known sandbox IP tells the operators someone is looking.",
+      "Sandboxes are reset; the issue is information leaking out.",
+      "Real traffic may give more detail, but it leaks information.",
+      "Speed is irrelevant to OPSEC."
+    ],
+    "explain": "Your own lab with a faked network gives behaviour without telling anyone."
+  },
+  {
+    "id": "sandboxes-08",
+    "lesson": "sandboxes",
+    "tags": [
+      "sandbox",
+      "ioc"
+    ],
+    "type": "mcq",
+    "prompt": "A sandbox report shows the signature 'Possible VM detection'. What should you do before repeating it in your report?",
+    "options": [
+      "Open the raw events behind it and check what the sample actually queried and what it did next",
+      "Copy it as a confirmed finding",
+      "Ignore it, signatures are always wrong",
+      "Upload the sample to another sandbox to confirm"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Many legitimate programs read hardware keys; check the raw event and its consequence.",
+      "Signatures are hints, not findings.",
+      "They are useful pointers; they just need checking.",
+      "More uploads spread the sample; check the evidence you already have."
+    ],
+    "explain": "Every claim in your report should be backed by a raw observation."
+  },
+  {
+    "id": "sandboxes-09",
+    "lesson": "sandboxes",
+    "tags": [
+      "sandbox"
+    ],
+    "type": "mcq",
+    "prompt": "Some sandboxes shorten `Sleep` calls. How do some samples notice this?",
+    "options": [
+      "They read a clock such as `GetTickCount` before and after the sleep and compare the difference",
+      "They check whether the `Sleep` import exists",
+      "They count the number of DLLs loaded",
+      "They measure the file size of the sandbox agent"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. If 10 minutes of sleep took 1 second, the sleep was skipped.",
+      "The import always exists; that reveals nothing.",
+      "Unrelated to sleep acceleration.",
+      "Not a sleep related check."
+    ],
+    "explain": "Seeing `GetTickCount` or `QueryPerformanceCounter` around a `Sleep` is a hint of sleep skip detection."
+  },
+  {
+    "id": "running-samples-01",
+    "lesson": "running-samples",
+    "tags": [
+      "rundll32",
+      "export"
+    ],
+    "type": "mcq",
+    "prompt": "`mih-sample-07.dll` (32-bit) exports `Install`. Which command starts it correctly on 64-bit Windows?",
+    "options": [
+      "`C:\\Windows\\SysWOW64\\rundll32.exe mih-sample-07.dll,Install`",
+      "`C:\\Windows\\SysWOW64\\rundll32.exe mih-sample-07.dll, Install`",
+      "`mih-sample-07.dll Install`",
+      "`C:\\Windows\\SysWOW64\\rundll32.exe Install,mih-sample-07.dll`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. 32-bit rundll32, DLL name, comma, export name, no space.",
+      "The space after the comma breaks the export name parsing.",
+      "A DLL cannot be started like an EXE from the command line.",
+      "The order is DLL first, then export."
+    ],
+    "explain": "Syntax: `rundll32.exe <dll>,<export> [arguments]`. Use `#<ordinal>` for exports without a name."
+  },
+  {
+    "id": "running-samples-02",
+    "lesson": "running-samples",
+    "tags": [
+      "coff-header",
+      "dll"
+    ],
+    "type": "input",
+    "prompt": "A DLL's `FileHeader.Characteristics` is `0x2122`. What is the value after you clear `IMAGE_FILE_DLL` (hex)?",
+    "accept": [
+      "0x0122",
+      "0x122"
+    ],
+    "format": "hex",
+    "explain": "`IMAGE_FILE_DLL` is `0x2000`. `0x2122 AND NOT 0x2000 = 0x0122`. The other bits (`0x0100` 32-bit machine, `0x0020` large address aware, `0x0002` executable) stay."
+  },
+  {
+    "id": "running-samples-03",
+    "lesson": "running-samples",
+    "tags": [
+      "coff-header",
+      "pe-format"
+    ],
+    "type": "input",
+    "prompt": "`e_lfanew` is `0xE8`. At which file offset is `FileHeader.Characteristics` (hex)?",
+    "accept": [
+      "0xFE",
+      "0x0FE",
+      "0x000000FE"
+    ],
+    "format": "hex",
+    "explain": "The file header starts after the 4 byte `PE\\0\\0` signature: `0xE8 + 4 = 0xEC`. `Characteristics` is 18 (`0x12`) bytes into it: `0xEC + 0x12 = 0xFE`. In short: `e_lfanew + 0x16`."
+  },
+  {
+    "id": "running-samples-04",
+    "lesson": "running-samples",
+    "tags": [
+      "rundll32",
+      "dll"
+    ],
+    "type": "mcq",
+    "prompt": "You run `rundll32.exe mih-sample-07.dll,Begin`. An error box says the entry point `Begin` was not found. Procmon shows `WriteFile` events from `rundll32.exe` **before** the error. Why?",
+    "options": [
+      "`DllMain` ran when the DLL was loaded, before rundll32 looked for the export",
+      "Procmon shows events in the wrong order",
+      "rundll32 writes the DLL to disk before loading it",
+      "The error box itself writes those files"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `LoadLibrary` calls `DllMain(DLL_PROCESS_ATTACH)` first; the export lookup comes after.",
+      "Procmon timestamps are reliable.",
+      "rundll32 loads the DLL from where it is.",
+      "Showing an error box does not write sample related files."
+    ],
+    "explain": "A wrong export name still runs `DllMain`. Do not conclude 'nothing happened' from the error box."
+  },
+  {
+    "id": "running-samples-05",
+    "lesson": "running-samples",
+    "tags": [
+      "service"
+    ],
+    "type": "mcq",
+    "prompt": "`sc start MihDemoSvc` fails with error 1053 (the service did not respond in time). What does this most likely mean?",
+    "options": [
+      "The EXE is not written as a service: it never called `StartServiceCtrlDispatcher`",
+      "The sample is safe",
+      "The service was already running",
+      "You need to reboot before starting any service"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A normal program does not talk to the service control manager, so the SCM times out.",
+      "It says nothing about whether the code is harmful; run it as a normal EXE instead.",
+      "That gives a different error ('already running').",
+      "Services can be started without a reboot."
+    ],
+    "explain": "Check imports for `StartServiceCtrlDispatcherA/W` before trying to run an EXE as a service."
+  },
+  {
+    "id": "running-samples-06",
+    "lesson": "running-samples",
+    "tags": [
+      "process"
+    ],
+    "type": "mcq",
+    "prompt": "Why use `start /wait invoice_viewer.exe` for a GUI sample?",
+    "options": [
+      "cmd returns immediately for GUI programs; `start /wait` waits until it exits, so `%ERRORLEVEL%` and timing make sense",
+      "GUI programs cannot run without `start`",
+      "It runs the program in a sandbox",
+      "It makes the window invisible"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Without it, the prompt comes back at once and you cannot read the exit code.",
+      "They run fine without it; you just lose the wait.",
+      "`start` adds no isolation.",
+      "It does not hide anything."
+    ],
+    "explain": "Small command line habits make runs reproducible and logs easier to read."
+  },
+  {
+    "id": "running-samples-07",
+    "lesson": "running-samples",
+    "tags": [
+      "dll",
+      "entry-point"
+    ],
+    "type": "mcq",
+    "prompt": "In a DLL's entry function you see `cmp dword ptr [ebp+0Ch], 1` followed by `jnz`. What is being checked?",
+    "options": [
+      "Whether `fdwReason` is `DLL_PROCESS_ATTACH`, meaning the DLL was just loaded",
+      "Whether the first argument is a valid module handle",
+      "Whether the export `#1` was called",
+      "Whether the process is 32-bit"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `[ebp+8]` is `hinstDLL`, `[ebp+0Ch]` is `fdwReason`; 1 = process attach.",
+      "That would be `[ebp+8]`.",
+      "Exports are separate functions; DllMain does not get the ordinal.",
+      "No bitness check here."
+    ],
+    "explain": "If work starts in the process attach branch, simply loading the DLL triggers the behaviour."
+  },
+  {
+    "id": "running-samples-08",
+    "lesson": "running-samples",
+    "tags": [
+      "service",
+      "registry"
+    ],
+    "type": "multi",
+    "prompt": "A sample's `InstallService` export registers a service DLL. Which registry values do you expect in the diff? (choose all)",
+    "options": [
+      "`...\\Services\\<Name>\\ImagePath` = `%SystemRoot%\\System32\\svchost.exe -k <group>`",
+      "`...\\Services\\<Name>\\Parameters\\ServiceDll` = path of the DLL",
+      "`...\\Services\\<Name>\\Start` = 2 or 3",
+      "`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\ServiceDll`"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Correct. Service DLLs are hosted by svchost with a group name.",
+      "Correct. This value tells svchost which DLL to load.",
+      "Correct. 2 is automatic, 3 is manual start.",
+      "Wrong. RunOnce is a logon key, not part of service registration."
+    ],
+    "explain": "Service DLL samples show up in Regshot as a whole new key under `Services`, a strong persistence indicator."
+  },
+  {
+    "id": "running-samples-09",
+    "lesson": "running-samples",
+    "tags": [
+      "snapshot",
+      "service"
+    ],
+    "type": "mcq",
+    "prompt": "You installed and started a sample service as administrator. What should you do after collecting the logs?",
+    "options": [
+      "Restore the clean snapshot before the next run",
+      "Run `sc delete` and keep using the VM",
+      "Reboot the VM so the service stops",
+      "Nothing, services stop by themselves"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Only a snapshot restore guarantees that every change is gone.",
+      "Deleting the service removes the key, but not files, other keys or changes the service made.",
+      "A reboot may start an auto start service again.",
+      "Services keep running and may start at every boot."
+    ],
+    "explain": "Every run starts from the same clean snapshot. That keeps runs comparable and the lab safe."
+  },
+  {
+    "id": "process-monitoring-01",
+    "lesson": "process-monitoring",
+    "tags": [
+      "process-explorer"
+    ],
+    "type": "mcq",
+    "prompt": "In Process Explorer, a row briefly turns red and then disappears. What happened?",
+    "options": [
+      "That process ended",
+      "That process uses too much CPU",
+      "That process is a service",
+      "That process is not signed"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Red marks deleted objects; after the highlight time the row is removed.",
+      "CPU use is shown in the CPU column, not by red rows.",
+      "Services are pink by default.",
+      "Signature status is shown in the Verified Signer column."
+    ],
+    "explain": "Green is new, red is ended. Raise the highlight duration so you do not miss them."
+  },
+  {
+    "id": "process-monitoring-02",
+    "lesson": "process-monitoring",
+    "tags": [
+      "process-explorer",
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "A dropped helper runs for about 200 ms. It never appears in Process Explorer. Why, and what do you use instead?",
+    "options": [
+      "Process Explorer polls once per refresh and missed it; use Procmon `Process Create` events or its Process Tree",
+      "It was hidden by a rootkit; use Regshot",
+      "Process Explorer only shows signed programs; enable unsigned",
+      "It ran as another user; restart Process Explorer"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A process living between two polls is never sampled. Procmon receives events as they happen.",
+      "No need for a rootkit explanation; polling explains it.",
+      "Process Explorer shows unsigned programs too.",
+      "Running as admin shows all users' processes; the issue is timing."
+    ],
+    "explain": "Process Explorer is a live view; Procmon is the history."
+  },
+  {
+    "id": "process-monitoring-03",
+    "lesson": "process-monitoring",
+    "tags": [
+      "strings",
+      "packer"
+    ],
+    "type": "mcq",
+    "prompt": "In the Strings tab, **Image** shows almost nothing readable, but **Memory** shows `http://sync.notes-cloud.example/api` and registry paths. What does that suggest?",
+    "options": [
+      "The file is packed or its strings are encrypted, and the code decoded them at runtime",
+      "Process Explorer cannot read the file",
+      "The strings come from Windows DLLs only",
+      "The sample has no network function"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Text that exists only in memory was created or decoded while running.",
+      "It read the file; the file simply has no clear text.",
+      "DLL strings are not mixed into the process strings view this way; a sample specific URL is the sample's.",
+      "The URL in memory points the other way."
+    ],
+    "explain": "Image versus memory strings is a quick unpacking indicator."
+  },
+  {
+    "id": "process-monitoring-04",
+    "lesson": "process-monitoring",
+    "tags": [
+      "handle",
+      "process-explorer"
+    ],
+    "type": "mcq",
+    "prompt": "Which key switches the lower pane to show the **handles** of the selected process?",
+    "options": [
+      "Ctrl+H",
+      "Ctrl+D",
+      "Ctrl+L",
+      "Space"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Handle view shows files, keys, mutexes and more.",
+      "Ctrl+D is the DLL view.",
+      "Ctrl+L shows or hides the lower pane.",
+      "Space pauses the refresh."
+    ],
+    "explain": "Ctrl+L, Ctrl+D, Ctrl+H and Space are the four keys you use all the time in Process Explorer."
+  },
+  {
+    "id": "process-monitoring-05",
+    "lesson": "process-monitoring",
+    "tags": [
+      "process",
+      "injection"
+    ],
+    "type": "mcq",
+    "prompt": "You see `svchost.exe` running from `C:\\Users\\lab\\AppData\\Roaming\\svchost.exe` with parent `notes_sync.exe`. How do you judge it?",
+    "options": [
+      "Highly suspicious: the real svchost lives in System32 and is started by services.exe",
+      "Normal: svchost.exe is a Windows process",
+      "Normal, as long as it is signed",
+      "Cannot be judged without network traffic"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Wrong folder and wrong parent are two strong red flags.",
+      "The name is borrowed; path and parent say otherwise.",
+      "A signature check would almost certainly fail too, but path and parent already decide it.",
+      "Host evidence alone is enough to flag it."
+    ],
+    "explain": "Always check path and parent, not just the name."
+  },
+  {
+    "id": "process-monitoring-06",
+    "lesson": "process-monitoring",
+    "tags": [
+      "handle",
+      "ioc"
+    ],
+    "type": "mcq",
+    "prompt": "The handle view shows a Mutant named `\\Sessions\\1\\BaseNamedObjects\\MIH-nsync-01`. Why is it useful?",
+    "options": [
+      "It is likely a single instance marker and makes a good host indicator",
+      "It proves the sample injects code",
+      "It means the sample is a service",
+      "It is the sample's encryption key"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Malware often creates a named mutex so it does not run twice. The name is searchable on other machines.",
+      "Mutexes are synchronisation objects, not injection.",
+      "Unrelated to services.",
+      "Mutex names are identifiers, not keys."
+    ],
+    "explain": "Odd mutex names are classic IOCs."
+  },
+  {
+    "id": "process-monitoring-07",
+    "lesson": "process-monitoring",
+    "tags": [
+      "pid"
+    ],
+    "type": "mcq",
+    "prompt": "The Image tab says the parent is 'Non-existent Process'. What does that mean?",
+    "options": [
+      "The parent has already exited",
+      "The process has no parent at all by design",
+      "The process is hidden",
+      "The parent is a kernel driver"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. The parent PID is still recorded, but that process is gone, and the PID may later be reused.",
+      "Every user process has a creator; it just ended.",
+      "Not a hiding sign by itself.",
+      "Drivers do not show as parents this way."
+    ],
+    "explain": "Self deleting samples often leave children whose parent no longer exists."
+  },
+  {
+    "id": "process-monitoring-08",
+    "lesson": "process-monitoring",
+    "tags": [
+      "process-explorer"
+    ],
+    "type": "mcq",
+    "prompt": "Why raise **Options > Difference Highlight Duration** before a run?",
+    "options": [
+      "New and ended processes stay coloured longer, so you notice short events",
+      "It makes Process Explorer poll faster",
+      "It records events to a file",
+      "It is needed to see DLLs"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It controls how long green and red highlights stay visible.",
+      "Polling rate is View > Update Speed.",
+      "Process Explorer does not log events; Procmon does.",
+      "DLL view works regardless."
+    ],
+    "explain": "It cannot show a process that was never sampled, but it helps you see what was."
+  },
+  {
+    "id": "process-monitoring-09",
+    "lesson": "process-monitoring",
+    "tags": [
+      "process-explorer"
+    ],
+    "type": "multi",
+    "prompt": "Which can Process Explorer show that Task Manager cannot show by default? (choose all)",
+    "options": [
+      "DLLs loaded by a process",
+      "Open handles such as files, keys and mutexes",
+      "Strings in process memory",
+      "CPU usage per process"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Correct. Ctrl+D.",
+      "Correct. Ctrl+H.",
+      "Correct. Properties > Strings > Memory.",
+      "Wrong. Task Manager also shows CPU usage."
+    ],
+    "explain": "Process Explorer is the live microscope; Task Manager is the overview."
+  },
+  {
+    "id": "procmon-01",
+    "lesson": "procmon",
+    "tags": [
+      "procmon",
+      "run-key"
+    ],
+    "type": "mcq",
+    "prompt": "You suspect registry persistence. Which Procmon filter gets to the answer fastest (on top of filtering the sample's processes)?",
+    "options": [
+      "`Operation is RegSetValue`",
+      "`Operation is RegQueryValue`",
+      "`Operation is RegOpenKey`",
+      "`Result is SUCCESS`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Persistence needs a write. Writes are few; reads are thousands.",
+      "Reads show what it looked at, not what it changed.",
+      "Opening a key changes nothing by itself.",
+      "Almost every event succeeds; this filters nothing useful."
+    ],
+    "explain": "`RegSetValue` and `WriteFile` are the two most productive first filters."
+  },
+  {
+    "id": "procmon-02",
+    "lesson": "procmon",
+    "tags": [
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "A `CreateFile` event shows `Disposition: OpenIf` and `OpenResult: Opened`. What happened?",
+    "options": [
+      "An existing file was opened; it was not created",
+      "A new file was created",
+      "The file was deleted",
+      "The open failed"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `OpenIf` creates only if missing; `Opened` says it already existed.",
+      "That would show `OpenResult: Created`.",
+      "Deletion is `SetDispositionInformationFile`.",
+      "A failure would show a Result other than SUCCESS."
+    ],
+    "explain": "The name `CreateFile` hides the intent. Read Disposition and OpenResult."
+  },
+  {
+    "id": "procmon-03",
+    "lesson": "procmon",
+    "tags": [
+      "procmon",
+      "registry"
+    ],
+    "type": "mcq",
+    "prompt": "A `RegQueryValue` returns `BUFFER OVERFLOW`, followed by the same `RegQueryValue` with `SUCCESS`. What is this?",
+    "options": [
+      "The normal two step pattern: ask for the size with a small buffer, then read with a big enough one",
+      "A buffer overflow attack on the registry",
+      "The value was too large to store",
+      "A sign of VM detection"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It is a status code meaning the buffer was too small.",
+      "It is not memory corruption.",
+      "The value exists and is read on the second try.",
+      "Nothing environment specific here."
+    ],
+    "explain": "Do not confuse Procmon result codes with vulnerability terms."
+  },
+  {
+    "id": "procmon-04",
+    "lesson": "procmon",
+    "tags": [
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "Filters: `Process Name is a.exe` Include, `Process Name is b.exe` Include, `Operation is WriteFile` Include. Which events are shown?",
+    "options": [
+      "WriteFile events by a.exe or b.exe",
+      "All events by a.exe and all WriteFile events by anyone",
+      "Nothing, because a process cannot be both a.exe and b.exe",
+      "WriteFile events by a.exe only"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Same column filters are ORed; different columns are ANDed.",
+      "Different columns combine with AND, not OR.",
+      "Same column Include filters combine with OR.",
+      "b.exe is included too."
+    ],
+    "explain": "Knowing how filters combine prevents silent mistakes."
+  },
+  {
+    "id": "procmon-05",
+    "lesson": "procmon",
+    "tags": [
+      "procmon",
+      "dropper"
+    ],
+    "type": "mcq",
+    "prompt": "With `Process Name is notes_sync.exe` you see no file drop, but Regshot shows a new `C:\\Users\\lab\\AppData\\Local\\Temp\\x.bat`. Most likely?",
+    "options": [
+      "A child process (such as `cmd.exe`) wrote it; your filter hid the child",
+      "Regshot invents files",
+      "Procmon cannot see the Temp folder",
+      "The file was there before the run"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Include the sample's children, found in the Process Tree (Ctrl+T).",
+      "Regshot compares real states.",
+      "Procmon sees all paths.",
+      "Then it would not appear as Files added in the diff."
+    ],
+    "explain": "Include too narrowly and you miss the family. Start wide, then add the children."
+  },
+  {
+    "id": "procmon-06",
+    "lesson": "procmon",
+    "tags": [
+      "procmon",
+      "process-explorer"
+    ],
+    "type": "mcq",
+    "prompt": "Why does Procmon catch a 50 ms process that Process Explorer misses?",
+    "options": [
+      "Procmon receives events from the kernel as they happen; Process Explorer polls at intervals",
+      "Procmon runs faster code",
+      "Process Explorer ignores unsigned programs",
+      "Procmon slows the process down"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Push beats poll for short events.",
+      "Speed is not the reason; the design is.",
+      "Process Explorer shows unsigned programs.",
+      "Procmon adds little overhead; it does not make processes live longer."
+    ],
+    "explain": "Procmon's kernel driver gets notifications for process creation, image loads, file and registry operations."
+  },
+  {
+    "id": "procmon-07",
+    "lesson": "procmon",
+    "tags": [
+      "vm-detection",
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "You see `CreateFile C:\\Windows\\System32\\drivers\\vmmouse.sys` with `NAME NOT FOUND`, `RegOpenKey HKLM\\SOFTWARE\\Oracle\\VirtualBox Guest Additions` with `SUCCESS`, then `Process Exit`. Interpretation?",
+    "options": [
+      "The sample checks for VM artefacts, found VirtualBox, and exited",
+      "The sample installed a mouse driver",
+      "The sample crashed because a driver is missing",
+      "Normal Windows startup behaviour"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A VMware check failed, a VirtualBox check succeeded, then it quit.",
+      "Nothing was written.",
+      "A missing optional file does not crash a program; the exit follows the successful check.",
+      "Normal programs do not look for VM driver files and guest additions keys."
+    ],
+    "explain": "Anti-analysis checks are visible as lookups. Report them as findings."
+  },
+  {
+    "id": "procmon-08",
+    "lesson": "procmon",
+    "tags": [
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "What is the risk of **Filter > Drop Filtered Events**?",
+    "options": [
+      "Events hidden by the filter are discarded at capture time and cannot be recovered",
+      "It deletes the PML file",
+      "It stops the capture",
+      "It removes the filter"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It saves memory, but anything dropped is gone.",
+      "It does not touch saved files.",
+      "Capture continues.",
+      "The filter stays; it just becomes destructive."
+    ],
+    "explain": "Normally, filters only hide events. With Drop Filtered Events they delete them."
+  },
+  {
+    "id": "procmon-09",
+    "lesson": "procmon",
+    "tags": [
+      "procmon",
+      "ioc"
+    ],
+    "type": "mcq",
+    "prompt": "A `Process Create` event by `notes_sync.exe` has Detail `Command line: cmd.exe /c ping 127.0.0.1 -n 3 > nul & del C:\\lab\\notes_sync.exe`. What does it show?",
+    "options": [
+      "A short delay, then the sample deletes its own file",
+      "A network scan of the local machine",
+      "A failed attempt to install a service",
+      "Normal Windows cleanup"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `ping -n 3` waits about two seconds so the original process can exit, then `del` removes the file.",
+      "Pinging localhost is used only as a timer here.",
+      "No service commands are involved.",
+      "Windows does not delete user programs like this."
+    ],
+    "explain": "Command lines in `Process Create` events are high value IOCs and explain behaviour directly."
+  },
+  {
+    "id": "registry-analysis-01",
+    "lesson": "registry-analysis",
+    "tags": [
+      "run-key",
+      "persistence"
+    ],
+    "type": "mcq",
+    "prompt": "A Regshot diff contains this line under **Values added**. Is it persistence?",
+    "code": "HKU\\S-1-5-21-1111111111-2222222222-3333333333-1001\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater: \"C:\\Users\\lab\\AppData\\Roaming\\upd\\upd.exe\"",
+    "options": [
+      "Yes: a Run value pointing to a file in the user's AppData means the program starts at every logon",
+      "No: HKU keys are never used at logon",
+      "No: only HKLM Run keys cause persistence",
+      "Only if the value also appears under RunOnce"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `HKU\\<SID>` of the logged on user is `HKCU`, and its Run key is read at logon.",
+      "The current user's hive under HKU is exactly HKCU.",
+      "HKCU Run works for that user without admin rights.",
+      "RunOnce is a separate mechanism; Run alone is enough."
+    ],
+    "explain": "Run key persistence is the most common finding in diffs. Check that the target file was dropped by the sample."
+  },
+  {
+    "id": "registry-analysis-02",
+    "lesson": "registry-analysis",
+    "tags": [
+      "regshot"
+    ],
+    "type": "mcq",
+    "prompt": "`HKLM\\SOFTWARE\\Microsoft\\Cryptography\\RNG\\Seed` appears under Values modified. How do you treat it?",
+    "options": [
+      "As background noise: Windows refreshes this seed on its own",
+      "As evidence the sample encrypts files",
+      "As persistence",
+      "As proof the sample has admin rights"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It changes in almost every diff, with or without a sample.",
+      "A random seed update says nothing about the sample.",
+      "It does not cause anything to start.",
+      "Windows itself writes it."
+    ],
+    "explain": "Make a baseline diff without a sample on your VM. Anything that appears there is noise."
+  },
+  {
+    "id": "registry-analysis-03",
+    "lesson": "registry-analysis",
+    "tags": [
+      "regshot"
+    ],
+    "type": "mcq",
+    "prompt": "Under **Values modified**, Regshot prints two lines with the same path. What are they?",
+    "options": [
+      "The old value (first shot) followed by the new value (second shot)",
+      "Two different values with the same name",
+      "The value in HKLM and the value in HKCU",
+      "A duplicate caused by a Regshot bug"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Compare the data on the two lines to see what changed.",
+      "One path is one value; the pair is before and after.",
+      "The path itself tells you the hive.",
+      "It is the intended output format."
+    ],
+    "explain": "Example: `...\\DisableTaskMgr: 0x00000000` then `...: 0x00000001` means the value changed from 0 to 1."
+  },
+  {
+    "id": "registry-analysis-04",
+    "lesson": "registry-analysis",
+    "tags": [
+      "scheduled-task",
+      "persistence"
+    ],
+    "type": "mcq",
+    "prompt": "The diff shows new keys `...\\Schedule\\TaskCache\\Tree\\SyncCheck` and `...\\TaskCache\\Tasks\\{GUID}`. In Procmon, these writes come from `svchost.exe`, not from the sample. Explain.",
+    "options": [
+      "A scheduled task was registered; the Task Scheduler service (in svchost) writes the keys on the sample's behalf",
+      "svchost.exe is the malware",
+      "It is Windows Update and unrelated",
+      "Regshot attributes keys to the wrong process"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Link it to the sample by timing and by the task's command line pointing at the sample's file.",
+      "The genuine service process does the writing; it is not necessarily malicious.",
+      "A new task named like this right after the run needs explaining, not dismissing.",
+      "Regshot does not attribute keys at all; Procmon does."
+    ],
+    "explain": "Indirect writes are why a Procmon filter on the sample name alone can miss persistence. Regshot does not care who wrote."
+  },
+  {
+    "id": "registry-analysis-05",
+    "lesson": "registry-analysis",
+    "tags": [
+      "regshot",
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "Why should the second Regshot shot be taken **after** the sample's activity stops (or after a fixed, noted wait)?",
+    "options": [
+      "Changes made later, for example on a timer or at exit, would otherwise be missed",
+      "Regshot cannot run while another program runs",
+      "The first shot expires after a few minutes",
+      "The sample deletes Regshot"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. The diff is only as complete as the moment of the second shot.",
+      "It can run any time; timing just affects completeness.",
+      "Shots do not expire.",
+      "No reason to expect that."
+    ],
+    "explain": "Note the time of both shots in your log."
+  },
+  {
+    "id": "registry-analysis-06",
+    "lesson": "registry-analysis",
+    "tags": [
+      "registry",
+      "run-key"
+    ],
+    "type": "mcq",
+    "prompt": "A 32-bit sample on 64-bit Windows writes to `HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`. Where does the value appear in the diff?",
+    "options": [
+      "Under `HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run`",
+      "Under `HKCU\\...\\Run`",
+      "Nowhere, 32-bit programs cannot write HKLM",
+      "Under `HKLM\\SYSTEM\\CurrentControlSet\\Services`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Registry redirection sends 32-bit HKLM\\SOFTWARE writes to WOW6432Node, and that Run key is also used at logon.",
+      "Redirection does not change the hive.",
+      "They can, with admin rights.",
+      "Unrelated key."
+    ],
+    "explain": "Search the diff for `\\Run` rather than one exact path, so you catch both views."
+  },
+  {
+    "id": "registry-analysis-07",
+    "lesson": "registry-analysis",
+    "tags": [
+      "persistence",
+      "service",
+      "run-key"
+    ],
+    "type": "multi",
+    "prompt": "Which diff lines indicate a mechanism that will **start code automatically**? (choose all)",
+    "options": [
+      "Value added under `HKCU\\...\\CurrentVersion\\Run`",
+      "Key added `HKLM\\SYSTEM\\CurrentControlSet\\Services\\MihSvc` with `ImagePath` and `Start = 2`",
+      "File added `C:\\Users\\lab\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\sync.lnk`",
+      "Value modified under `...\\Explorer\\UserAssist\\...`"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Correct. Runs at every logon.",
+      "Correct. An automatic service starts at boot.",
+      "Correct. Startup folder items run at logon.",
+      "Wrong. UserAssist records that something ran; it does not start anything."
+    ],
+    "explain": "Separate execution persistence from traces of execution. Both are useful, for different reasons."
+  },
+  {
+    "id": "registry-analysis-08",
+    "lesson": "registry-analysis",
+    "tags": [
+      "registry"
+    ],
+    "type": "input",
+    "prompt": "A diff line ends with `InstallId: 0x000004D2`. What is this `REG_DWORD` in decimal?",
+    "accept": [
+      "1234"
+    ],
+    "format": "number",
+    "explain": "`0x4D2` = 4×256 + 13×16 + 2 = 1024 + 208 + 2 = 1234."
+  },
+  {
+    "id": "registry-analysis-09",
+    "lesson": "registry-analysis",
+    "tags": [
+      "persistence",
+      "regshot"
+    ],
+    "type": "mcq",
+    "prompt": "A sample is suspected of removing its Run value while running and writing it back only at shutdown. Your diff during the run shows nothing. Which test fits?",
+    "options": [
+      "Shut down or restart the VM cleanly before taking the second shot, then compare",
+      "Take the second shot faster",
+      "Upload the sample to a sandbox",
+      "Filter Procmon on RegQueryValue"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. If the write happens at shutdown, only a state after shutdown shows it.",
+      "Faster makes it worse.",
+      "Unnecessary and an OPSEC risk.",
+      "Reads do not show writes; and the write happens later anyway."
+    ],
+    "explain": "The second shot must be taken after the behaviour you want to capture."
+  },
+  {
+    "id": "network-analysis-01",
+    "lesson": "network-analysis",
+    "tags": [
+      "dns",
+      "fakenet"
+    ],
+    "type": "mcq",
+    "prompt": "With a fake DNS and `nc -l -p 80`, the console shows the sample's full HTTP GET, but the sample then hangs. Why?",
+    "options": [
+      "netcat prints what it receives but sends no HTTP reply, so the sample waits",
+      "The sample detected netcat by name",
+      "Port 80 is blocked",
+      "DNS failed"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. netcat is a listener, not a web server.",
+      "Possible in theory, but the simple explanation is the missing reply.",
+      "The request arrived, so the port is open.",
+      "The request arrived at your listener, so DNS worked."
+    ],
+    "explain": "netcat shows only the first request. A fake HTTP server (FakeNet-NG, INetSim, Python) lets the sample continue."
+  },
+  {
+    "id": "network-analysis-02",
+    "lesson": "network-analysis",
+    "tags": [
+      "wireshark-filter"
+    ],
+    "type": "mcq",
+    "prompt": "Which Wireshark display filter shows only HTTP **requests**?",
+    "options": [
+      "`http.request`",
+      "`http`",
+      "`tcp.port == 80`",
+      "`dns`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It matches only request packets.",
+      "Shows requests and responses.",
+      "Shows all TCP on port 80 including handshakes.",
+      "Shows name lookups."
+    ],
+    "explain": "Combine with Statistics > HTTP > Requests to list every URL."
+  },
+  {
+    "id": "network-analysis-03",
+    "lesson": "network-analysis",
+    "tags": [
+      "dns",
+      "beacon"
+    ],
+    "type": "mcq",
+    "prompt": "FakeNet-NG logs a DNS query and an HTTP GET for `sync.notes-cloud.example` at 14:02:11, 14:03:10, 14:04:12, 14:05:11. What pattern is this?",
+    "options": [
+      "A beacon: periodic check in about every 60 seconds with small jitter",
+      "A DGA",
+      "A port scan",
+      "A single download"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Regular intervals with small variation are typical for a timer with randomisation.",
+      "A DGA uses many different names, not one.",
+      "A scan hits many ports or hosts.",
+      "It repeats; a download would be one request."
+    ],
+    "explain": "Write the interval in your report; it helps network detection."
+  },
+  {
+    "id": "network-analysis-04",
+    "lesson": "network-analysis",
+    "tags": [
+      "dga",
+      "fakenet"
+    ],
+    "type": "mcq",
+    "prompt": "A sample looks up `kq3vz9w1pxe7rt.example`, `ws8hn2lq0d.example` and others, then stops when FakeNet-NG answers the first one. How do you collect more of its domain list?",
+    "options": [
+      "Raise `NXDomains` in FakeNet-NG's DNS settings so the first N lookups fail",
+      "Disable DNS completely",
+      "Upload the sample to get the real answers",
+      "Use the netcat listener instead"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Failing early lookups makes the sample try more candidates.",
+      "Then all lookups fail and you may learn less, though it can also reveal the list.",
+      "That leaks the sample and contacts real infrastructure.",
+      "netcat is not a DNS server."
+    ],
+    "explain": "Random looking names tried one after another suggest a domain generation algorithm."
+  },
+  {
+    "id": "network-analysis-05",
+    "lesson": "network-analysis",
+    "tags": [
+      "host-only"
+    ],
+    "type": "mcq",
+    "prompt": "The VM uses host-only networking. What risk remains?",
+    "options": [
+      "The sample can still reach the host's virtual adapter and anything listening on it",
+      "The sample can reach the internet through the host",
+      "None, host-only is fully isolated",
+      "The VM cannot run FakeNet-NG"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Host-only is a private network between VM and host.",
+      "There is no route to the internet in host-only mode.",
+      "The host is reachable, so it is not fully isolated.",
+      "FakeNet-NG runs inside the VM and does not need the adapter."
+    ],
+    "explain": "Disable the host side adapter or use an internal segment when you do not need the host."
+  },
+  {
+    "id": "network-analysis-06",
+    "lesson": "network-analysis",
+    "tags": [
+      "fakenet"
+    ],
+    "type": "mcq",
+    "prompt": "The sample validates TLS certificates, so the handshake with FakeNet-NG's HTTPS listener fails. What can you still learn?",
+    "options": [
+      "The server name in the TLS Client Hello (SNI) and the destination port",
+      "The full decrypted request",
+      "Nothing at all",
+      "The server's real certificate"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. The Client Hello is sent in clear before the certificate check fails. Filter `tls.handshake.extensions_server_name`.",
+      "The request is never sent because the handshake fails.",
+      "The Client Hello is still informative.",
+      "There is no real server in the lab."
+    ],
+    "explain": "Failed fakes still produce evidence; record what was attempted."
+  },
+  {
+    "id": "network-analysis-07",
+    "lesson": "network-analysis",
+    "tags": [
+      "dns",
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "Procmon shows UDP 53 traffic from `svchost.exe` right after the sample started, not from the sample. Why?",
+    "options": [
+      "Windows resolves names through the DNS Client service, which runs in svchost.exe",
+      "The sample injected into svchost.exe",
+      "svchost.exe is the real malware",
+      "Procmon mislabels processes"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Normal `getaddrinfo` style lookups go through the cache service.",
+      "Possible in other cases, but the normal explanation is the DNS Client service.",
+      "No evidence of that.",
+      "Procmon labels are reliable."
+    ],
+    "explain": "Correlate by time and by the sample's own TCP connection that follows."
+  },
+  {
+    "id": "network-analysis-08",
+    "lesson": "network-analysis",
+    "tags": [
+      "ioc",
+      "dns"
+    ],
+    "type": "mcq",
+    "prompt": "The only network evidence is one DNS query for `update.mih-tools.example`. Which statement belongs in the report?",
+    "options": [
+      "The sample attempted to resolve `update.mih-tools.example`; no further traffic was observed with simulated DNS",
+      "The C2 server is `update.mih-tools.example`",
+      "The domain is attacker owned",
+      "The sample downloads updates from this domain"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It states exactly what was seen.",
+      "One lookup does not show what role the host plays.",
+      "Ownership is not shown by a lookup.",
+      "No download was observed."
+    ],
+    "explain": "A connection attempt shows capability and interest, not intent or ownership."
+  },
+  {
+    "id": "network-analysis-09",
+    "lesson": "network-analysis",
+    "tags": [
+      "fakenet"
+    ],
+    "type": "mcq",
+    "prompt": "Where does FakeNet-NG write its packet capture, and when?",
+    "options": [
+      "To a `packets_<timestamp>.pcap` file, finalised when you stop it with Ctrl+C",
+      "Only to the console, there is no file",
+      "To the Windows event log",
+      "Into the sample's folder after every packet"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. With `DumpPackets` on (the default) it saves a pcap, and an HTML report is generated on exit.",
+      "It writes files as well as the console log.",
+      "Not the event log.",
+      "It writes its own capture file in its own folder."
+    ],
+    "explain": "Stop FakeNet-NG properly so the pcap and report are complete."
+  },
+  {
+    "id": "anti-analysis-01",
+    "lesson": "anti-analysis",
+    "tags": [
+      "vm-detection"
+    ],
+    "type": "mcq",
+    "prompt": "A sample reads the adapter MAC address and compares the first three bytes with `08:00:27`. What is it looking for?",
+    "options": [
+      "A VirtualBox virtual network card",
+      "A VMware virtual network card",
+      "A Hyper-V host",
+      "A wireless adapter"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `08:00:27` is the VirtualBox vendor prefix.",
+      "VMware uses `00:0C:29` and `00:50:56` (among others).",
+      "Not this prefix.",
+      "The prefix identifies the vendor, not the type."
+    ],
+    "explain": "MAC prefixes (OUIs) are among the simplest VM checks."
+  },
+  {
+    "id": "anti-analysis-02",
+    "lesson": "anti-analysis",
+    "tags": [
+      "peb",
+      "anti-debugging"
+    ],
+    "type": "mcq",
+    "prompt": "Which field do these instructions read?",
+    "code": "mov     eax, large fs:30h\nmovzx   eax, byte ptr [eax+2]\ntest    eax, eax\njnz     short quiet_exit",
+    "options": [
+      "`PEB.BeingDebugged`",
+      "`TEB.ThreadId`",
+      "`PEB.ImageBaseAddress`",
+      "The trap flag in EFLAGS"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `fs:[30h]` is the PEB pointer; offset 2 is `BeingDebugged`. This is what `IsDebuggerPresent` returns.",
+      "The thread ID is in the TEB, not at PEB+2.",
+      "`ImageBaseAddress` is at PEB+8 on 32-bit.",
+      "EFLAGS is a register, not memory at fs:[30h]."
+    ],
+    "explain": "A direct PEB read leaves no import, so look for `fs:30h` in the disassembly."
+  },
+  {
+    "id": "anti-analysis-03",
+    "lesson": "anti-analysis",
+    "tags": [
+      "vm-detection"
+    ],
+    "type": "mcq",
+    "prompt": "Code runs `cpuid` with `EAX = 1` and then tests bit 31 of `ECX`. What does that bit mean?",
+    "options": [
+      "A hypervisor is present",
+      "The CPU supports 64-bit mode",
+      "A debugger is attached",
+      "The CPU has more than one core"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Leaf 1 ECX bit 31 is the hypervisor present bit.",
+      "That is reported elsewhere (extended leaves).",
+      "CPUID knows nothing about debuggers.",
+      "Core counts come from other leaves."
+    ],
+    "explain": "Note: with virtualisation based security on, even physical Windows machines can report this bit."
+  },
+  {
+    "id": "anti-analysis-04",
+    "lesson": "anti-analysis",
+    "tags": [
+      "timing-check",
+      "anti-debugging"
+    ],
+    "type": "mcq",
+    "prompt": "A function is wrapped by two `GetTickCount` calls, then `sub eax, esi` and `cmp eax, 1F4h` / `ja quiet_exit`. What happens if you single step through it?",
+    "options": [
+      "The elapsed time exceeds 500 ms, so the sample takes the quiet exit",
+      "Nothing, single stepping does not affect time",
+      "The sample crashes",
+      "The debugger skips GetTickCount"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Stepping makes the measured time huge.",
+      "Real time passes while you step.",
+      "It takes a branch; it does not crash.",
+      "The calls run normally."
+    ],
+    "explain": "Break after the second `GetTickCount` and set `EAX` small, or flip the flag at the `ja`, to see the normal path."
+  },
+  {
+    "id": "anti-analysis-05",
+    "lesson": "anti-analysis",
+    "tags": [
+      "vm-detection",
+      "strings"
+    ],
+    "type": "multi",
+    "prompt": "Which static findings point to **tool detection** by process name? (choose all)",
+    "options": [
+      "Strings `procmon.exe`, `wireshark.exe`, `x32dbg.exe`",
+      "Imports `CreateToolhelp32Snapshot`, `Process32FirstW`, `Process32NextW`",
+      "Import `FindWindowA` with window class strings of analysis tools",
+      "Import `RegSetValueExW` with a Run key string"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Correct. A list of tool names to compare against.",
+      "Correct. These walk the process list.",
+      "Correct. Window based checks.",
+      "Wrong. That is persistence, not tool detection."
+    ],
+    "explain": "Collect check related imports and strings during triage so you can predict what the sample will look for."
+  },
+  {
+    "id": "anti-analysis-06",
+    "lesson": "anti-analysis",
+    "tags": [
+      "anti-debugging",
+      "debugger"
+    ],
+    "type": "mcq",
+    "prompt": "In x32dbg you stop right after `call IsDebuggerPresent` returns `EAX = 1`. What is a safe way to follow the normal path in this run?",
+    "options": [
+      "Set `EAX` to 0 before the `test eax, eax`, then continue",
+      "Delete IsDebuggerPresent from kernel32 on disk",
+      "Run the sample outside the VM",
+      "Restart the debugger as a normal user"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A live register change affects only this run and only this check.",
+      "Never modify system files.",
+      "Never run samples outside the lab.",
+      "Rights do not affect `BeingDebugged`."
+    ],
+    "explain": "Change the observation, not the system. Note what you changed in your log."
+  },
+  {
+    "id": "anti-analysis-07",
+    "lesson": "anti-analysis",
+    "tags": [
+      "timing-check"
+    ],
+    "type": "input",
+    "prompt": "A date gate compares the `wYear` field of a `SYSTEMTIME` with `7EBh` and only continues if the year is greater or equal. From which year does it run?",
+    "accept": [
+      "2027"
+    ],
+    "format": "number",
+    "explain": "`0x7EB` = 7×256 + 14×16 + 11 = 1792 + 224 + 11 = 2027."
+  },
+  {
+    "id": "anti-analysis-08",
+    "lesson": "anti-analysis",
+    "tags": [
+      "peb",
+      "anti-debugging"
+    ],
+    "type": "mcq",
+    "prompt": "`PEB.NtGlobalFlag` contains `0x70`. When is that typical?",
+    "options": [
+      "When the process was **started** by a debugger (heap debugging flags set at creation)",
+      "When a debugger **attached** later",
+      "On every normal process",
+      "When the process runs in a VM"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `0x10 | 0x20 | 0x40` are heap check flags set for processes created under a debugger.",
+      "Attaching does not set them; the heap already exists.",
+      "Normal processes have 0 there.",
+      "VMs do not change it."
+    ],
+    "explain": "That is one reason attaching can avoid some checks that opening triggers."
+  },
+  {
+    "id": "anti-analysis-09",
+    "lesson": "anti-analysis",
+    "tags": [
+      "vm-detection",
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "On a VirtualBox VM, Procmon shows the sample querying `HKLM\\SOFTWARE\\VMware, Inc.\\VMware Tools` (`NAME NOT FOUND`) and then continuing with file and network activity. What should you write?",
+    "options": [
+      "The sample checks for VMware artefacts; on this VirtualBox VM the key was absent and behaviour continued. Other VM checks may exist",
+      "The sample has no VM detection",
+      "The sample is VMware malware",
+      "The check failed, so it is harmless"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Report the check and its observed consequence in this environment.",
+      "It clearly looked for one.",
+      "It targets detection of VMware, not VMware itself.",
+      "A failed check just means it went on; it says nothing about harm."
+    ],
+    "explain": "Separate the check (proven) from what it would do if it succeeded (not observed here)."
+  },
+  {
+    "id": "behavioral-evidence-01",
+    "lesson": "behavioral-evidence",
+    "tags": [
+      "confidence",
+      "run-key"
+    ],
+    "type": "mcq",
+    "prompt": "A Run key value is seen in Regshot, in Procmon as `RegSetValue` from the sample's PID, in Autoruns, and in two clean runs. Which confidence level fits?",
+    "options": [
+      "High",
+      "Medium",
+      "Low",
+      "Cannot be rated"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Several independent sources agree and it is reproducible.",
+      "Medium is for one source or one run.",
+      "Low is for static only or ambiguous evidence.",
+      "This is exactly the kind of evidence that can be rated."
+    ],
+    "explain": "Use matching verbs: 'the sample sets a Run key ...'."
+  },
+  {
+    "id": "behavioral-evidence-02",
+    "lesson": "behavioral-evidence",
+    "tags": [
+      "confidence"
+    ],
+    "type": "mcq",
+    "prompt": "The sample imports `CryptEncrypt` and lists `*.docx`, but no encryption was observed in a 10 minute run. How do you write it?",
+    "options": [
+      "Capability present in code (imports, strings); encryption not observed under the tested conditions",
+      "The sample encrypts documents",
+      "The sample does not encrypt documents",
+      "Leave it out of the report"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It separates capability from observed behaviour.",
+      "Not observed, so not stated as fact.",
+      "Absence in one run is not proof.",
+      "It is relevant; just label it correctly."
+    ],
+    "explain": "Low confidence findings belong in the report with clear wording."
+  },
+  {
+    "id": "behavioral-evidence-03",
+    "lesson": "behavioral-evidence",
+    "tags": [
+      "procmon",
+      "rva"
+    ],
+    "type": "mcq",
+    "prompt": "A Procmon stack frame for a `RegSetValue` reads `notes_sync.exe + 0x1A41`. In IDA (base `0x00400000`) you go to `0x00401A41`. What do you expect there?",
+    "options": [
+      "The instruction right **after** the call that caused the event; the call is just before it",
+      "The first instruction of `RegSetValueExW`",
+      "The value name string",
+      "The function prologue"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A stack frame holds a return address.",
+      "API code is in a system DLL, not at a sample offset.",
+      "Strings live in data sections; this is a code address.",
+      "Not necessarily; it is in the middle of the caller."
+    ],
+    "explain": "Look one instruction back to find the `call`."
+  },
+  {
+    "id": "behavioral-evidence-04",
+    "lesson": "behavioral-evidence",
+    "tags": [
+      "rva",
+      "va"
+    ],
+    "type": "input",
+    "prompt": "Procmon shows a frame `notes_sync.exe + 0x2210`. IDA uses the preferred base `0x00400000`. Which IDA address do you jump to (hex)?",
+    "accept": [
+      "0x00402210",
+      "0x402210"
+    ],
+    "format": "hex",
+    "explain": "IDA address = preferred base + offset = `0x00400000 + 0x2210 = 0x00402210`. The module base in the run does not matter here, because Procmon already gives an offset."
+  },
+  {
+    "id": "behavioral-evidence-05",
+    "lesson": "behavioral-evidence",
+    "tags": [
+      "scheduled-task",
+      "timeline"
+    ],
+    "type": "mcq",
+    "prompt": "Right after the sample calls into COM, `svchost.exe` writes a new scheduled task whose action runs the sample's dropped file. How do you link it to the sample?",
+    "options": [
+      "By timing, by the task's command line matching the dropped file, and if needed by a breakpoint on the API in the sample",
+      "You cannot; only the writer process counts",
+      "By the PID of svchost.exe",
+      "By uploading the task XML"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Indirect actions are linked by time, content and code.",
+      "That would miss indirect persistence.",
+      "The service PID only identifies the service.",
+      "Unneeded and a confidentiality risk."
+    ],
+    "explain": "Document the chain: who wrote, what it points to, and why it belongs to the sample."
+  },
+  {
+    "id": "behavioral-evidence-06",
+    "lesson": "behavioral-evidence",
+    "tags": [
+      "timeline"
+    ],
+    "type": "mcq",
+    "prompt": "`MsMpEng.exe` reads the file the sample just dropped. How do you treat this?",
+    "options": [
+      "As noise: the antivirus engine scans new files",
+      "As the sample's own activity",
+      "As injection into the antivirus",
+      "As persistence"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Defender reads new files; it does not create them.",
+      "Wrong process family.",
+      "A read is not injection.",
+      "Reading a file starts nothing."
+    ],
+    "explain": "Ask 'who did it?' for every event, and keep only the sample's family."
+  },
+  {
+    "id": "behavioral-evidence-07",
+    "lesson": "behavioral-evidence",
+    "tags": [
+      "evidence-log"
+    ],
+    "type": "multi",
+    "prompt": "Which run conditions belong in the dynamic section of a report? (choose all)",
+    "options": [
+      "Windows version and bitness",
+      "Standard user or administrator",
+      "Network setup and fake services, and run duration",
+      "The wallpaper of the analysis VM"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Correct. Behaviour can depend on it.",
+      "Correct. Rights change paths and success.",
+      "Correct. These shape what the sample could do and how long you watched.",
+      "Irrelevant to behaviour."
+    ],
+    "explain": "Conditions make your result reproducible and show its limits."
+  },
+  {
+    "id": "behavioral-evidence-08",
+    "lesson": "behavioral-evidence",
+    "tags": [
+      "persistence",
+      "confidence"
+    ],
+    "type": "mcq",
+    "prompt": "Static analysis suggests `HKLM` persistence, but the run (as standard user) shows `HKCU`. What is the best next step?",
+    "options": [
+      "Look for a privilege check near the write and rerun as administrator from the same snapshot",
+      "Report HKLM, the static result is more reliable",
+      "Report HKCU only and ignore the code",
+      "Assume the Regshot diff is wrong"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A contradiction usually reveals a branch you have not run yet.",
+      "Static shows a possibility; dynamic showed what happened under user rights.",
+      "The code shows there is more to see.",
+      "There is no reason to doubt the tool."
+    ],
+    "explain": "Contradictions between static and dynamic results are leads, not errors."
+  },
+  {
+    "id": "behavioral-evidence-09",
+    "lesson": "behavioral-evidence",
+    "tags": [
+      "registry"
+    ],
+    "type": "mcq",
+    "prompt": "The diff shows a new prefetch file `C:\\Windows\\Prefetch\\NSYNC.EXE-1A2B3C4D.pf`. What does it tell you?",
+    "options": [
+      "The dropped `nsync.exe` was actually executed on this VM",
+      "The sample deleted nsync.exe",
+      "The sample is packed",
+      "Nothing useful, prefetch is always noise"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Windows creates prefetch files for programs that run.",
+      "Prefetch records execution, not deletion.",
+      "Unrelated to packing.",
+      "It is noise for the sample itself, but useful proof that a dropped file ran."
+    ],
+    "explain": "Some 'noise' artefacts are evidence of execution. Sort by relevance."
+  }
+]

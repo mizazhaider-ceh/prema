@@ -1,0 +1,1796 @@
+[
+  {
+    "id": "cpu-architecture-01",
+    "lesson": "cpu-architecture",
+    "tags": [
+      "alu",
+      "cpu"
+    ],
+    "type": "mcq",
+    "prompt": "Which part of the CPU actually computes the result of `add eax, 3`?",
+    "options": [
+      "The ALU",
+      "The control unit",
+      "The L1 cache",
+      "The address bus"
+    ],
+    "answer": 0,
+    "why": [
+      "The arithmetic logic unit does the maths and logic and sets the flags.",
+      "The control unit fetches and decodes the instruction, then hands the work to the ALU.",
+      "A cache only keeps copies of memory close to the core. It computes nothing.",
+      "The address bus only carries addresses between the CPU and memory."
+    ],
+    "explain": "Fetch and decode belong to the control unit. Execution of arithmetic and logic belongs to the ALU, which works on registers."
+  },
+  {
+    "id": "cpu-architecture-02",
+    "lesson": "cpu-architecture",
+    "tags": [
+      "eip",
+      "fetch-decode-execute"
+    ],
+    "type": "input",
+    "prompt": "The instruction `add eax, 3` (bytes `83 C0 03`) is at address `0x00401005`. It is not a jump. What is EIP right after it executes (hex)?",
+    "accept": [
+      "0x00401008"
+    ],
+    "format": "hex",
+    "explain": "EIP = address + length = 0x00401005 + 3 = 0x00401008. EIP always holds the address of the next instruction."
+  },
+  {
+    "id": "cpu-architecture-03",
+    "lesson": "cpu-architecture",
+    "tags": [
+      "von-neumann",
+      "machine-code"
+    ],
+    "type": "mcq",
+    "prompt": "A byte `0x90` sits in memory. How does the CPU decide whether it is the instruction `nop` or the number 144?",
+    "options": [
+      "By how it is used: it is code only if EIP points at it",
+      "By a hidden tag bit stored next to every byte",
+      "Code bytes are always stored at even addresses",
+      "The disassembler marks it before the program runs"
+    ],
+    "answer": 0,
+    "why": [
+      "In the von Neumann model code and data share one memory. A byte is an instruction when it is fetched through EIP.",
+      "x86 memory has no tag bits that say code or data.",
+      "Instructions can start at any address, even or odd.",
+      "The disassembler is an analysis tool. The CPU never sees its guesses."
+    ],
+    "explain": "Code is data. Page permissions can forbid executing some memory, but the bytes themselves do not say what they are."
+  },
+  {
+    "id": "cpu-architecture-04",
+    "lesson": "cpu-architecture",
+    "tags": [
+      "memory-hierarchy"
+    ],
+    "type": "mcq",
+    "prompt": "Which list goes from fastest to slowest?",
+    "options": [
+      "Registers, L1 cache, L3 cache, RAM, SSD",
+      "L1 cache, registers, RAM, L3 cache, SSD",
+      "RAM, registers, L1 cache, SSD, L3 cache",
+      "Registers, RAM, L1 cache, L3 cache, SSD"
+    ],
+    "answer": 0,
+    "why": [
+      "Closer to the core is faster and smaller: registers, then the caches, then RAM, then storage.",
+      "Registers are faster than any cache, and L3 is faster than RAM.",
+      "RAM is much slower than registers and caches.",
+      "Caches sit between registers and RAM, so they are faster than RAM."
+    ],
+    "explain": "The CPU can only calculate with values in registers. Every other level is a place values are loaded from."
+  },
+  {
+    "id": "cpu-architecture-05",
+    "lesson": "cpu-architecture",
+    "tags": [
+      "intel-syntax",
+      "att-syntax"
+    ],
+    "type": "mcq",
+    "prompt": "A GNU tool shows `movl %ecx, %edx`. What is this in Intel syntax?",
+    "options": [
+      "mov edx, ecx",
+      "mov ecx, edx",
+      "mov edx, [ecx]",
+      "mov ecx, [edx]"
+    ],
+    "answer": 0,
+    "why": [
+      "AT&T puts the source first and the destination last, so ECX is copied into EDX.",
+      "This reverses the direction. In Intel syntax the destination comes first.",
+      "There are no parentheses, so no memory access is involved.",
+      "Wrong direction and an invented memory access."
+    ],
+    "explain": "The bytes are the same in both syntaxes. Only the text and the operand order differ."
+  },
+  {
+    "id": "cpu-architecture-06",
+    "lesson": "cpu-architecture",
+    "tags": [
+      "decompiler",
+      "disassembler"
+    ],
+    "type": "mcq",
+    "prompt": "Which statement about disassemblers and decompilers is correct?",
+    "options": [
+      "A disassembler maps bytes to instructions exactly, a decompiler reconstructs C-like code that is a guess",
+      "A decompiler recovers the original source code including variable names",
+      "A disassembler needs the source code to work",
+      "Disassembly of x86 never has to guess anything"
+    ],
+    "answer": 0,
+    "why": [
+      "Each instruction decodes in one way, but types, names and structure in a decompiler are reconstructed.",
+      "Names and comments are gone after compilation (unless debug info is present). The decompiler invents names.",
+      "Disassemblers work on machine code alone.",
+      "With variable-length instructions, deciding where code starts can need guessing, for example after data in the code section."
+    ],
+    "explain": "Use the decompiler to get an idea fast, then check important lines in the disassembly."
+  },
+  {
+    "id": "cpu-architecture-07",
+    "lesson": "cpu-architecture",
+    "tags": [
+      "thread",
+      "cpu"
+    ],
+    "type": "multi",
+    "prompt": "Which statements about cores and threads are true for an analyst? (choose all)",
+    "options": [
+      "Each thread has its own registers, EIP and stack",
+      "Threads of one process share code, globals and heap",
+      "When reading a function you follow one stream of instructions",
+      "With Hyper-Threading one function's instructions are split over two EIPs"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "The saved register set is the thread context. Each thread has its own stack too.",
+      "Threads of one process live in the same address space.",
+      "The CPU guarantees that each thread sees its instructions run in order.",
+      "Hardware threads run different software threads. One thread always has one EIP."
+    ],
+    "explain": "Sockets, cores and hardware threads do not change how you read code: one thread, one instruction after another."
+  },
+  {
+    "id": "cpu-architecture-08",
+    "lesson": "cpu-architecture",
+    "tags": [
+      "pe-format",
+      "architecture"
+    ],
+    "type": "mcq",
+    "prompt": "The `Machine` field in a PE header is `0x8664`. Which disassembler setting do you need?",
+    "options": [
+      "x64 (AMD64)",
+      "x86 (32-bit)",
+      "ARM64",
+      ".NET IL"
+    ],
+    "answer": 0,
+    "why": [
+      "0x8664 means AMD64, the 64-bit x86 architecture.",
+      "32-bit x86 is 0x014C.",
+      "ARM64 uses a different machine value (0xAA64).",
+      ".NET assemblies are recognised by the CLR data directory, not by this machine value."
+    ],
+    "explain": "The wrong processor setting still produces disassembly, but it makes no sense. Check the Machine field first."
+  },
+  {
+    "id": "cpu-architecture-09",
+    "lesson": "cpu-architecture",
+    "tags": [
+      "register",
+      "mov",
+      "add"
+    ],
+    "type": "input",
+    "prompt": "What is ECX after this code (hex)?",
+    "code": "mov eax, 5\nadd eax, 3\nmov ebx, eax\nmov ecx, [price]\nadd ecx, ebx\n\nsection .data\nprice dd 0x20",
+    "accept": [
+      "0x28"
+    ],
+    "format": "hex",
+    "explain": "EAX = 8, EBX = 8. ECX loads 0x20 from memory, then adds EBX: 0x20 + 8 = 0x28."
+  },
+  {
+    "id": "registers-01",
+    "lesson": "registers",
+    "tags": [
+      "eax",
+      "sub-register"
+    ],
+    "type": "input",
+    "prompt": "After `mov eax, 0xAABBCCDD` and `mov ah, 0x12`, what is EAX (hex)?",
+    "accept": [
+      "0xAABB12DD"
+    ],
+    "format": "hex",
+    "explain": "AH is bits 8 to 15. Only the byte `CC` is replaced by `12`."
+  },
+  {
+    "id": "registers-02",
+    "lesson": "registers",
+    "tags": [
+      "eax",
+      "sub-register"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after this code (hex)?",
+    "code": "mov eax, 0xFFFFFFFF\nmov ax, 0x1234\nmov al, 0",
+    "accept": [
+      "0xFFFF1200"
+    ],
+    "format": "hex",
+    "explain": "`mov ax` replaces the low 16 bits: 0xFFFF1234. `mov al, 0` replaces the low byte: 0xFFFF1200. The upper 16 bits never change."
+  },
+  {
+    "id": "registers-03",
+    "lesson": "registers",
+    "tags": [
+      "eax",
+      "return-value"
+    ],
+    "type": "mcq",
+    "prompt": "Right after `call sub_401200` you want the function's return value. Where do you look?",
+    "options": [
+      "EAX",
+      "EBX",
+      "ECX",
+      "The top of the stack"
+    ],
+    "answer": 0,
+    "why": [
+      "All common x86 conventions return integers and pointers in EAX.",
+      "EBX is callee-saved and usually holds the caller's own data.",
+      "ECX is volatile. It may hold anything after the call.",
+      "After `ret` the return address is gone and the top of the stack holds arguments or caller data."
+    ],
+    "explain": "Read EAX right after every call. Tests like `test eax, eax` show how the caller uses it."
+  },
+  {
+    "id": "registers-04",
+    "lesson": "registers",
+    "tags": [
+      "ecx",
+      "loop"
+    ],
+    "type": "mcq",
+    "prompt": "Which register do `loop`, `jecxz` and `rep movsb` use as their counter?",
+    "options": [
+      "ECX",
+      "EAX",
+      "EDX",
+      "ESI"
+    ],
+    "answer": 0,
+    "why": [
+      "The C in ECX stands for counter. These instructions use it implicitly.",
+      "EAX is the accumulator and return value register.",
+      "EDX is the data register used by mul and div.",
+      "ESI is the source pointer of string instructions, not the count."
+    ],
+    "explain": "When a loop ends with `dec ecx` / `jnz`, ECX is counting too, by habit rather than by rule."
+  },
+  {
+    "id": "registers-05",
+    "lesson": "registers",
+    "tags": [
+      "of",
+      "eflags"
+    ],
+    "type": "input",
+    "prompt": "After `mov al, 0x7F` and `add al, 1`, what is OF (0 or 1)?",
+    "accept": [
+      "1"
+    ],
+    "format": "number",
+    "explain": "Signed 127 + 1 = 128 does not fit in a signed byte (maximum 127). The result 0x80 looks negative, so OF = 1. Unsigned there is no carry, so CF = 0."
+  },
+  {
+    "id": "registers-06",
+    "lesson": "registers",
+    "tags": [
+      "cf",
+      "zf",
+      "of"
+    ],
+    "type": "mcq",
+    "prompt": "After `mov al, 0xFF` and `add al, 1`, which flags are set?",
+    "options": [
+      "CF = 1, ZF = 1, OF = 0",
+      "CF = 0, ZF = 1, OF = 1",
+      "CF = 1, ZF = 0, OF = 1",
+      "CF = 0, ZF = 0, OF = 0"
+    ],
+    "answer": 0,
+    "why": [
+      "Unsigned 255 + 1 wraps to 0 with a carry. Signed it is -1 + 1 = 0, which is correct, so no overflow.",
+      "There is a carry out of bit 7, and the signed result is correct.",
+      "The result is 0, so ZF = 1.",
+      "The result is 0 and a carry happened."
+    ],
+    "explain": "CF is the unsigned view, OF is the signed view. One addition sets both."
+  },
+  {
+    "id": "registers-07",
+    "lesson": "registers",
+    "tags": [
+      "edx",
+      "mul"
+    ],
+    "type": "input",
+    "prompt": "What is EDX after this code (hex)?",
+    "code": "mov eax, 0x00020000\nmov ecx, 0x00030000\nmul ecx",
+    "accept": [
+      "0x6"
+    ],
+    "format": "hex",
+    "explain": "0x20000 * 0x30000 = 0x600000000. The low 32 bits (0) go to EAX, the high bits (6) go to EDX."
+  },
+  {
+    "id": "registers-08",
+    "lesson": "registers",
+    "tags": [
+      "x64-registers",
+      "zero-extension"
+    ],
+    "type": "mcq",
+    "prompt": "On x64, RAX = `0x1122334455667788`. Then `mov eax, 1` runs. What is RAX?",
+    "options": [
+      "0x0000000000000001",
+      "0x1122334400000001",
+      "0x1122334455667701",
+      "0x1122334455660001"
+    ],
+    "answer": 0,
+    "why": [
+      "Writing a 32-bit register zero-extends into the full 64-bit register.",
+      "The upper half is not kept for 32-bit writes.",
+      "That would be a write to AL only.",
+      "That would be a write to AX only."
+    ],
+    "explain": "8-bit and 16-bit writes keep the other bits. 32-bit writes clear the upper 32 bits."
+  },
+  {
+    "id": "registers-09",
+    "lesson": "registers",
+    "tags": [
+      "eflags"
+    ],
+    "type": "mcq",
+    "prompt": "x32dbg shows EFLAGS = `0x00000246`. Which flags are set?",
+    "options": [
+      "PF, ZF and IF (plus the always-one bit 1)",
+      "CF, ZF and IF",
+      "ZF, SF and DF",
+      "PF, SF and TF"
+    ],
+    "answer": 0,
+    "why": [
+      "0x246 = bits 1, 2, 6 and 9: the reserved bit, PF, ZF and IF.",
+      "CF is bit 0, which is 0 here.",
+      "SF is bit 7 and DF is bit 10, both 0 here.",
+      "SF (bit 7) and TF (bit 8) are 0 here."
+    ],
+    "explain": "0x246 in binary is 0010 0100 0110: bits 1, 2, 6 and 9."
+  },
+  {
+    "id": "registers-10",
+    "lesson": "registers",
+    "tags": [
+      "cf",
+      "eflags"
+    ],
+    "type": "multi",
+    "prompt": "EAX = 5 and CF = 1. Which single instructions leave CF = 1? (choose all)",
+    "options": [
+      "inc eax",
+      "mov eax, 0",
+      "lea eax, [eax+1]",
+      "add eax, 1"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "inc changes ZF, SF, OF, AF and PF but not CF.",
+      "mov never changes flags.",
+      "lea computes an address and never changes flags.",
+      "add sets CF from the result: 5 + 1 has no carry, so CF becomes 0."
+    ],
+    "explain": "Knowing which instructions leave flags alone matters when a jump is far from its compare."
+  },
+  {
+    "id": "operands-and-addressing-01",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "dereference",
+      "mov"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after this code (hex)?",
+    "code": "lea ebx, [vals]\nmov eax, [ebx+4]\n\nsection .data\nvals dd 0x10, 0x20, 0x30",
+    "accept": [
+      "0x20"
+    ],
+    "format": "hex",
+    "explain": "EBX is the address of `vals`. `[ebx+4]` is the second dword, 0x20."
+  },
+  {
+    "id": "operands-and-addressing-02",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "dereference",
+      "mov"
+    ],
+    "type": "mcq",
+    "prompt": "EBX = `0x00403000`. The dword stored at `0x00403000` is `0x0000002A`. What do `mov eax, ebx` and `mov eax, [ebx]` give?",
+    "options": [
+      "0x00403000 and 0x0000002A",
+      "0x0000002A and 0x00403000",
+      "Both 0x0000002A",
+      "Both 0x00403000"
+    ],
+    "answer": 0,
+    "why": [
+      "Without brackets the register value (an address) is copied. With brackets memory at that address is read.",
+      "Reversed: brackets mean memory.",
+      "The first form never reads memory.",
+      "The second form reads memory."
+    ],
+    "explain": "One pair of brackets is the difference between a pointer and the value it points to."
+  },
+  {
+    "id": "operands-and-addressing-03",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "lea",
+      "effective-address"
+    ],
+    "type": "input",
+    "prompt": "EBX = `0x1000`, ECX = 3. What is EAX after `lea eax, [ebx+ecx*4+8]` (hex)?",
+    "accept": [
+      "0x1014"
+    ],
+    "format": "hex",
+    "explain": "0x1000 + 3*4 + 8 = 0x1000 + 0xC + 8 = 0x1014. lea only computes, it does not read memory."
+  },
+  {
+    "id": "operands-and-addressing-04",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "endianness"
+    ],
+    "type": "input",
+    "prompt": "The bytes at `p` are `78 56 34 12`. What is EAX after `mov eax, [p]` (hex)?",
+    "accept": [
+      "0x12345678"
+    ],
+    "format": "hex",
+    "explain": "Little-endian: the first byte in memory is the lowest byte of the value."
+  },
+  {
+    "id": "operands-and-addressing-05",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "movsx",
+      "sign-extension"
+    ],
+    "type": "input",
+    "prompt": "The byte at `x` is `0x9C`. What is EAX after `movsx eax, byte ptr [x]` (hex)?",
+    "accept": [
+      "0xFFFFFF9C"
+    ],
+    "format": "hex",
+    "explain": "0x9C has its top bit set, so movsx fills the upper 24 bits with 1s. As a signed byte it is -100, and EAX is -100 too."
+  },
+  {
+    "id": "operands-and-addressing-06",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "movzx",
+      "endianness"
+    ],
+    "type": "input",
+    "prompt": "The bytes at `x` are `F0 FF 12`. What is EAX after `movzx eax, word ptr [x]` (hex)?",
+    "accept": [
+      "0xFFF0"
+    ],
+    "format": "hex",
+    "explain": "A word is 2 bytes: `F0 FF`, little-endian 0xFFF0. movzx fills the rest with zeros."
+  },
+  {
+    "id": "operands-and-addressing-07",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "mov",
+      "operand"
+    ],
+    "type": "mcq",
+    "prompt": "Which of these is NOT a valid x86 instruction?",
+    "options": [
+      "mov [eax], [ebx]",
+      "mov [eax], ebx",
+      "mov eax, [ebx+ecx*2]",
+      "mov dword ptr [eax], 7"
+    ],
+    "answer": 0,
+    "why": [
+      "mov cannot have two memory operands. Copy through a register.",
+      "Register to memory is allowed.",
+      "Scale 2 is allowed (1, 2, 4 or 8).",
+      "Immediate to memory is allowed when the size is given."
+    ],
+    "explain": "At most one explicit memory operand per normal instruction."
+  },
+  {
+    "id": "operands-and-addressing-08",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "size-specifier"
+    ],
+    "type": "mcq",
+    "prompt": "Why does an assembler reject `mov [edi], 5`?",
+    "options": [
+      "It does not know whether to write 1, 2 or 4 bytes",
+      "EDI cannot be used as a pointer",
+      "Immediates cannot be written to memory",
+      "The value 5 is too small for a dword"
+    ],
+    "answer": 0,
+    "why": [
+      "No register shows the size, so you must add byte ptr, word ptr or dword ptr.",
+      "EDI can be used as a base register like the others.",
+      "`mov dword ptr [edi], 5` is valid.",
+      "Small values are fine, they are just zero padded."
+    ],
+    "explain": "Disassemblers always print the size in such cases, for example `mov dword ptr [eax], 0`."
+  },
+  {
+    "id": "operands-and-addressing-09",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "strings",
+      "endianness"
+    ],
+    "type": "input",
+    "prompt": "A function runs `mov dword ptr [ebp-8], 6B6F6F6Ch` then `mov byte ptr [ebp-4], 0`. Which text is now stored at `[ebp-8]`?",
+    "accept": [
+      "look"
+    ],
+    "format": "text",
+    "explain": "Little-endian bytes: 6C 6F 6F 6B = 'l' 'o' 'o' 'k', then a zero terminator. This is a stack string."
+  },
+  {
+    "id": "operands-and-addressing-10",
+    "lesson": "operands-and-addressing",
+    "tags": [
+      "struct",
+      "array"
+    ],
+    "type": "mcq",
+    "prompt": "EBX points to an array of 12-byte structs. The code does `lea eax, [esi+esi*2]` then `mov edx, [ebx+eax*4+8]`. What does EDX hold?",
+    "options": [
+      "The field at offset 8 of element ESI",
+      "Element 8 of the array",
+      "The field at offset 12 of element ESI",
+      "The address of element ESI"
+    ],
+    "answer": 0,
+    "why": [
+      "EAX = ESI*3, so EAX*4 = ESI*12, the element start. +8 is the field offset.",
+      "8 is a byte offset inside the element, not an index.",
+      "Offset 12 would be the start of the next element.",
+      "mov reads memory. lea would give the address."
+    ],
+    "explain": "Compilers build `* 12` from `lea` (*3) and the scale (*4)."
+  },
+  {
+    "id": "arithmetic-and-logic-01",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "and",
+      "mask"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after `mov eax, 0x0000C3A5` and `and eax, 0xF0F0` (hex)?",
+    "accept": [
+      "0xC0A0"
+    ],
+    "format": "hex",
+    "explain": "AND keeps only the bits set in the mask: each high nibble of a byte stays, each low nibble becomes 0."
+  },
+  {
+    "id": "arithmetic-and-logic-02",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "xor"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after `mov eax, 0x1234` and `xor eax, 0xFFFF` (hex)?",
+    "accept": [
+      "0xEDCB"
+    ],
+    "format": "hex",
+    "explain": "XOR with all ones flips every bit of the low 16 bits: 1234 becomes EDCB. The upper bits were 0 and stay 0."
+  },
+  {
+    "id": "arithmetic-and-logic-03",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "div",
+      "edx"
+    ],
+    "type": "input",
+    "prompt": "What is EDX after this code (hex)?",
+    "code": "mov eax, 100\nxor edx, edx\nmov ecx, 7\ndiv ecx",
+    "accept": [
+      "0x2"
+    ],
+    "format": "hex",
+    "explain": "100 = 14 * 7 + 2. The quotient 14 (0xE) goes to EAX, the remainder 2 to EDX."
+  },
+  {
+    "id": "arithmetic-and-logic-04",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "idiv",
+      "cdq"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after this code (hex)?",
+    "code": "mov eax, 0xFFFFFFF6   ; -10\ncdq\nmov ecx, 3\nidiv ecx",
+    "accept": [
+      "0xFFFFFFFD"
+    ],
+    "format": "hex",
+    "explain": "-10 / 3 = -3 (rounded toward zero), remainder -1. EAX = -3 = 0xFFFFFFFD, EDX = 0xFFFFFFFF."
+  },
+  {
+    "id": "arithmetic-and-logic-05",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "sar",
+      "shr"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after `mov eax, 0xFFFFFF00` and `sar eax, 4` (hex)?",
+    "accept": [
+      "0xFFFFFFF0"
+    ],
+    "format": "hex",
+    "explain": "sar shifts in copies of the sign bit, so the value stays negative: -256 / 16 = -16 = 0xFFFFFFF0. shr would give 0x0FFFFFF0."
+  },
+  {
+    "id": "arithmetic-and-logic-06",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "rotate",
+      "cf"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after `mov eax, 0x80000001` and `rol eax, 1` (hex)?",
+    "accept": [
+      "0x3"
+    ],
+    "format": "hex",
+    "explain": "The top bit rotates around into bit 0: 1000...0001 becomes 0000...0011 = 3. CF gets that bit, so CF = 1."
+  },
+  {
+    "id": "arithmetic-and-logic-07",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "xor",
+      "zf"
+    ],
+    "type": "mcq",
+    "prompt": "What does `xor eax, eax` do?",
+    "options": [
+      "Sets EAX to 0, ZF = 1, CF = 0, OF = 0",
+      "Compares EAX with itself and leaves it unchanged",
+      "Flips every bit of EAX",
+      "Sets EAX to 0 without changing any flag"
+    ],
+    "answer": 0,
+    "why": [
+      "Any value xor itself is 0. As a logic instruction it clears CF and OF and sets ZF.",
+      "It writes the result back, unlike cmp or test.",
+      "That is `not eax` (or xor with 0xFFFFFFFF).",
+      "xor does change the flags. `mov eax, 0` would leave them alone."
+    ],
+    "explain": "It is the shortest way to zero a register (2 bytes). Never read it as decoding."
+  },
+  {
+    "id": "arithmetic-and-logic-08",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "inc",
+      "cf"
+    ],
+    "type": "mcq",
+    "prompt": "CF = 1 and EAX = 0x10. After `inc eax`, what is CF?",
+    "options": [
+      "Still 1",
+      "0, because there was no carry",
+      "Undefined",
+      "1 only if EAX became 0"
+    ],
+    "answer": 0,
+    "why": [
+      "inc and dec do not touch CF at all.",
+      "That is what `add eax, 1` would do.",
+      "CF is well defined: it is simply unchanged.",
+      "inc never writes CF, even on wrap-around."
+    ],
+    "explain": "This matters when a jc or jnc follows an inc or dec."
+  },
+  {
+    "id": "arithmetic-and-logic-09",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "xor-encoding"
+    ],
+    "type": "input",
+    "prompt": "A decoding loop runs `xor byte ptr [esi], 37h` on each byte. The first encoded byte is `0x7A`. What is the first decoded byte (hex)?",
+    "accept": [
+      "0x4D"
+    ],
+    "format": "hex",
+    "explain": "0x7A ^ 0x37 = 0111 1010 ^ 0011 0111 = 0100 1101 = 0x4D, the letter 'M'."
+  },
+  {
+    "id": "arithmetic-and-logic-10",
+    "lesson": "arithmetic-and-logic",
+    "tags": [
+      "mul",
+      "eflags"
+    ],
+    "type": "multi",
+    "prompt": "After `mul ecx`, which flags have a defined meaning? (choose all)",
+    "options": [
+      "CF",
+      "OF",
+      "ZF",
+      "SF"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "why": [
+      "CF = 1 when the upper half (EDX) of the product is not zero.",
+      "OF is set together with CF.",
+      "ZF is undefined after mul. Do not use it.",
+      "SF is undefined after mul."
+    ],
+    "explain": "To test the product for zero, the code must add its own `test eax, eax`."
+  },
+  {
+    "id": "stack-instructions-01",
+    "lesson": "stack-instructions",
+    "tags": [
+      "push",
+      "pop",
+      "esp"
+    ],
+    "type": "input",
+    "prompt": "ESP = `0x0019FF80`. Then `push eax`, `push ebx`, `pop ecx` run. What is ESP (hex)?",
+    "accept": [
+      "0x0019FF7C"
+    ],
+    "format": "hex",
+    "explain": "Two pushes: 0x19FF80 - 8 = 0x19FF78. One pop: + 4 = 0x19FF7C."
+  },
+  {
+    "id": "stack-instructions-02",
+    "lesson": "stack-instructions",
+    "tags": [
+      "push",
+      "pop",
+      "stack"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after this code (hex)?",
+    "code": "mov eax, 1\nmov ebx, 2\npush eax\npush ebx\npop eax\npop ebx",
+    "accept": [
+      "0x2"
+    ],
+    "format": "hex",
+    "explain": "Last in, first out: the first pop gets the last value pushed (EBX = 2). The registers are swapped."
+  },
+  {
+    "id": "stack-instructions-03",
+    "lesson": "stack-instructions",
+    "tags": [
+      "call",
+      "return-address"
+    ],
+    "type": "input",
+    "prompt": "A 5-byte `call sub_401300` (`E8 xx xx xx xx`) is at `0x00401010`. Which value does it push (hex)?",
+    "accept": [
+      "0x00401015"
+    ],
+    "format": "hex",
+    "explain": "call pushes the address of the next instruction: 0x00401010 + 5."
+  },
+  {
+    "id": "stack-instructions-04",
+    "lesson": "stack-instructions",
+    "tags": [
+      "stack-frame",
+      "ebp"
+    ],
+    "type": "mcq",
+    "prompt": "A function starts with `push ebp` / `mov ebp, esp`. What is at `[ebp+4]`?",
+    "options": [
+      "The return address",
+      "The first argument",
+      "The caller's saved EBP",
+      "The first local variable"
+    ],
+    "answer": 0,
+    "why": [
+      "call pushed it just before `push ebp`, so it sits 4 bytes above the saved EBP.",
+      "The first argument is at [ebp+8].",
+      "The saved EBP is at [ebp] itself.",
+      "Locals are below EBP, starting at [ebp-4]."
+    ],
+    "explain": "Layout: [ebp] saved EBP, [ebp+4] return address, [ebp+8] first argument, [ebp-4] first local."
+  },
+  {
+    "id": "stack-instructions-05",
+    "lesson": "stack-instructions",
+    "tags": [
+      "prologue",
+      "esp"
+    ],
+    "type": "input",
+    "prompt": "Right before `call f`, ESP = `0x0019FF70`. `f` starts with `push ebp`, `mov ebp, esp`, `sub esp, 10h`. What is ESP after these three instructions (hex)?",
+    "accept": [
+      "0x0019FF58"
+    ],
+    "format": "hex",
+    "explain": "call: 0x19FF6C. push ebp: 0x19FF68 (this is also EBP). sub esp, 10h: 0x19FF58."
+  },
+  {
+    "id": "stack-instructions-06",
+    "lesson": "stack-instructions",
+    "tags": [
+      "ret",
+      "stdcall"
+    ],
+    "type": "input",
+    "prompt": "ESP = `0x0019FF6C` right before `ret 8`. What is ESP right after it (hex)?",
+    "accept": [
+      "0x0019FF78"
+    ],
+    "format": "hex",
+    "explain": "ret pops the return address (+4), then adds 8: 0x19FF6C + 0xC = 0x19FF78."
+  },
+  {
+    "id": "stack-instructions-07",
+    "lesson": "stack-instructions",
+    "tags": [
+      "leave",
+      "epilogue"
+    ],
+    "type": "mcq",
+    "prompt": "What does `leave` do?",
+    "options": [
+      "mov esp, ebp then pop ebp",
+      "pop ebp then ret",
+      "mov ebp, esp then push ebp",
+      "add esp, 4 then ret"
+    ],
+    "answer": 0,
+    "why": [
+      "It throws away the locals and restores the caller's frame pointer in one instruction.",
+      "leave does not return. A ret follows it.",
+      "That is the prologue, in reverse order.",
+      "leave restores EBP, it does not just move ESP."
+    ],
+    "explain": "The usual epilogue is `leave` / `ret`."
+  },
+  {
+    "id": "stack-instructions-08",
+    "lesson": "stack-instructions",
+    "tags": [
+      "call",
+      "pop"
+    ],
+    "type": "mcq",
+    "prompt": "Code at `0x00401200` runs `call $+5` followed by `pop eax`. What is the point of this?",
+    "options": [
+      "EAX gets its own address (0x00401205): the code finds where it runs",
+      "It calls a function and stores the result",
+      "It removes the return address so the function never returns",
+      "It is a stack cookie check"
+    ],
+    "answer": 0,
+    "why": [
+      "call pushes the address of the next instruction, which is the pop itself. pop moves it into EAX.",
+      "The call target is the very next instruction. Nothing is computed.",
+      "Nothing returns here, the call is only used for its push.",
+      "Cookie checks xor a stored value with EBP and call a check function."
+    ],
+    "explain": "This get-EIP trick appears in position-independent code such as shellcode and unpacking stubs."
+  },
+  {
+    "id": "stack-instructions-09",
+    "lesson": "stack-instructions",
+    "tags": [
+      "call",
+      "stack"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after this code (hex)?",
+    "code": "push 0x10\npush 0x20\ncall f\nadd esp, 8\nhlt\n\nf:\nmov eax, [esp+4]\nret",
+    "accept": [
+      "0x20"
+    ],
+    "format": "hex",
+    "explain": "Inside f, [esp] is the return address and [esp+4] is the last value pushed before the call, 0x20."
+  },
+  {
+    "id": "stack-instructions-10",
+    "lesson": "stack-instructions",
+    "tags": [
+      "pop",
+      "stack"
+    ],
+    "type": "multi",
+    "prompt": "Which statements about `pop ecx` are true? (choose all)",
+    "options": [
+      "ECX gets the dword at [esp]",
+      "ESP increases by 4",
+      "The memory slot is cleared to 0",
+      "ESP decreases by 4"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "why": [
+      "pop reads the top of the stack first.",
+      "The stack shrinks toward higher addresses.",
+      "pop never writes memory. The old value stays until overwritten.",
+      "That is push."
+    ],
+    "explain": "Old values left above ESP are why uninitialised locals contain junk."
+  },
+  {
+    "id": "flags-and-branches-01",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "cmp",
+      "cf"
+    ],
+    "type": "input",
+    "prompt": "After `mov eax, 3` and `cmp eax, 7`, what is CF (0 or 1)?",
+    "accept": [
+      "1"
+    ],
+    "format": "number",
+    "explain": "cmp computes 3 - 7. Unsigned 3 < 7 needs a borrow, so CF = 1. SF = 1 too."
+  },
+  {
+    "id": "flags-and-branches-02",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "ja",
+      "jg",
+      "signed-unsigned"
+    ],
+    "type": "mcq",
+    "prompt": "EAX = `0xFFFFFFFE`. After `cmp eax, 2`, which jump is taken?",
+    "options": [
+      "ja is taken, jg is not",
+      "jg is taken, ja is not",
+      "Both are taken",
+      "Neither is taken"
+    ],
+    "answer": 0,
+    "why": [
+      "Unsigned 0xFFFFFFFE is huge, above 2. Signed it is -2, which is less than 2.",
+      "Signed -2 is not greater than 2.",
+      "The signed and unsigned answers differ here.",
+      "The unsigned compare is true."
+    ],
+    "explain": "ja reads CF and ZF. jg reads ZF, SF and OF. Same flags, different questions."
+  },
+  {
+    "id": "flags-and-branches-03",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "test",
+      "jz"
+    ],
+    "type": "mcq",
+    "prompt": "EAX = 0. Does `test eax, eax` / `jz done` jump?",
+    "options": [
+      "Yes, because 0 AND 0 = 0 sets ZF",
+      "No, because test does not set flags",
+      "No, jz jumps only when EAX is not zero",
+      "It depends on CF"
+    ],
+    "answer": 0,
+    "why": [
+      "test ANDs EAX with itself. The result is 0, so ZF = 1, and jz jumps when ZF = 1.",
+      "test sets ZF, SF and PF, and clears CF and OF.",
+      "That is jnz.",
+      "jz looks only at ZF."
+    ],
+    "explain": "`test eax, eax` / `jz` is the standard way to write `if (x == 0)` or `if (p == NULL)`."
+  },
+  {
+    "id": "flags-and-branches-04",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "jcc",
+      "if-else"
+    ],
+    "type": "input",
+    "prompt": "What is EBX after this code (hex)?",
+    "code": "mov eax, 15\ncmp eax, 10\njle small\nmov ebx, 0xB\njmp done\nsmall:\nmov ebx, 0xA\ndone:\nhlt",
+    "accept": [
+      "0xB"
+    ],
+    "format": "hex",
+    "explain": "15 > 10, so jle is not taken. The fall-through block sets EBX = 0xB and jumps past the else part."
+  },
+  {
+    "id": "flags-and-branches-05",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "loop",
+      "jcc"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after this loop (hex)?",
+    "code": "mov ecx, 4\nxor eax, eax\nagain:\nadd eax, 3\ndec ecx\njnz again",
+    "accept": [
+      "0xC"
+    ],
+    "format": "hex",
+    "explain": "The body runs 4 times (ECX 4, 3, 2, 1). 4 * 3 = 12 = 0xC."
+  },
+  {
+    "id": "flags-and-branches-06",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "jl",
+      "sf",
+      "of"
+    ],
+    "type": "mcq",
+    "prompt": "Which jump is taken exactly when SF is not equal to OF?",
+    "options": [
+      "jl",
+      "jb",
+      "js",
+      "jo"
+    ],
+    "answer": 0,
+    "why": [
+      "Signed less than: the sign of the difference, corrected for overflow.",
+      "jb tests CF = 1 (unsigned below).",
+      "js tests SF = 1 only.",
+      "jo tests OF = 1 only."
+    ],
+    "explain": "An overflow flips the sign bit of the result, so the CPU compares SF with OF."
+  },
+  {
+    "id": "flags-and-branches-07",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "jcc",
+      "if"
+    ],
+    "type": "mcq",
+    "prompt": "`if (x < 10) { A }` with `int x` compiles to `cmp eax, 10` / `??? skip` / A / `skip:`. Which jump replaces `???`?",
+    "options": [
+      "jge",
+      "jl",
+      "jae",
+      "jle"
+    ],
+    "answer": 0,
+    "why": [
+      "The compiler skips A when the condition is false: not (x < 10) is x >= 10, signed.",
+      "jl would skip A exactly when it should run.",
+      "jae is the unsigned version. x is a signed int.",
+      "jle would skip A for x = 9 and x < 9 too."
+    ],
+    "explain": "The jump around a block uses the opposite condition of the C if."
+  },
+  {
+    "id": "flags-and-branches-08",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "cmp",
+      "of",
+      "cf"
+    ],
+    "type": "multi",
+    "prompt": "AL = `0x7F`. After `cmp al, 0x80`, which jumps are taken? (choose all)",
+    "options": [
+      "jb",
+      "jg",
+      "jl",
+      "je"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "why": [
+      "Unsigned 127 < 128, so CF = 1.",
+      "Signed 127 > -128. ZF = 0 and SF = OF = 1.",
+      "SF = OF, so signed less is false.",
+      "The values differ, ZF = 0."
+    ],
+    "explain": "0x7F - 0x80 = 0xFF with CF = 1, SF = 1, OF = 1. The unsigned and signed views disagree."
+  },
+  {
+    "id": "flags-and-branches-09",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "cmp",
+      "jcc"
+    ],
+    "type": "input",
+    "prompt": "A check runs `cmp eax, 64h` / `jg fail` / `cmp eax, 32h` / `jl fail`. What is the smallest value of EAX (decimal) that reaches the code after both checks?",
+    "accept": [
+      "50"
+    ],
+    "format": "number",
+    "explain": "It needs EAX <= 0x64 (100) and EAX >= 0x32 (50). The smallest is 50."
+  },
+  {
+    "id": "flags-and-branches-10",
+    "lesson": "flags-and-branches",
+    "tags": [
+      "loop",
+      "ecx"
+    ],
+    "type": "mcq",
+    "prompt": "What does the `loop label` instruction do?",
+    "options": [
+      "Decrements ECX and jumps if ECX is not 0, without changing flags",
+      "Jumps if ZF = 0 and then decrements ECX",
+      "Increments ECX and jumps while ECX < EAX",
+      "Repeats the next instruction ECX times"
+    ],
+    "answer": 0,
+    "why": [
+      "That is its exact definition. The flags stay as they were.",
+      "loop does not test ZF (loope and loopne do).",
+      "loop counts down and has no compare with EAX.",
+      "That describes a rep prefix, not loop."
+    ],
+    "explain": "Compilers rarely emit loop. You see it in hand-written code and in packer stubs."
+  },
+  {
+    "id": "calling-conventions-01",
+    "lesson": "calling-conventions",
+    "tags": [
+      "cdecl"
+    ],
+    "type": "mcq",
+    "prompt": "Right after `call sub_401500` you see `add esp, 0Ch`. What does it tell you?",
+    "options": [
+      "cdecl: the caller removes 3 arguments of 4 bytes",
+      "stdcall with 12 arguments",
+      "The function reserves 12 bytes of locals",
+      "fastcall: two arguments in registers and one on the stack"
+    ],
+    "answer": 0,
+    "why": [
+      "In cdecl the caller cleans. 0x0C bytes = 3 dwords.",
+      "stdcall callees clean with ret N, and 0xC bytes is 3 arguments, not 12.",
+      "Locals are reserved inside the callee with sub esp.",
+      "fastcall callees clean their own stack arguments."
+    ],
+    "explain": "Check the callee too: a plain ret confirms cdecl."
+  },
+  {
+    "id": "calling-conventions-02",
+    "lesson": "calling-conventions",
+    "tags": [
+      "stdcall",
+      "ret"
+    ],
+    "type": "input",
+    "prompt": "A 32-bit function ends with `ret 10h`. How many 4-byte stack arguments does it take (decimal)?",
+    "accept": [
+      "4"
+    ],
+    "format": "number",
+    "explain": "ret 10h removes 16 bytes after popping the return address: 16 / 4 = 4 arguments."
+  },
+  {
+    "id": "calling-conventions-03",
+    "lesson": "calling-conventions",
+    "tags": [
+      "stdcall",
+      "windows-api"
+    ],
+    "type": "mcq",
+    "prompt": "Before `call ds:CreateFileW` you see seven pushes. Which one is `lpFileName`, the first parameter?",
+    "options": [
+      "The last push, right before the call",
+      "The first of the seven pushes",
+      "The fourth push",
+      "None, lpFileName is passed in ECX"
+    ],
+    "answer": 0,
+    "why": [
+      "Arguments are pushed right to left, so the first parameter is pushed last.",
+      "The first push is the last parameter, hTemplateFile.",
+      "The fourth push is the fourth parameter from the end, lpSecurityAttributes.",
+      "The Windows API on 32-bit is stdcall: all arguments go on the stack."
+    ],
+    "explain": "Read the pushes from the bottom up to get the C order."
+  },
+  {
+    "id": "calling-conventions-04",
+    "lesson": "calling-conventions",
+    "tags": [
+      "x64-calling-convention"
+    ],
+    "type": "mcq",
+    "prompt": "In 64-bit Windows code, where is the third integer argument at the call?",
+    "options": [
+      "R8",
+      "RDX",
+      "R9",
+      "[rsp+20h]"
+    ],
+    "answer": 0,
+    "why": [
+      "The order is RCX, RDX, R8, R9.",
+      "RDX holds the second argument.",
+      "R9 holds the fourth argument.",
+      "[rsp+20h] at the call holds the fifth argument, above the shadow space."
+    ],
+    "explain": "Arguments five and later go on the stack after the 32 bytes of shadow space."
+  },
+  {
+    "id": "calling-conventions-05",
+    "lesson": "calling-conventions",
+    "tags": [
+      "thiscall"
+    ],
+    "type": "mcq",
+    "prompt": "`lea ecx, [ebp+obj]` / `push 3` / `call sub_401700`, and `sub_401700` reads `[ecx+4]` at once. Which convention is this most likely?",
+    "options": [
+      "thiscall (a C++ method, this in ECX)",
+      "cdecl",
+      "stdcall with no arguments",
+      "x64 Microsoft"
+    ],
+    "answer": 0,
+    "why": [
+      "The object pointer travels in ECX and the method reads a field through it.",
+      "cdecl passes nothing in ECX.",
+      "There is a pushed argument, and ECX is clearly used as an input.",
+      "This is 32-bit code with pushes, not RCX/RDX registers."
+    ],
+    "explain": "MSVC thiscall: this in ECX, other arguments on the stack, callee cleans."
+  },
+  {
+    "id": "calling-conventions-06",
+    "lesson": "calling-conventions",
+    "tags": [
+      "cdecl",
+      "stack-frame"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after this code (hex)?",
+    "code": "push 5\npush 9\ncall f\nadd esp, 8\nhlt\n\nf:\npush ebp\nmov ebp, esp\nmov eax, [ebp+8]\nsub eax, [ebp+0xC]\npop ebp\nret",
+    "accept": [
+      "0x4"
+    ],
+    "format": "hex",
+    "explain": "The first argument [ebp+8] is the last push, 9. The second [ebp+0Ch] is 5. 9 - 5 = 4."
+  },
+  {
+    "id": "calling-conventions-07",
+    "lesson": "calling-conventions",
+    "tags": [
+      "stack-frame",
+      "ebp"
+    ],
+    "type": "input",
+    "prompt": "In a 32-bit function with a standard EBP frame, at which offset from EBP is the third stack argument (hex)?",
+    "accept": [
+      "0x10"
+    ],
+    "format": "hex",
+    "explain": "Arguments start at [ebp+8] and are 4 bytes each: 8, 0Ch, 10h."
+  },
+  {
+    "id": "calling-conventions-08",
+    "lesson": "calling-conventions",
+    "tags": [
+      "callee-saved"
+    ],
+    "type": "mcq",
+    "prompt": "Which registers can a 32-bit Windows caller trust to be unchanged after a call?",
+    "options": [
+      "EBX, ESI, EDI, EBP",
+      "EAX, ECX, EDX",
+      "EAX and EBX only",
+      "All registers"
+    ],
+    "answer": 0,
+    "why": [
+      "These are callee-saved: a function that uses them restores them.",
+      "These are volatile. EAX carries the return value.",
+      "EAX is overwritten by the return value.",
+      "Volatile registers may hold anything after the call."
+    ],
+    "explain": "Track values in EBX, ESI and EDI across long sequences of calls."
+  },
+  {
+    "id": "calling-conventions-09",
+    "lesson": "calling-conventions",
+    "tags": [
+      "shadow-space",
+      "x64-calling-convention"
+    ],
+    "type": "mcq",
+    "prompt": "What is the x64 shadow space?",
+    "options": [
+      "32 bytes the caller reserves above the return address for the callee to store RCX, RDX, R8, R9",
+      "A hidden copy of the stack used by the CPU for exceptions",
+      "16 bytes for the return address and saved RBP",
+      "Space the callee reserves for its locals"
+    ],
+    "answer": 0,
+    "why": [
+      "The caller always reserves 0x20 bytes, even for functions with fewer arguments.",
+      "The CPU has no such copy. (Shadow stacks in CET are a different feature.)",
+      "The return address is 8 bytes and is separate from the shadow space.",
+      "Locals are reserved by the callee in its own prologue."
+    ],
+    "explain": "This is why x64 prologues often use `sub rsp, 28h`: 20h shadow space plus 8 for alignment."
+  },
+  {
+    "id": "calling-conventions-10",
+    "lesson": "calling-conventions",
+    "tags": [
+      "fastcall"
+    ],
+    "type": "multi",
+    "prompt": "Which statements about Microsoft 32-bit fastcall are true? (choose all)",
+    "options": [
+      "The first two arguments are in ECX and EDX",
+      "Further arguments are pushed right to left",
+      "The callee removes stack arguments with ret N",
+      "The return value comes back in EDX"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "That is what makes it fast.",
+      "Like stdcall for the rest.",
+      "It cleans like stdcall.",
+      "Return values are in EAX in every convention here."
+    ],
+    "explain": "A callee that reads ECX and EDX before writing them is a strong fastcall sign."
+  },
+  {
+    "id": "c-to-assembly-patterns-01",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "argc-argv"
+    ],
+    "type": "input",
+    "prompt": "In `main`, the code runs `mov eax, [ebp+0Ch]` then `mov ecx, [eax+8]`. ECX now points to `argv[?]`. Which index (decimal)?",
+    "accept": [
+      "2"
+    ],
+    "format": "number",
+    "explain": "[ebp+0Ch] is argv. Each element is a 4-byte pointer, so +8 is element 2."
+  },
+  {
+    "id": "c-to-assembly-patterns-02",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "argc-argv",
+      "cmp"
+    ],
+    "type": "mcq",
+    "prompt": "`main` starts with `cmp [ebp+argc], 3` / `jnz usage`. How must the program be started to get past this?",
+    "options": [
+      "With exactly two arguments after the program name",
+      "With exactly three arguments after the program name",
+      "With at least three arguments",
+      "With no arguments"
+    ],
+    "answer": 0,
+    "why": [
+      "argc counts the program name too: name + 2 arguments = 3.",
+      "That would make argc = 4.",
+      "jnz leaves only argc == 3.",
+      "That gives argc = 1."
+    ],
+    "explain": "For example `sync_tool.exe -k MIH` has argc = 3."
+  },
+  {
+    "id": "c-to-assembly-patterns-03",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "jump-table",
+      "switch"
+    ],
+    "type": "mcq",
+    "prompt": "A switch compiles to `sub eax, 2` / `cmp eax, 4` / `ja default` / `jmp ds:table[eax*4]`. Which case values does the table cover?",
+    "options": [
+      "2, 3, 4, 5 and 6",
+      "0 to 4",
+      "2 to 4",
+      "4 to 8"
+    ],
+    "answer": 0,
+    "why": [
+      "The lowest case is 2 (subtracted). The bound 4 gives 5 entries: 2 to 6.",
+      "The subtraction shifts the range up by 2.",
+      "cmp 4 / ja allows index 4 too, so there are 5 entries.",
+      "The subtracted value is the lowest case, not the bound."
+    ],
+    "explain": "Unsigned ja after the subtraction also rejects values below 2, since they wrap to huge numbers."
+  },
+  {
+    "id": "c-to-assembly-patterns-04",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "library-call"
+    ],
+    "type": "mcq",
+    "prompt": "`push eax` / `push ecx` / `push offset aSD` (\"%s: %d\\n\") / `call sub_401300` / `add esp, 0Ch`. What is `sub_401300` most likely?",
+    "options": [
+      "printf",
+      "strcmp",
+      "malloc",
+      "CreateFileA"
+    ],
+    "answer": 0,
+    "why": [
+      "The first argument (last push) is a format string with %s and %d, followed by two values, cleaned by the caller.",
+      "strcmp takes two strings and no format.",
+      "malloc takes one size.",
+      "Windows APIs are stdcall and would not need add esp."
+    ],
+    "explain": "Rename it `printf?` and move on. The question mark keeps your guess honest."
+  },
+  {
+    "id": "c-to-assembly-patterns-05",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "loop",
+      "array"
+    ],
+    "type": "input",
+    "prompt": "What is EAX after this code (hex)?",
+    "code": "xor eax, eax\nxor ecx, ecx\njmp cond\nbody:\nadd eax, [vals+ecx*4]\ninc ecx\ncond:\ncmp ecx, 3\njl body\nhlt\n\nsection .data\nvals dd 10, 20, 30, 40",
+    "accept": [
+      "0x3C"
+    ],
+    "format": "hex",
+    "explain": "The loop runs for i = 0, 1, 2: 10 + 20 + 30 = 60 = 0x3C. The fourth element is never added."
+  },
+  {
+    "id": "c-to-assembly-patterns-06",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "magic-division",
+      "optimisation"
+    ],
+    "type": "mcq",
+    "prompt": "Release code runs `mov eax, 0CCCCCCCDh` / `mul ecx` / `shr edx, 3` and then uses EDX. What did the C code compute?",
+    "options": [
+      "ecx / 10 (unsigned)",
+      "ecx * 10",
+      "ecx % 8",
+      "ecx / 3"
+    ],
+    "answer": 0,
+    "why": [
+      "Multiplying by 0xCCCCCCCD and keeping the high half shifted by 3 equals division by 10.",
+      "Multiplication by 10 would use lea and add or imul.",
+      "x % 8 is `and ecx, 7`.",
+      "Division by 3 uses a different magic constant."
+    ],
+    "explain": "A large odd constant, mul or imul, and a shift of EDX means division by a constant."
+  },
+  {
+    "id": "c-to-assembly-patterns-07",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "struct"
+    ],
+    "type": "input",
+    "prompt": "`struct rec { int a; short b; short c; int d; };` with no padding beyond natural alignment. At which byte offset is `d` (hex)?",
+    "accept": [
+      "0x8"
+    ],
+    "format": "hex",
+    "explain": "a: 0 to 3, b: 4 to 5, c: 6 to 7, d: 8 to 11. So `p->d` is `[eax+8]`."
+  },
+  {
+    "id": "c-to-assembly-patterns-08",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "loop",
+      "control-flow-graph"
+    ],
+    "type": "mcq",
+    "prompt": "In a function you see `jl loc_401020` at address `0x00401045`. What does it suggest?",
+    "options": [
+      "A loop: the jump goes backwards",
+      "An if without else",
+      "A switch default",
+      "A function call"
+    ],
+    "answer": 0,
+    "why": [
+      "A conditional jump to a lower address repeats code: a loop condition.",
+      "An if jumps forward over its block.",
+      "A default is reached by a forward ja or jmp from the table check.",
+      "Calls use call, not a conditional jump."
+    ],
+    "explain": "Backward edges are the quickest way to spot loops."
+  },
+  {
+    "id": "c-to-assembly-patterns-09",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "loop"
+    ],
+    "type": "mcq",
+    "prompt": "A loop body starts at the label, and the only compare and conditional jump are at the bottom, jumping back up. There is no jump to the bottom before the first round. Which C loop is this?",
+    "options": [
+      "do { ... } while (cond);",
+      "while (cond) { ... }",
+      "for (;;) { ... } with no exit",
+      "switch"
+    ],
+    "answer": 0,
+    "why": [
+      "The body runs at least once before the first test.",
+      "A while loop tests first: either at the top, or via a first jump to the test at the bottom.",
+      "There is a condition, so it can end.",
+      "There is no table or compare chain."
+    ],
+    "explain": "Compare with the for loop in the lesson, which starts with `jmp cond`."
+  },
+  {
+    "id": "c-to-assembly-patterns-10",
+    "lesson": "c-to-assembly-patterns",
+    "tags": [
+      "argc-argv",
+      "string"
+    ],
+    "type": "input",
+    "prompt": "argv[1] is the string `\"-x\"`. What is EAX after this code (hex)?",
+    "code": "mov eax, [ebp+0Ch]          ; argv\nmov eax, [eax+4]            ; argv[1]\nmovzx eax, byte ptr [eax]   ; argv[1][0]",
+    "accept": [
+      "0x2D"
+    ],
+    "format": "hex",
+    "explain": "argv[1][0] is the character '-', which is 0x2D."
+  },
+  {
+    "id": "instruction-encoding-01",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "relative-offset",
+      "jcc"
+    ],
+    "type": "input",
+    "prompt": "The bytes `74 0C` are at `0x00401020`. If the jump is taken, where does it go (hex)?",
+    "accept": [
+      "0x0040102E"
+    ],
+    "format": "hex",
+    "explain": "Next instruction: 0x00401022. Target = 0x00401022 + 0x0C = 0x0040102E."
+  },
+  {
+    "id": "instruction-encoding-02",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "relative-offset",
+      "jcc"
+    ],
+    "type": "input",
+    "prompt": "The bytes `75 F4` are at `0x00401040`. If the jump is taken, where does it go (hex)?",
+    "accept": [
+      "0x00401036"
+    ],
+    "format": "hex",
+    "explain": "0xF4 as a signed byte is -12. Next instruction 0x00401042 - 0xC = 0x00401036. A backward jump, probably a loop."
+  },
+  {
+    "id": "instruction-encoding-03",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "call",
+      "relative-offset"
+    ],
+    "type": "input",
+    "prompt": "The bytes `E8 00 01 00 00` are at `0x00401000`. Which address is called (hex)?",
+    "accept": [
+      "0x00401105"
+    ],
+    "format": "hex",
+    "explain": "The call is 5 bytes, so the next instruction is 0x00401005. The rel32 is 0x00000100 (little-endian). 0x00401005 + 0x100 = 0x00401105."
+  },
+  {
+    "id": "instruction-encoding-04",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "jmp",
+      "relative-offset"
+    ],
+    "type": "input",
+    "prompt": "You want a 2-byte short `jmp` at `0x00401050` that goes to `0x00401030`. What is the offset byte after `EB` (hex)?",
+    "accept": [
+      "0xDE"
+    ],
+    "format": "hex",
+    "explain": "Offset = target - next = 0x00401030 - 0x00401052 = -0x22. As a byte: 0x100 - 0x22 = 0xDE. Bytes: `EB DE`."
+  },
+  {
+    "id": "instruction-encoding-05",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "patching",
+      "jcc"
+    ],
+    "type": "mcq",
+    "prompt": "You want `74 1A` (jz) to always jump to the same target. Which bytes do you write?",
+    "options": [
+      "EB 1A",
+      "75 1A",
+      "90 90",
+      "E9 1A"
+    ],
+    "answer": 0,
+    "why": [
+      "EB is the short unconditional jmp. The offset stays the same because the length stays 2.",
+      "75 inverts the condition. It no longer jumps when ZF = 1.",
+      "Two nops remove the jump: it never jumps.",
+      "E9 needs a 4-byte offset. Two bytes are not enough."
+    ],
+    "explain": "Short jump patches: 75 inverts, EB always jumps, 90 90 never jumps."
+  },
+  {
+    "id": "instruction-encoding-06",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "patching",
+      "jcc"
+    ],
+    "type": "mcq",
+    "prompt": "A near jump `0F 85 3C 01 00 00` (jnz) must be inverted. Which change is right?",
+    "options": [
+      "Change 0F 85 to 0F 84, keep the offset",
+      "Change 0F to 74",
+      "Change 85 to 75",
+      "Replace all six bytes with EB 3C 01 00 00 90"
+    ],
+    "answer": 0,
+    "why": [
+      "0F 84 is the near jz. Length and offset stay the same.",
+      "74 is a 2-byte short form. The remaining bytes would be decoded as new instructions.",
+      "0F 75 is a different instruction, not a jump.",
+      "EB takes a 1-byte offset only. Near always-jump would be E9 with offset + 1, then 90."
+    ],
+    "explain": "Near conditional jumps are 0F 80 to 0F 8F, in the same order as the short forms."
+  },
+  {
+    "id": "instruction-encoding-07",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "file-offset",
+      "rva",
+      "va"
+    ],
+    "type": "input",
+    "prompt": "ImageBase = `0x00400000`. The `.text` section has VirtualAddress `0x1000` and PointerToRawData `0x600`. At which file offset is VA `0x00401234` (hex)?",
+    "accept": [
+      "0x834"
+    ],
+    "format": "hex",
+    "explain": "RVA = 0x1234. Offset in section = 0x1234 - 0x1000 = 0x234. File offset = 0x600 + 0x234 = 0x834."
+  },
+  {
+    "id": "instruction-encoding-08",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "int3",
+      "opcode"
+    ],
+    "type": "mcq",
+    "prompt": "What is the byte `CC` in a code section?",
+    "options": [
+      "int3: a breakpoint instruction, also used as padding between functions",
+      "ret",
+      "nop",
+      "A call through the import table"
+    ],
+    "answer": 0,
+    "why": [
+      "Debuggers write CC over an instruction to break. MSVC also pads gaps with CC.",
+      "ret is C3.",
+      "nop is 90.",
+      "An import call is FF 15 followed by an address."
+    ],
+    "explain": "A row of CC between functions is padding. A CC that the program checks for at runtime is anti-debugging."
+  },
+  {
+    "id": "instruction-encoding-09",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "nop",
+      "patching"
+    ],
+    "type": "mcq",
+    "prompt": "You replace a 5-byte `call check_licence` with five `90` bytes. The next line is `test eax, eax` / `jz fail`. What is the risk?",
+    "options": [
+      "EAX still holds an old value, so the jz decision is unpredictable",
+      "The file becomes 5 bytes shorter",
+      "All later jump targets shift by 5",
+      "Nothing, nops are always safe"
+    ],
+    "answer": 0,
+    "why": [
+      "The call no longer sets EAX. Write `B8 01 00 00 00` (mov eax, 1) instead, also 5 bytes.",
+      "Same number of bytes, so the file size does not change.",
+      "No bytes moved, so no target shifts.",
+      "Removing a call removes its result and, for stdcall with pushed arguments, its stack cleanup."
+    ],
+    "explain": "Replace instructions with something of equal length that leaves the state you need."
+  },
+  {
+    "id": "instruction-encoding-10",
+    "lesson": "instruction-encoding",
+    "tags": [
+      "modrm",
+      "opcode"
+    ],
+    "type": "mcq",
+    "prompt": "Which instruction is `8B 4D 0C`?",
+    "options": [
+      "mov ecx, [ebp+0Ch]",
+      "mov [ebp+0Ch], ecx",
+      "mov ebp, [ecx+0Ch]",
+      "mov ecx, 0Ch"
+    ],
+    "answer": 0,
+    "why": [
+      "8B = mov reg, r/m. ModRM 4D = 01 001 101: disp8, reg ECX, rm EBP. disp8 = 0Ch.",
+      "That direction is opcode 89.",
+      "reg field 001 is ECX and rm 101 is EBP, not the other way round.",
+      "An immediate move into ECX is B9 followed by 4 bytes."
+    ],
+    "explain": "This is how a function loads its second argument."
+  }
+]

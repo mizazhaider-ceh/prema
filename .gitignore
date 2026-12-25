@@ -1,0 +1,15 @@
+# dependencies and caches
+node_modules/
+.vite/
+.cache/
+coverage/
+*.log
+.DS_Store
+
+# private: source names, agent briefs and the source manifest stay off the repository
+internal/
+docs/briefs/
+
+# local secrets
+.env
+.env.*

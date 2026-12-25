@@ -1,0 +1,4106 @@
+[
+  {
+    "term": "Bit",
+    "aka": [],
+    "def": "The smallest unit of data. A bit is either 0 or 1.",
+    "concepts": [
+      "bit"
+    ],
+    "lessons": [
+      "bits-bytes-hex"
+    ]
+  },
+  {
+    "term": "Byte",
+    "aka": [],
+    "def": "A group of 8 bits. It can hold 256 values, from 0 to 255 (0x00 to 0xFF). Memory addresses count bytes.",
+    "concepts": [
+      "byte"
+    ],
+    "lessons": [
+      "bits-bytes-hex"
+    ]
+  },
+  {
+    "term": "Nibble",
+    "aka": [
+      "half-byte"
+    ],
+    "def": "Half a byte, 4 bits. One hex digit is exactly one nibble, so a byte is written as two hex digits.",
+    "concepts": [
+      "nibble"
+    ],
+    "lessons": [
+      "bits-bytes-hex"
+    ]
+  },
+  {
+    "term": "Hexadecimal",
+    "aka": [
+      "hex",
+      "base 16"
+    ],
+    "def": "A way to write numbers with 16 digits: 0 to 9 and A to F. Analysts use it because two hex digits show one byte exactly. It is usually written with a 0x prefix or an h suffix, for example 0x1F or 1Fh.",
+    "concepts": [
+      "hex"
+    ],
+    "lessons": [
+      "bits-bytes-hex"
+    ]
+  },
+  {
+    "term": "Binary",
+    "aka": [
+      "base 2"
+    ],
+    "def": "A way to write numbers with only the digits 0 and 1. Each digit is one bit. 0b1010 is 10 in decimal.",
+    "concepts": [
+      "binary"
+    ],
+    "lessons": [
+      "bits-bytes-hex"
+    ]
+  },
+  {
+    "term": "Two's complement",
+    "aka": [],
+    "def": "The way CPUs store negative integers. To negate a value, invert all bits and add 1. In 32 bits, -1 is 0xFFFFFFFF.",
+    "concepts": [
+      "twos-complement"
+    ],
+    "lessons": [
+      "bits-bytes-hex",
+      "arithmetic-and-logic"
+    ]
+  },
+  {
+    "term": "Signed and unsigned",
+    "aka": [],
+    "def": "The same bits can be read as an unsigned number (never negative) or a signed number (two's complement). The byte 0xFF is 255 unsigned and -1 signed. The instruction that uses the value decides which reading applies.",
+    "concepts": [
+      "twos-complement"
+    ],
+    "lessons": [
+      "bits-bytes-hex",
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "WORD, DWORD, QWORD",
+    "aka": [
+      "word",
+      "double word",
+      "quad word"
+    ],
+    "def": "Windows names for integer sizes. A WORD is 2 bytes, a DWORD is 4 bytes and a QWORD is 8 bytes.",
+    "concepts": [
+      "byte"
+    ],
+    "lessons": [
+      "bits-bytes-hex"
+    ]
+  },
+  {
+    "term": "ASCII",
+    "aka": [],
+    "def": "A character code that uses one byte per character for English letters, digits and symbols, values 0x00 to 0x7F. 'A' is 0x41 and '0' is 0x30.",
+    "concepts": [
+      "ascii"
+    ],
+    "lessons": [
+      "text-encodings"
+    ]
+  },
+  {
+    "term": "Unicode",
+    "aka": [],
+    "def": "A standard that gives every character in every script a number, called a code point. It is stored with an encoding such as UTF-8 or UTF-16LE. In Windows documentation, 'Unicode string' usually means UTF-16LE.",
+    "concepts": [
+      "unicode"
+    ],
+    "lessons": [
+      "text-encodings"
+    ]
+  },
+  {
+    "term": "UTF-8",
+    "aka": [],
+    "def": "A Unicode encoding that uses 1 to 4 bytes per character. ASCII text is valid UTF-8 unchanged. It is the usual encoding on the web.",
+    "concepts": [
+      "utf-8"
+    ],
+    "lessons": [
+      "text-encodings"
+    ]
+  },
+  {
+    "term": "UTF-16LE",
+    "aka": [
+      "wide string"
+    ],
+    "def": "A Unicode encoding that uses 2 bytes per character for most text, stored little-endian. 'A' becomes 41 00. Windows W functions take UTF-16LE strings, so analysts must search for wide strings too.",
+    "concepts": [
+      "utf-16le"
+    ],
+    "lessons": [
+      "text-encodings",
+      "strings-analysis"
+    ]
+  },
+  {
+    "term": "Base64",
+    "aka": [],
+    "def": "A way to write any bytes as text with 64 safe characters (A to Z, a to z, 0 to 9, + and /), with = as padding. Every 3 bytes become 4 characters. It is an encoding, not encryption.",
+    "concepts": [
+      "base64"
+    ],
+    "lessons": [
+      "text-encodings",
+      "obfuscation-indicators"
+    ]
+  },
+  {
+    "term": "Null terminator",
+    "aka": [
+      "NUL",
+      "zero terminator"
+    ],
+    "def": "A zero value that marks the end of a C string. ASCII strings end with one 0x00 byte, UTF-16 strings end with 00 00.",
+    "concepts": [
+      "null-terminator"
+    ],
+    "lessons": [
+      "text-encodings",
+      "arrays-and-strings"
+    ]
+  },
+  {
+    "term": "Endianness",
+    "aka": [
+      "byte order"
+    ],
+    "def": "The order in which the bytes of a multi-byte value are stored. x86 is little-endian. Network protocols usually use big-endian.",
+    "concepts": [
+      "endianness"
+    ],
+    "lessons": [
+      "endianness"
+    ]
+  },
+  {
+    "term": "Little-endian",
+    "aka": [],
+    "def": "Byte order with the least significant byte first. The DWORD 0x11223344 is stored as 44 33 22 11. x86 and x64 use it.",
+    "concepts": [
+      "endianness"
+    ],
+    "lessons": [
+      "endianness"
+    ]
+  },
+  {
+    "term": "Big-endian",
+    "aka": [
+      "network byte order"
+    ],
+    "def": "Byte order with the most significant byte first. The DWORD 0x11223344 is stored as 11 22 33 44. Many network protocols use it.",
+    "concepts": [
+      "endianness"
+    ],
+    "lessons": [
+      "endianness"
+    ]
+  },
+  {
+    "term": "Compiler",
+    "aka": [],
+    "def": "A program that translates source code, such as C, into machine code or into an object file. The compiler decides how source becomes the assembly that analysts later read.",
+    "concepts": [
+      "compiler"
+    ],
+    "lessons": [
+      "building-software"
+    ]
+  },
+  {
+    "term": "Interpreter",
+    "aka": [],
+    "def": "A program that reads and runs source code or bytecode step by step, without first producing native machine code. Python and PowerShell scripts run through interpreters.",
+    "concepts": [
+      "interpreter"
+    ],
+    "lessons": [
+      "building-software"
+    ]
+  },
+  {
+    "term": "Linker",
+    "aka": [],
+    "def": "A program that joins object files and libraries into one executable or DLL. It fixes addresses, builds the import table and writes the PE headers, including the preferred image base.",
+    "concepts": [
+      "linker"
+    ],
+    "lessons": [
+      "building-software"
+    ]
+  },
+  {
+    "term": "Static linking",
+    "aka": [],
+    "def": "Library code is copied into the executable at build time. The file is larger and needs no separate DLL, and the library functions show up as normal functions, not imports.",
+    "concepts": [
+      "static-linking"
+    ],
+    "lessons": [
+      "building-software"
+    ]
+  },
+  {
+    "term": "Dynamic linking",
+    "aka": [],
+    "def": "Library code stays in a separate DLL. The executable only lists what it needs in its import table, and the loader connects the two when the program starts.",
+    "concepts": [
+      "dynamic-linking"
+    ],
+    "lessons": [
+      "building-software",
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "Object file",
+    "aka": [
+      ".obj",
+      ".o"
+    ],
+    "def": "The output of the compiler for one source file. It holds machine code with unresolved references that the linker fills in.",
+    "concepts": [
+      "compiler",
+      "linker"
+    ],
+    "lessons": [
+      "building-software"
+    ]
+  },
+  {
+    "term": "Machine code",
+    "aka": [
+      "native code"
+    ],
+    "def": "The bytes the CPU executes directly. For example, 0x90 is NOP and 0xC3 is RET on x86.",
+    "concepts": [
+      "machine-code"
+    ],
+    "lessons": [
+      "building-software",
+      "instruction-encoding"
+    ]
+  },
+  {
+    "term": "Assembly language",
+    "aka": [
+      "assembly",
+      "asm"
+    ],
+    "def": "A human readable form of machine code. Each line is one instruction, such as mov eax, 5. A disassembler turns machine code back into assembly.",
+    "concepts": [
+      "assembly-language"
+    ],
+    "lessons": [
+      "building-software",
+      "cpu-architecture"
+    ]
+  },
+  {
+    "term": "Managed code",
+    "aka": [],
+    "def": "Code that runs on a runtime such as the .NET CLR or the Java VM instead of directly on the CPU. It is stored as bytecode with rich metadata, so it can often be decompiled almost back to source.",
+    "concepts": [
+      "managed-code"
+    ],
+    "lessons": [
+      "building-software",
+      "managed-code-decompilation"
+    ]
+  },
+  {
+    "term": "Bytecode",
+    "aka": [
+      "IL",
+      "CIL",
+      "MSIL"
+    ],
+    "def": "Instructions for a virtual machine or runtime, not for the real CPU. .NET bytecode is called CIL and is compiled to machine code at run time by the JIT compiler.",
+    "concepts": [
+      "managed-code"
+    ],
+    "lessons": [
+      "managed-code-decompilation"
+    ]
+  },
+  {
+    "term": "Virtual machine (lab)",
+    "aka": [
+      "VM",
+      "guest"
+    ],
+    "def": "A complete computer simulated by software such as VirtualBox or VMware. Analysts run samples inside a VM so the real machine stays safe.",
+    "concepts": [
+      "virtual-machine"
+    ],
+    "lessons": [
+      "safe-lab"
+    ]
+  },
+  {
+    "term": "Snapshot",
+    "aka": [],
+    "def": "A saved state of a virtual machine. You take one before running a sample and revert to it afterwards to remove every change.",
+    "concepts": [
+      "snapshot"
+    ],
+    "lessons": [
+      "safe-lab"
+    ]
+  },
+  {
+    "term": "Host-only network",
+    "aka": [],
+    "def": "A VM network mode where the guest can only talk to the host and other VMs on that network, not to the internet. It keeps a sample from reaching real servers.",
+    "concepts": [
+      "host-only"
+    ],
+    "lessons": [
+      "safe-lab"
+    ]
+  },
+  {
+    "term": "OPSEC",
+    "aka": [
+      "operational security"
+    ],
+    "def": "Habits that keep the analyst and the organisation safe and unnoticed, such as never running samples on a work machine and not uploading private samples to public sites.",
+    "concepts": [
+      "opsec"
+    ],
+    "lessons": [
+      "safe-lab"
+    ]
+  },
+  {
+    "term": "Sample",
+    "aka": [
+      "specimen"
+    ],
+    "def": "A file being analysed, usually suspected malware. Samples are stored zipped with a password and are handled only inside the lab.",
+    "concepts": [
+      "opsec"
+    ],
+    "lessons": [
+      "safe-lab",
+      "static-methodology"
+    ]
+  },
+  {
+    "term": "Defanging",
+    "aka": [],
+    "def": "Changing an indicator so it cannot be clicked or run by accident, for example writing hxxp://example[.]com in a report.",
+    "concepts": [
+      "ioc",
+      "opsec"
+    ],
+    "lessons": [
+      "safe-lab",
+      "attack-mapping-reporting"
+    ]
+  },
+  {
+    "term": "Von Neumann architecture",
+    "aka": [
+      "stored program"
+    ],
+    "def": "A computer design where code and data share one memory. The CPU fetches an instruction from memory, decodes it, executes it and repeats. Because code is data, programs can read and even write code.",
+    "concepts": [
+      "cpu"
+    ],
+    "lessons": [
+      "how-computers-run-programs",
+      "cpu-architecture"
+    ]
+  },
+  {
+    "term": "Fetch, decode, execute",
+    "aka": [
+      "instruction cycle"
+    ],
+    "def": "The loop a CPU runs for every instruction. It fetches the bytes at EIP, decodes them into an operation, executes it and moves EIP to the next instruction.",
+    "concepts": [
+      "cpu",
+      "eip"
+    ],
+    "lessons": [
+      "how-computers-run-programs",
+      "cpu-architecture"
+    ]
+  },
+  {
+    "term": "Pointer",
+    "aka": [],
+    "def": "A variable that holds a memory address instead of the data itself. In 32-bit code a pointer is 4 bytes, in 64-bit code 8 bytes.",
+    "concepts": [
+      "pointer"
+    ],
+    "lessons": [
+      "pointers"
+    ]
+  },
+  {
+    "term": "Dereference",
+    "aka": [],
+    "def": "Reading or writing the value at the address a pointer holds. In C it is written *p. In assembly it is a memory operand such as [eax].",
+    "concepts": [
+      "dereference",
+      "pointer"
+    ],
+    "lessons": [
+      "pointers"
+    ]
+  },
+  {
+    "term": "Address-of operator",
+    "aka": [
+      "&"
+    ],
+    "def": "The C operator & that gives the address of a variable. In assembly the same idea often appears as lea eax, [ebp-8].",
+    "concepts": [
+      "address-of",
+      "lea"
+    ],
+    "lessons": [
+      "pointers"
+    ]
+  },
+  {
+    "term": "NULL pointer",
+    "aka": [],
+    "def": "A pointer with the value 0, meaning it points nowhere. Dereferencing it causes an access violation, because the lowest 64 KB of a Windows process is never mapped.",
+    "concepts": [
+      "pointer"
+    ],
+    "lessons": [
+      "pointers",
+      "memory-bugs"
+    ]
+  },
+  {
+    "term": "Array",
+    "aka": [],
+    "def": "A fixed number of elements of one type stored next to each other in memory. arr[i] is the same as *(arr + i), and C does not check the bounds.",
+    "concepts": [
+      "array"
+    ],
+    "lessons": [
+      "arrays-and-strings"
+    ]
+  },
+  {
+    "term": "String (C)",
+    "aka": [
+      "C string"
+    ],
+    "def": "An array of characters that ends with a null terminator. Its length is not stored, so functions find the end by searching for the zero.",
+    "concepts": [
+      "string",
+      "null-terminator"
+    ],
+    "lessons": [
+      "arrays-and-strings"
+    ]
+  },
+  {
+    "term": "Struct",
+    "aka": [
+      "structure"
+    ],
+    "def": "A group of fields stored together in memory, each at a fixed offset from the start. In assembly, struct fields show up as [reg+offset].",
+    "concepts": [
+      "struct"
+    ],
+    "lessons": [
+      "c-for-analysts",
+      "pointers-deep"
+    ]
+  },
+  {
+    "term": "Void pointer",
+    "aka": [
+      "void *"
+    ],
+    "def": "A pointer with no type. It must be cast to a real type before use. malloc returns one.",
+    "concepts": [
+      "void-pointer",
+      "cast"
+    ],
+    "lessons": [
+      "pointers-deep"
+    ]
+  },
+  {
+    "term": "Function pointer",
+    "aka": [],
+    "def": "A pointer that holds the address of code. Calling through it produces an indirect call such as call eax, whose target the disassembler cannot always know.",
+    "concepts": [
+      "function-pointer",
+      "indirect-call"
+    ],
+    "lessons": [
+      "pointers-deep",
+      "data-flow-reasoning"
+    ]
+  },
+  {
+    "term": "Cast",
+    "aka": [
+      "type cast"
+    ],
+    "def": "Telling the compiler to treat a value as another type, for example (char *)p. A cast changes how bytes are read, not the bytes themselves.",
+    "concepts": [
+      "cast"
+    ],
+    "lessons": [
+      "pointers-deep"
+    ]
+  },
+  {
+    "term": "Pass by value",
+    "aka": [],
+    "def": "Calling a function with a copy of the data. Changes inside the function do not affect the caller's variable.",
+    "concepts": [
+      "stack"
+    ],
+    "lessons": [
+      "c-for-analysts"
+    ]
+  },
+  {
+    "term": "Pass by reference",
+    "aka": [],
+    "def": "Calling a function with a pointer to the data. The function can change the caller's variable, and the argument is always pointer sized.",
+    "concepts": [
+      "pointer"
+    ],
+    "lessons": [
+      "c-for-analysts",
+      "pointers"
+    ]
+  },
+  {
+    "term": "Stack",
+    "aka": [],
+    "def": "A region of memory per thread that grows down and works last in, first out. It holds return addresses, saved registers, arguments and local variables. ESP points to its top.",
+    "concepts": [
+      "stack",
+      "esp"
+    ],
+    "lessons": [
+      "stack-and-heap",
+      "stack-instructions"
+    ]
+  },
+  {
+    "term": "Heap",
+    "aka": [],
+    "def": "Memory for data whose size or lifetime is only known at run time. It is allocated with malloc or HeapAlloc and must be freed by the program.",
+    "concepts": [
+      "heap"
+    ],
+    "lessons": [
+      "stack-and-heap"
+    ]
+  },
+  {
+    "term": "Stack frame",
+    "aka": [
+      "activation record"
+    ],
+    "def": "The part of the stack used by one function call: its arguments, return address, saved EBP and local variables. With a frame pointer, locals are at [ebp-x] and arguments at [ebp+8] and up.",
+    "concepts": [
+      "stack-frame",
+      "ebp"
+    ],
+    "lessons": [
+      "stack-and-heap",
+      "calling-conventions"
+    ]
+  },
+  {
+    "term": "malloc and free",
+    "aka": [],
+    "def": "C runtime functions that allocate and release heap memory. malloc(n) returns a pointer to n bytes or NULL. Every successful malloc needs exactly one free.",
+    "concepts": [
+      "malloc",
+      "free"
+    ],
+    "lessons": [
+      "stack-and-heap"
+    ]
+  },
+  {
+    "term": "Memory leak",
+    "aka": [],
+    "def": "Allocated memory that is never freed. The program keeps using more memory until it ends.",
+    "concepts": [
+      "memory-leak"
+    ],
+    "lessons": [
+      "memory-bugs"
+    ]
+  },
+  {
+    "term": "Double free",
+    "aka": [],
+    "def": "Freeing the same heap block twice. It corrupts the heap's bookkeeping and can crash the program or be abused by an attacker.",
+    "concepts": [
+      "double-free"
+    ],
+    "lessons": [
+      "memory-bugs"
+    ]
+  },
+  {
+    "term": "Use-after-free",
+    "aka": [
+      "UAF"
+    ],
+    "def": "Using a pointer after the memory it points to was freed. The memory may already hold other data, so reads give wrong values and writes corrupt another object.",
+    "concepts": [
+      "use-after-free"
+    ],
+    "lessons": [
+      "memory-bugs"
+    ]
+  },
+  {
+    "term": "Dangling pointer",
+    "aka": [],
+    "def": "A pointer that still holds an address after the memory there was freed or went out of scope. Setting pointers to NULL after free avoids using it by accident.",
+    "concepts": [
+      "use-after-free",
+      "pointer"
+    ],
+    "lessons": [
+      "memory-bugs"
+    ]
+  },
+  {
+    "term": "Buffer overflow",
+    "aka": [
+      "buffer overrun"
+    ],
+    "def": "Writing past the end of a buffer into the memory next to it. On the stack it can overwrite saved EBP and the return address. Functions such as strcpy without a size check are a common cause.",
+    "concepts": [
+      "buffer-overflow"
+    ],
+    "lessons": [
+      "memory-bugs",
+      "memory-corruption"
+    ]
+  },
+  {
+    "term": "Undefined behaviour",
+    "aka": [
+      "UB"
+    ],
+    "def": "A C operation the language standard gives no meaning to, such as reading past an array or using freed memory. The program may seem to work, crash or behave differently with another compiler.",
+    "concepts": [
+      "undefined-behaviour"
+    ],
+    "lessons": [
+      "memory-bugs"
+    ]
+  },
+  {
+    "term": "Bitwise operations",
+    "aka": [
+      "AND, OR, XOR, NOT"
+    ],
+    "def": "Operations that work on each bit separately. AND keeps bits that are set in a mask, OR sets bits, XOR flips bits, NOT inverts all bits.",
+    "concepts": [
+      "xor"
+    ],
+    "lessons": [
+      "bitwise-ops"
+    ]
+  },
+  {
+    "term": "Bit mask",
+    "aka": [
+      "mask"
+    ],
+    "def": "A value used with AND, OR or XOR to select, set or clear certain bits. value AND 0xFF keeps the lowest byte.",
+    "concepts": [
+      "binary"
+    ],
+    "lessons": [
+      "bitwise-ops"
+    ]
+  },
+  {
+    "term": "Bit shift",
+    "aka": [
+      "SHL",
+      "SHR"
+    ],
+    "def": "Moving all bits left or right. Shifting left by n multiplies by 2 to the power n. Shifting right divides unsigned values.",
+    "concepts": [
+      "shl",
+      "shr"
+    ],
+    "lessons": [
+      "bitwise-ops",
+      "arithmetic-and-logic"
+    ]
+  },
+  {
+    "term": "Process",
+    "aka": [],
+    "def": "A running instance of a program. It owns a virtual address space, a handle table, a security token and at least one thread. Many processes can run from one executable.",
+    "concepts": [
+      "process"
+    ],
+    "lessons": [
+      "processes-and-threads"
+    ]
+  },
+  {
+    "term": "Thread",
+    "aka": [],
+    "def": "The unit of execution inside a process. Each thread has its own registers, stack and TEB, and shares memory and handles with the other threads of its process.",
+    "concepts": [
+      "thread"
+    ],
+    "lessons": [
+      "processes-and-threads"
+    ]
+  },
+  {
+    "term": "PID",
+    "aka": [
+      "process ID"
+    ],
+    "def": "A number that identifies a process while it exists. Windows PIDs are multiples of 4 and are reused after a process ends.",
+    "concepts": [
+      "pid"
+    ],
+    "lessons": [
+      "processes-and-threads"
+    ]
+  },
+  {
+    "term": "TID",
+    "aka": [
+      "thread ID"
+    ],
+    "def": "A number that identifies a thread while it exists. It comes from the same pool as PIDs. In the 32-bit TEB it is at offset 0x24.",
+    "concepts": [
+      "thread",
+      "teb"
+    ],
+    "lessons": [
+      "processes-and-threads"
+    ]
+  },
+  {
+    "term": "PEB",
+    "aka": [
+      "Process Environment Block"
+    ],
+    "def": "A user-mode structure with one copy per process. It holds the image base (offset 0x08 in 32-bit), the loaded module lists, the process parameters, the default heap and the BeingDebugged flag (offset 0x02). 32-bit code reaches it at fs:[0x30].",
+    "concepts": [
+      "peb"
+    ],
+    "lessons": [
+      "processes-and-threads",
+      "loading-an-image"
+    ]
+  },
+  {
+    "term": "TEB",
+    "aka": [
+      "Thread Environment Block",
+      "TIB"
+    ],
+    "def": "A user-mode structure with one copy per thread. It holds the SEH chain head, the stack base and limit, the PID and TID and a pointer to the PEB. In 32-bit code FS points to it.",
+    "concepts": [
+      "teb"
+    ],
+    "lessons": [
+      "processes-and-threads"
+    ]
+  },
+  {
+    "term": "Process states",
+    "aka": [],
+    "def": "The phases of a process in the textbook model: new, ready, running, waiting and terminated. Windows actually schedules threads, which have their own states.",
+    "concepts": [
+      "process",
+      "thread"
+    ],
+    "lessons": [
+      "processes-and-threads"
+    ]
+  },
+  {
+    "term": "Scheduler",
+    "aka": [],
+    "def": "The part of the kernel that decides which ready thread runs on each CPU core and for how long. It uses priorities and gives each thread a short time slice.",
+    "concepts": [
+      "thread"
+    ],
+    "lessons": [
+      "processes-and-threads"
+    ]
+  },
+  {
+    "term": "Context switch",
+    "aka": [],
+    "def": "Saving the registers of the running thread and loading those of the next one. When the next thread belongs to another process, the page table base (CR3) changes too.",
+    "concepts": [
+      "thread",
+      "page-table"
+    ],
+    "lessons": [
+      "processes-and-threads"
+    ]
+  },
+  {
+    "term": "User mode",
+    "aka": [
+      "ring 3"
+    ],
+    "def": "The restricted CPU mode in which applications run. Code there cannot run privileged instructions or touch kernel memory, and must use system calls to ask the kernel for services.",
+    "concepts": [
+      "user-mode"
+    ],
+    "lessons": [
+      "user-and-kernel"
+    ]
+  },
+  {
+    "term": "Kernel mode",
+    "aka": [
+      "ring 0"
+    ],
+    "def": "The CPU mode with full access to hardware and all memory. The Windows kernel, the HAL and drivers run here. A crash in kernel mode stops the whole system.",
+    "concepts": [
+      "kernel-mode"
+    ],
+    "lessons": [
+      "user-and-kernel"
+    ]
+  },
+  {
+    "term": "Protection rings",
+    "aka": [
+      "rings"
+    ],
+    "def": "x86 privilege levels numbered 0 to 3. Windows uses only ring 0 for the kernel and ring 3 for applications. The current ring is in the low two bits of CS.",
+    "concepts": [
+      "user-mode",
+      "kernel-mode"
+    ],
+    "lessons": [
+      "user-and-kernel"
+    ]
+  },
+  {
+    "term": "System call",
+    "aka": [
+      "syscall"
+    ],
+    "def": "A controlled entry from user mode into the kernel. The ntdll stub puts a service number in EAX and runs syscall (x64) or a WOW64 transition. The kernel checks the request before doing the work.",
+    "concepts": [
+      "system-call"
+    ],
+    "lessons": [
+      "user-and-kernel"
+    ]
+  },
+  {
+    "term": "ntdll.dll",
+    "aka": [
+      "native API DLL"
+    ],
+    "def": "The lowest user-mode DLL, mapped into every process. It holds the image loader, the Nt and Zw system call stubs and the Rtl runtime helpers.",
+    "concepts": [
+      "windows-api",
+      "system-call",
+      "loader"
+    ],
+    "lessons": [
+      "user-and-kernel",
+      "loading-an-image"
+    ]
+  },
+  {
+    "term": "Native API",
+    "aka": [
+      "Nt functions"
+    ],
+    "def": "The mostly undocumented functions in ntdll, such as NtCreateFile and NtWriteVirtualMemory, that the Win32 API is built on. Samples that call them directly skip the documented layer.",
+    "concepts": [
+      "windows-api",
+      "system-call"
+    ],
+    "lessons": [
+      "user-and-kernel",
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "ntoskrnl.exe",
+    "aka": [
+      "the kernel"
+    ],
+    "def": "The Windows kernel and executive image. It contains the scheduler, memory manager, object manager and the kernel side of system calls.",
+    "concepts": [
+      "kernel-mode"
+    ],
+    "lessons": [
+      "user-and-kernel"
+    ]
+  },
+  {
+    "term": "Driver",
+    "aka": [
+      "kernel driver",
+      ".sys"
+    ],
+    "def": "A PE file, usually ending in .sys, that runs in kernel mode. It is loaded as a service with Type 1 or 2. Vulnerable drivers are a known way for attackers to reach ring 0.",
+    "concepts": [
+      "kernel-mode",
+      "service"
+    ],
+    "lessons": [
+      "user-and-kernel"
+    ]
+  },
+  {
+    "term": "WOW64",
+    "aka": [
+      "Windows on Windows 64"
+    ],
+    "def": "The layer that runs 32-bit programs on 64-bit Windows. It translates system calls to 64-bit and redirects some file and registry paths, such as System32 to SysWOW64 and HKLM\\SOFTWARE to WOW6432Node.",
+    "concepts": [
+      "system-call",
+      "registry"
+    ],
+    "lessons": [
+      "user-and-kernel",
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "Kernel debugging",
+    "aka": [],
+    "def": "Debugging the operating system itself with WinDbg. Because the whole system stops, the debugger runs on a second machine (or a host) connected to the target.",
+    "concepts": [
+      "debugger",
+      "kernel-mode"
+    ],
+    "lessons": [
+      "user-and-kernel"
+    ]
+  },
+  {
+    "term": "Virtual memory",
+    "aka": [],
+    "def": "A system where each process uses its own virtual addresses, which the CPU and kernel translate to physical RAM. It gives isolation, sharing and protection per page.",
+    "concepts": [
+      "virtual-memory"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "Physical memory",
+    "aka": [
+      "RAM"
+    ],
+    "def": "The real memory chips. Programs never address it directly. Only the kernel and the CPU's memory management unit work with physical addresses.",
+    "concepts": [
+      "virtual-memory"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "Page",
+    "aka": [],
+    "def": "A block of virtual memory, 4 KB (0x1000 bytes) on x86 and x64. Protection and mapping are set per page.",
+    "concepts": [
+      "page"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "Page frame",
+    "aka": [],
+    "def": "A 4 KB block of physical memory. The page table maps each present virtual page to one frame.",
+    "concepts": [
+      "page"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "Page table",
+    "aka": [],
+    "def": "The per-process structure that maps virtual pages to page frames and stores each page's flags, such as present, writable, user and no-execute. Its base is in CR3.",
+    "concepts": [
+      "page-table"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "Page protection",
+    "aka": [
+      "memory protection"
+    ],
+    "def": "The access rights of a page: no access, read, read-write, read-execute or read-write-execute, plus modifiers like guard. Windows constants include PAGE_READWRITE (0x04) and PAGE_EXECUTE_READWRITE (0x40).",
+    "concepts": [
+      "page",
+      "dep"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "Guard page",
+    "aka": [
+      "PAGE_GUARD"
+    ],
+    "def": "A page that raises STATUS_GUARD_PAGE_VIOLATION (0x80000001) on its first access and then becomes normal. Thread stacks grow this way, and debuggers use it for memory breakpoints.",
+    "concepts": [
+      "page",
+      "stack"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "Copy-on-write",
+    "aka": [],
+    "def": "Pages shared between processes until one of them writes. The writer then gets a private copy. DLL data sections and patched code pages work this way.",
+    "concepts": [
+      "page"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "Reserved and committed memory",
+    "aka": [],
+    "def": "Reserved memory is an address range that is taken but has no storage. Committed memory is backed by RAM or the page file and can be used. VirtualAlloc does either with MEM_RESERVE (0x2000) and MEM_COMMIT (0x1000).",
+    "concepts": [
+      "virtual-memory"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "VirtualAlloc",
+    "aka": [
+      "VirtualAllocEx"
+    ],
+    "def": "The Windows function that reserves or commits pages with a chosen protection. VirtualAllocEx does the same in another process, which is why it often appears in injection code.",
+    "concepts": [
+      "virtual-memory",
+      "windows-api",
+      "injection"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "VirtualProtect",
+    "aka": [],
+    "def": "The Windows function that changes the protection of committed pages and returns the old protection. A change to executable after writing code is a common unpacking step.",
+    "concepts": [
+      "virtual-memory",
+      "windows-api"
+    ],
+    "lessons": [
+      "virtual-memory"
+    ]
+  },
+  {
+    "term": "Image",
+    "aka": [
+      "mapped image"
+    ],
+    "def": "A PE file mapped into memory by its sections, as the loader does for EXEs and DLLs. Memory maps show such regions with the type Image (IMG).",
+    "concepts": [
+      "pe-format",
+      "loader"
+    ],
+    "lessons": [
+      "loading-an-image"
+    ]
+  },
+  {
+    "term": "Image base",
+    "aka": [
+      "ImageBase",
+      "preferred base"
+    ],
+    "def": "The address where a PE file prefers to be loaded, stored in the optional header. Common defaults are 0x00400000 for EXEs and 0x10000000 for DLLs. ASLR may load it elsewhere.",
+    "concepts": [
+      "image-base"
+    ],
+    "lessons": [
+      "loading-an-image",
+      "aslr-dep-relocations"
+    ]
+  },
+  {
+    "term": "Entry point",
+    "aka": [
+      "AddressOfEntryPoint",
+      "OEP"
+    ],
+    "def": "The RVA of the first instruction the loader runs in an image. Its address in memory is the actual image base plus AddressOfEntryPoint. For a compiled C program it is CRT startup code, not main.",
+    "concepts": [
+      "entry-point"
+    ],
+    "lessons": [
+      "loading-an-image",
+      "pe-optional-header"
+    ]
+  },
+  {
+    "term": "Loader",
+    "aka": [
+      "image loader",
+      "ldr"
+    ],
+    "def": "The code in ntdll that maps DLLs, applies relocations, resolves imports recursively, and calls DllMain and TLS callbacks before the entry point. It is the first user-mode code that runs in a new process.",
+    "concepts": [
+      "loader"
+    ],
+    "lessons": [
+      "loading-an-image"
+    ]
+  },
+  {
+    "term": "CRT startup code",
+    "aka": [
+      "mainCRTStartup"
+    ],
+    "def": "Code the compiler adds before main. It sets up the C runtime, the stack cookie, global constructors and argc and argv, calls main, and passes its return value to exit.",
+    "concepts": [
+      "entry-point",
+      "function"
+    ],
+    "lessons": [
+      "loading-an-image",
+      "c-to-assembly-patterns"
+    ]
+  },
+  {
+    "term": "Import",
+    "aka": [],
+    "def": "A function a PE file needs from a DLL, listed by DLL name and function name or ordinal. The loader resolves each import at load time.",
+    "concepts": [
+      "import"
+    ],
+    "lessons": [
+      "imports-exports",
+      "loading-an-image"
+    ]
+  },
+  {
+    "term": "IAT",
+    "aka": [
+      "Import Address Table"
+    ],
+    "def": "A table of pointers in the image that the loader fills with the real addresses of imported functions. Code calls imports through it, for example call dword ptr [0x00405000].",
+    "concepts": [
+      "iat",
+      "import"
+    ],
+    "lessons": [
+      "imports-exports",
+      "loading-an-image"
+    ]
+  },
+  {
+    "term": "Export",
+    "aka": [],
+    "def": "A function or variable a DLL offers to other modules, listed in its export table by name, ordinal or both.",
+    "concepts": [
+      "export"
+    ],
+    "lessons": [
+      "imports-exports",
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "Ordinal",
+    "aka": [],
+    "def": "A number that identifies an export. An export can have only an ordinal and no name. rundll32 calls one with the syntax file.dll,#7.",
+    "concepts": [
+      "export"
+    ],
+    "lessons": [
+      "imports-exports",
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "Forwarded export",
+    "aka": [
+      "forwarder"
+    ],
+    "def": "An export that only names a function in another DLL, such as NTDLL.RtlAllocateHeap. The loader follows the name and uses that function.",
+    "concepts": [
+      "export",
+      "dll"
+    ],
+    "lessons": [
+      "imports-exports",
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "API set",
+    "aka": [
+      "api-ms-win DLL"
+    ],
+    "def": "A virtual DLL name such as api-ms-win-core-file-l1-1-0.dll. The loader maps it to a real host DLL, usually kernelbase.dll.",
+    "concepts": [
+      "dll",
+      "loader"
+    ],
+    "lessons": [
+      "loading-an-image",
+      "imports-exports"
+    ]
+  },
+  {
+    "term": "KnownDLLs",
+    "aka": [],
+    "def": "A list of common system DLLs that Windows loads from prebuilt sections instead of searching the disk. It is in HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\KnownDLLs.",
+    "concepts": [
+      "dll",
+      "loader"
+    ],
+    "lessons": [
+      "loading-an-image"
+    ]
+  },
+  {
+    "term": "DLL search order hijacking",
+    "aka": [
+      "DLL sideloading"
+    ],
+    "def": "Placing a DLL with an expected name where the loader looks before the real one, usually the application folder. The legitimate program then loads the attacker's DLL.",
+    "concepts": [
+      "dll",
+      "loader",
+      "persistence"
+    ],
+    "lessons": [
+      "loading-an-image",
+      "persistence-concepts"
+    ]
+  },
+  {
+    "term": "DLL",
+    "aka": [
+      "dynamic-link library"
+    ],
+    "def": "A PE file of functions and data that other modules load and call. It has the IMAGE_FILE_DLL flag (0x2000) set in the COFF Characteristics and usually an export table.",
+    "concepts": [
+      "dll"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "DllMain",
+    "aka": [],
+    "def": "The initialisation function of a DLL, called by the loader with a reason code: 1 process attach, 0 process detach, 2 thread attach, 3 thread detach. Code there runs as soon as the DLL is loaded.",
+    "concepts": [
+      "dll",
+      "entry-point"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "rundll32.exe",
+    "aka": [],
+    "def": "A Windows program that loads a DLL and calls one export, with the syntax rundll32.exe file.dll,Export [args]. On 64-bit Windows, 32-bit DLLs need the copy in SysWOW64.",
+    "concepts": [
+      "dll",
+      "export"
+    ],
+    "lessons": [
+      "dlls-and-apis",
+      "running-samples"
+    ]
+  },
+  {
+    "term": "regsvr32.exe",
+    "aka": [],
+    "def": "A Windows program that loads a DLL and calls DllRegisterServer, or DllUnregisterServer with /u. It is meant for COM servers and is also abused to start malicious DLLs.",
+    "concepts": [
+      "dll"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "DLL flip",
+    "aka": [
+      "clearing IMAGE_FILE_DLL"
+    ],
+    "def": "Turning a DLL into an EXE for analysis by clearing bit 0x2000 in the COFF Characteristics at e_lfanew + 0x16. The DLL's entry routine then runs as an EXE entry point, without real DllMain arguments.",
+    "concepts": [
+      "dll",
+      "coff-header",
+      "patching"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "Windows API",
+    "aka": [
+      "Win32 API",
+      "WinAPI"
+    ],
+    "def": "The documented functions programs use to work with Windows, such as CreateFileW and RegSetValueExW. They live in system DLLs like kernel32, advapi32 and user32.",
+    "concepts": [
+      "windows-api"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "A and W functions",
+    "aka": [
+      "ANSI and wide"
+    ],
+    "def": "Many Windows functions come in two versions. The A version takes ANSI strings, the W version takes UTF-16LE strings. A functions usually convert and call the W version.",
+    "concepts": [
+      "windows-api",
+      "unicode"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "Ex functions",
+    "aka": [],
+    "def": "A newer or extended version of a Windows function, such as RegSetValueExW or CreateWindowExW. Sometimes Ex means it works on another process, as in VirtualAllocEx.",
+    "concepts": [
+      "windows-api"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "kernel32.dll and kernelbase.dll",
+    "aka": [],
+    "def": "The core Win32 DLLs for files, processes, threads, memory and modules. Since Windows 7 most of the real code is in kernelbase.dll, and kernel32 forwards to it.",
+    "concepts": [
+      "windows-api",
+      "dll"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "advapi32.dll",
+    "aka": [],
+    "def": "The Windows DLL for the registry, services, security tokens and the older CryptoAPI. Imports such as RegSetValueExW and CreateServiceW come from here.",
+    "concepts": [
+      "windows-api",
+      "registry",
+      "service"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "user32.dll",
+    "aka": [],
+    "def": "The Windows DLL for windows, messages, keyboard and mouse input and hooks. SetWindowsHookExA and GetAsyncKeyState come from here.",
+    "concepts": [
+      "windows-api"
+    ],
+    "lessons": [
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "ws2_32.dll and wininet.dll",
+    "aka": [
+      "Winsock"
+    ],
+    "def": "Network DLLs. ws2_32 offers low level sockets (socket, connect, send, recv). wininet offers HTTP and FTP clients (InternetOpenA, InternetOpenUrlA).",
+    "concepts": [
+      "windows-api"
+    ],
+    "lessons": [
+      "dlls-and-apis",
+      "network-analysis"
+    ]
+  },
+  {
+    "term": "Relocation",
+    "aka": [
+      "base relocation",
+      ".reloc"
+    ],
+    "def": "A list of places in an image that hold absolute addresses. When the image loads at another base, the loader adds the delta to each one. Entries of type 3 (HIGHLOW) patch 32-bit values.",
+    "concepts": [
+      "relocation"
+    ],
+    "lessons": [
+      "aslr-dep-relocations",
+      "pe-sections"
+    ]
+  },
+  {
+    "term": "Rebasing",
+    "aka": [],
+    "def": "Loading an image at a base other than its preferred one and fixing its absolute addresses with the relocation table. The delta is actual base minus preferred base.",
+    "concepts": [
+      "relocation",
+      "image-base"
+    ],
+    "lessons": [
+      "aslr-dep-relocations"
+    ]
+  },
+  {
+    "term": "ASLR",
+    "aka": [
+      "Address Space Layout Randomization"
+    ],
+    "def": "A mitigation that loads images, stacks and heaps at random addresses. EXEs move each run, system DLLs once per boot. An image needs the DYNAMIC_BASE flag (0x0040) and relocations.",
+    "concepts": [
+      "aslr"
+    ],
+    "lessons": [
+      "aslr-dep-relocations"
+    ]
+  },
+  {
+    "term": "DEP",
+    "aka": [
+      "NX",
+      "Data Execution Prevention"
+    ],
+    "def": "A mitigation that marks data pages such as the stack and heap as not executable, using the CPU's NX bit. Executing there causes an access violation. Images opt in with NX_COMPAT (0x0100).",
+    "concepts": [
+      "dep"
+    ],
+    "lessons": [
+      "aslr-dep-relocations"
+    ]
+  },
+  {
+    "term": "Stack cookie",
+    "aka": [
+      "/GS",
+      "canary",
+      "security cookie"
+    ],
+    "def": "A random value the compiler places between local buffers and the return address. The epilogue checks it, and a changed value ends the process with 0xC0000409.",
+    "concepts": [
+      "stack-cookie"
+    ],
+    "lessons": [
+      "aslr-dep-relocations",
+      "memory-corruption"
+    ]
+  },
+  {
+    "term": "CFG",
+    "aka": [
+      "Control Flow Guard"
+    ],
+    "def": "A mitigation that checks, before each indirect call, that the target is a valid function start. Images built with it have the GUARD_CF flag (0x4000).",
+    "concepts": [
+      "indirect-call"
+    ],
+    "lessons": [
+      "aslr-dep-relocations"
+    ]
+  },
+  {
+    "term": "SafeSEH",
+    "aka": [],
+    "def": "A 32-bit mitigation where the linker records the valid exception handlers of an image. Windows refuses to call a handler that is not in the list.",
+    "concepts": [
+      "exception"
+    ],
+    "lessons": [
+      "aslr-dep-relocations"
+    ]
+  },
+  {
+    "term": "DllCharacteristics",
+    "aka": [],
+    "def": "A 2-byte optional header field with mitigation flags, also used by EXEs. Common values are 0x8140 (terminal server aware, NX, ASLR) and 0xC140 (the same plus CFG).",
+    "concepts": [
+      "optional-header",
+      "aslr",
+      "dep"
+    ],
+    "lessons": [
+      "aslr-dep-relocations",
+      "pe-optional-header"
+    ]
+  },
+  {
+    "term": "Handle",
+    "aka": [],
+    "def": "A per-process number that refers to a kernel object, such as a file, key, process or mutex. It is an index into the process's handle table, not a pointer, and is released with CloseHandle.",
+    "concepts": [
+      "handle"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "Kernel object",
+    "aka": [],
+    "def": "A resource managed by the Windows object manager in kernel memory, such as a file, registry key, event, mutex, section, process or thread. Programs use it only through handles.",
+    "concepts": [
+      "handle"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "Mutex",
+    "aka": [
+      "mutant"
+    ],
+    "def": "A kernel object for mutual exclusion. Programs and malware often create a named mutex to make sure only one copy runs, and the name can be used as an indicator.",
+    "concepts": [
+      "handle",
+      "ioc"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "Registry",
+    "aka": [],
+    "def": "The Windows tree database of settings. Keys contain subkeys and values. Each value has a name, a type and data.",
+    "concepts": [
+      "registry"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "Registry hive",
+    "aka": [
+      "hive"
+    ],
+    "def": "A file that holds one part of the registry, such as SYSTEM, SOFTWARE and SAM in C:\\Windows\\System32\\config, or NTUSER.DAT in each user profile.",
+    "concepts": [
+      "registry"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "HKLM and HKCU",
+    "aka": [
+      "HKEY_LOCAL_MACHINE",
+      "HKEY_CURRENT_USER"
+    ],
+    "def": "The two registry roots analysts read most. HKLM holds settings for the whole machine and needs admin rights to change. HKCU holds settings of the logged in user and is a link into HKEY_USERS.",
+    "concepts": [
+      "registry"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "Registry value types",
+    "aka": [
+      "REG_SZ",
+      "REG_DWORD"
+    ],
+    "def": "The data type of a registry value: REG_SZ (1, string), REG_EXPAND_SZ (2, string with %variables%), REG_BINARY (3), REG_DWORD (4, 32-bit number), REG_MULTI_SZ (7, list of strings) and REG_QWORD (11).",
+    "concepts": [
+      "registry"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "Run key",
+    "aka": [
+      "Run",
+      "RunOnce"
+    ],
+    "def": "Registry keys whose values Windows runs at logon, under HKCU or HKLM at Software\\Microsoft\\Windows\\CurrentVersion\\Run. RunOnce values run once and are deleted. They are the most common persistence place.",
+    "concepts": [
+      "run-key",
+      "persistence"
+    ],
+    "lessons": [
+      "handles-registry-services",
+      "persistence-concepts"
+    ]
+  },
+  {
+    "term": "Service",
+    "aka": [
+      "Windows service"
+    ],
+    "def": "A program managed by the Service Control Manager, often started at boot without a user. Its settings live under HKLM\\SYSTEM\\CurrentControlSet\\Services\\<name>, with values such as ImagePath, Type and Start.",
+    "concepts": [
+      "service"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "Service Control Manager",
+    "aka": [
+      "SCM",
+      "services.exe"
+    ],
+    "def": "The Windows process that starts, stops and configures services. Programs talk to it with OpenSCManagerW, CreateServiceW and StartServiceW, or with the sc.exe tool.",
+    "concepts": [
+      "service"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  },
+  {
+    "term": "Service DLL",
+    "aka": [
+      "ServiceDll",
+      "svchost service"
+    ],
+    "def": "A service implemented as a DLL inside a shared svchost.exe. The DLL path is in the Parameters\\ServiceDll value and the DLL exports ServiceMain.",
+    "concepts": [
+      "service",
+      "dll"
+    ],
+    "lessons": [
+      "handles-registry-services",
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "Scheduled task",
+    "aka": [],
+    "def": "A program Windows runs on a trigger, such as a time or logon. Tasks are stored as XML in C:\\Windows\\System32\\Tasks and in the registry under TaskCache.",
+    "concepts": [
+      "scheduled-task",
+      "persistence"
+    ],
+    "lessons": [
+      "handles-registry-services",
+      "persistence-concepts"
+    ]
+  },
+  {
+    "term": "Integrity level",
+    "aka": [],
+    "def": "A label in a process token: Low, Medium, High or System. Processes cannot write to objects with a higher level. An elevated admin process runs at High.",
+    "concepts": [
+      "process"
+    ],
+    "lessons": [
+      "user-and-kernel"
+    ]
+  },
+  {
+    "term": "Static analysis",
+    "aka": [],
+    "def": "Studying a sample without running it: file type, hashes, strings, headers, imports and code. It is safe, but packing and runtime tricks can hide behaviour from it.",
+    "concepts": [
+      "strings",
+      "pe-format"
+    ],
+    "lessons": [
+      "static-methodology"
+    ]
+  },
+  {
+    "term": "Triage",
+    "aka": [],
+    "def": "A quick first look at a sample to decide what it probably is and what to do next. Typical steps are hashing, file type, strings, imports and a packer check.",
+    "concepts": [
+      "hash",
+      "strings"
+    ],
+    "lessons": [
+      "static-methodology"
+    ]
+  },
+  {
+    "term": "Magic bytes",
+    "aka": [
+      "file signature"
+    ],
+    "def": "The first bytes of a file that identify its format, whatever the extension says. Examples: MZ (4D 5A) for Windows executables, PK (50 4B 03 04) for ZIP, %PDF (25 50 44 46) for PDF.",
+    "concepts": [
+      "magic-bytes"
+    ],
+    "lessons": [
+      "file-identification"
+    ]
+  },
+  {
+    "term": "Hash",
+    "aka": [
+      "cryptographic hash",
+      "digest"
+    ],
+    "def": "A fixed size fingerprint calculated from a file's bytes. Changing one byte changes the whole hash. Analysts use hashes to identify and share samples without sending the file.",
+    "concepts": [
+      "hash"
+    ],
+    "lessons": [
+      "hashing"
+    ]
+  },
+  {
+    "term": "MD5",
+    "aka": [],
+    "def": "A 128-bit hash written as 32 hex characters. Collisions can be made on purpose, so it is used for identification, not for security.",
+    "concepts": [
+      "md5",
+      "hash"
+    ],
+    "lessons": [
+      "hashing"
+    ]
+  },
+  {
+    "term": "SHA-1",
+    "aka": [],
+    "def": "A 160-bit hash written as 40 hex characters. Like MD5, it has known collision attacks and is kept mainly for compatibility.",
+    "concepts": [
+      "hash"
+    ],
+    "lessons": [
+      "hashing"
+    ]
+  },
+  {
+    "term": "SHA-256",
+    "aka": [],
+    "def": "A 256-bit hash written as 64 hex characters. It is the usual hash for naming and sharing samples today.",
+    "concepts": [
+      "sha256",
+      "hash"
+    ],
+    "lessons": [
+      "hashing"
+    ]
+  },
+  {
+    "term": "Fuzzy hash",
+    "aka": [
+      "ssdeep",
+      "similarity hash"
+    ],
+    "def": "A hash designed so that similar files get similar values. It helps find variants of a sample, where a normal hash would differ completely.",
+    "concepts": [
+      "hash"
+    ],
+    "lessons": [
+      "hashing"
+    ]
+  },
+  {
+    "term": "Imphash",
+    "aka": [
+      "import hash"
+    ],
+    "def": "An MD5 of a normalised, ordered list of a PE file's imported DLL and function names. Samples built from the same code often share an imphash even when their file hashes differ.",
+    "concepts": [
+      "imphash",
+      "import"
+    ],
+    "lessons": [
+      "hashing",
+      "imports-exports"
+    ]
+  },
+  {
+    "term": "Strings",
+    "aka": [],
+    "def": "Readable text found in a binary, such as messages, paths, URLs, registry keys and API names. Analysts extract both ASCII and UTF-16LE strings, with a minimum length of about 4 to 6 characters.",
+    "concepts": [
+      "strings"
+    ],
+    "lessons": [
+      "strings-analysis"
+    ]
+  },
+  {
+    "term": "Entropy",
+    "aka": [],
+    "def": "A measure of how random data looks, from 0 to 8 bits per byte. Normal code is around 5 to 6.5. Values above about 7.2 suggest compression or encryption, a hint of packing.",
+    "concepts": [
+      "entropy"
+    ],
+    "lessons": [
+      "entropy-and-packing"
+    ]
+  },
+  {
+    "term": "Packer",
+    "aka": [],
+    "def": "A tool that compresses or encrypts a program and adds a small stub that restores it in memory at run time. Packed files show few imports, few strings and high entropy.",
+    "concepts": [
+      "packer"
+    ],
+    "lessons": [
+      "entropy-and-packing"
+    ]
+  },
+  {
+    "term": "UPX",
+    "aka": [],
+    "def": "A common free packer. UPX packed files usually have sections named UPX0 and UPX1, and can often be unpacked with upx -d.",
+    "concepts": [
+      "upx",
+      "packer"
+    ],
+    "lessons": [
+      "entropy-and-packing"
+    ]
+  },
+  {
+    "term": "Obfuscation",
+    "aka": [],
+    "def": "Changes that make code or data hard to read without changing what it does, such as encoded strings, junk code, flattened control flow or APIs resolved by hash.",
+    "concepts": [
+      "obfuscation"
+    ],
+    "lessons": [
+      "obfuscation-indicators"
+    ]
+  },
+  {
+    "term": "XOR encoding",
+    "aka": [
+      "XOR obfuscation"
+    ],
+    "def": "Hiding data by XOR-ing each byte with a key. XOR with the same key again restores it. A loop with xor byte ptr [reg], key is a common sign.",
+    "concepts": [
+      "xor",
+      "obfuscation"
+    ],
+    "lessons": [
+      "obfuscation-indicators"
+    ]
+  },
+  {
+    "term": "Stack strings",
+    "aka": [],
+    "def": "Strings built at run time by moving characters onto the stack one by one, so a strings tool does not see them. They look like many mov byte ptr [ebp-x], 'c' lines.",
+    "concepts": [
+      "strings",
+      "obfuscation"
+    ],
+    "lessons": [
+      "obfuscation-indicators"
+    ]
+  },
+  {
+    "term": "Dynamic API resolution",
+    "aka": [
+      "hidden imports",
+      "runtime linking"
+    ],
+    "def": "Finding API addresses at run time with LoadLibrary and GetProcAddress, or by walking the PEB module lists, instead of listing them as imports. It hides capabilities from import analysis.",
+    "concepts": [
+      "import",
+      "obfuscation"
+    ],
+    "lessons": [
+      "obfuscation-indicators",
+      "imports-exports"
+    ]
+  },
+  {
+    "term": "PE format",
+    "aka": [
+      "Portable Executable"
+    ],
+    "def": "The file format of Windows executables, DLLs and drivers. It has a DOS header, the NT headers, a section table and the sections.",
+    "concepts": [
+      "pe-format"
+    ],
+    "lessons": [
+      "pe-overview"
+    ]
+  },
+  {
+    "term": "DOS header",
+    "aka": [
+      "IMAGE_DOS_HEADER",
+      "MZ header"
+    ],
+    "def": "The first 64 bytes of a PE file. It starts with MZ (4D 5A), and the field e_lfanew at offset 0x3C gives the file offset of the PE signature.",
+    "concepts": [
+      "dos-header"
+    ],
+    "lessons": [
+      "pe-overview"
+    ]
+  },
+  {
+    "term": "e_lfanew",
+    "aka": [],
+    "def": "The 4-byte field at file offset 0x3C in the DOS header. It holds the file offset of the PE signature PE\\0\\0 (50 45 00 00).",
+    "concepts": [
+      "dos-header",
+      "nt-headers"
+    ],
+    "lessons": [
+      "pe-overview"
+    ]
+  },
+  {
+    "term": "DOS stub",
+    "aka": [],
+    "def": "A small DOS program between the DOS header and the PE header that prints 'This program cannot be run in DOS mode'. Windows ignores it.",
+    "concepts": [
+      "dos-header"
+    ],
+    "lessons": [
+      "pe-overview"
+    ]
+  },
+  {
+    "term": "NT headers",
+    "aka": [
+      "IMAGE_NT_HEADERS"
+    ],
+    "def": "The PE signature followed by the COFF file header and the optional header. They start at the offset in e_lfanew.",
+    "concepts": [
+      "nt-headers"
+    ],
+    "lessons": [
+      "pe-overview"
+    ]
+  },
+  {
+    "term": "COFF file header",
+    "aka": [
+      "IMAGE_FILE_HEADER",
+      "file header"
+    ],
+    "def": "A 20-byte header right after the PE signature. It holds Machine (0x14C for x86, 0x8664 for x64), NumberOfSections, TimeDateStamp, SizeOfOptionalHeader and Characteristics.",
+    "concepts": [
+      "coff-header"
+    ],
+    "lessons": [
+      "pe-overview"
+    ]
+  },
+  {
+    "term": "Characteristics (COFF)",
+    "aka": [
+      "file characteristics"
+    ],
+    "def": "A 2-byte flag field at e_lfanew + 0x16. Important bits: 0x0002 executable image, 0x0020 large address aware, 0x0100 32-bit machine, 0x2000 DLL.",
+    "concepts": [
+      "coff-header"
+    ],
+    "lessons": [
+      "pe-overview",
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "Optional header",
+    "aka": [
+      "IMAGE_OPTIONAL_HEADER"
+    ],
+    "def": "The header after the COFF header, required for images despite its name. It holds the magic (0x10B for PE32, 0x20B for PE32+), AddressOfEntryPoint, ImageBase, alignments, sizes, subsystem, DllCharacteristics and the data directories.",
+    "concepts": [
+      "optional-header"
+    ],
+    "lessons": [
+      "pe-optional-header"
+    ]
+  },
+  {
+    "term": "Subsystem",
+    "aka": [],
+    "def": "An optional header field that says what kind of program this is: 2 for a GUI program, 3 for a console program, 1 for native code such as drivers.",
+    "concepts": [
+      "optional-header"
+    ],
+    "lessons": [
+      "pe-optional-header"
+    ]
+  },
+  {
+    "term": "Data directory",
+    "aka": [],
+    "def": "An array of 16 RVA and size pairs at the end of the optional header. It locates tables such as exports (0), imports (1), resources (2), certificate (4), relocations (5), debug (6), TLS (9) and the IAT (12).",
+    "concepts": [
+      "data-directory"
+    ],
+    "lessons": [
+      "pe-optional-header"
+    ]
+  },
+  {
+    "term": "Section",
+    "aka": [],
+    "def": "A block of a PE file with its own name, location and permissions, such as .text, .rdata, .data and .rsrc. Each section is mapped at ImageBase plus its VirtualAddress.",
+    "concepts": [
+      "section"
+    ],
+    "lessons": [
+      "pe-sections"
+    ]
+  },
+  {
+    "term": "Section table",
+    "aka": [
+      "section headers"
+    ],
+    "def": "An array of 40-byte headers after the optional header, one per section, with Name, VirtualSize, VirtualAddress, SizeOfRawData, PointerToRawData and Characteristics.",
+    "concepts": [
+      "section"
+    ],
+    "lessons": [
+      "pe-sections"
+    ]
+  },
+  {
+    "term": "Section characteristics",
+    "aka": [
+      "section flags"
+    ],
+    "def": "Flags in a section header. 0x20 means code, 0x40 initialised data, 0x20000000 executable, 0x40000000 readable, 0x80000000 writable. A writable and executable section is unusual.",
+    "concepts": [
+      "section"
+    ],
+    "lessons": [
+      "pe-sections"
+    ]
+  },
+  {
+    "term": ".text section",
+    "aka": [
+      ".text",
+      "code section"
+    ],
+    "def": "The section that usually holds the program's code. It is normally readable and executable, not writable.",
+    "concepts": [
+      "section"
+    ],
+    "lessons": [
+      "pe-sections"
+    ]
+  },
+  {
+    "term": ".rdata and .data sections",
+    "aka": [
+      ".rdata",
+      ".data"
+    ],
+    "def": ".rdata holds read-only data such as constants, strings and often the import and export tables. .data holds global variables that the program can change.",
+    "concepts": [
+      "section"
+    ],
+    "lessons": [
+      "pe-sections"
+    ]
+  },
+  {
+    "term": ".rsrc section",
+    "aka": [
+      ".rsrc"
+    ],
+    "def": "The section that holds resources such as icons, dialogs, version information and sometimes embedded files.",
+    "concepts": [
+      "section",
+      "resource"
+    ],
+    "lessons": [
+      "pe-sections",
+      "resources-tls-overlays"
+    ]
+  },
+  {
+    "term": "RVA",
+    "aka": [
+      "Relative Virtual Address"
+    ],
+    "def": "An address counted from the image base once the file is loaded. VA = ImageBase + RVA. Most PE header fields store RVAs.",
+    "concepts": [
+      "rva"
+    ],
+    "lessons": [
+      "rva-va-offsets"
+    ]
+  },
+  {
+    "term": "VA",
+    "aka": [
+      "Virtual Address"
+    ],
+    "def": "A full address in the process's memory. For an image, VA = actual image base + RVA.",
+    "concepts": [
+      "va"
+    ],
+    "lessons": [
+      "rva-va-offsets"
+    ]
+  },
+  {
+    "term": "File offset",
+    "aka": [
+      "raw offset"
+    ],
+    "def": "A position counted from the first byte of the file on disk. For an RVA inside a section: offset = RVA - VirtualAddress + PointerToRawData.",
+    "concepts": [
+      "file-offset"
+    ],
+    "lessons": [
+      "rva-va-offsets"
+    ]
+  },
+  {
+    "term": "SectionAlignment and FileAlignment",
+    "aka": [],
+    "def": "SectionAlignment (usually 0x1000) is the alignment of sections in memory. FileAlignment (usually 0x200) is their alignment in the file. They are why file offsets and RVAs differ.",
+    "concepts": [
+      "section-alignment",
+      "file-alignment"
+    ],
+    "lessons": [
+      "pe-optional-header",
+      "rva-va-offsets"
+    ]
+  },
+  {
+    "term": "VirtualSize and SizeOfRawData",
+    "aka": [],
+    "def": "VirtualSize is a section's size in memory, SizeOfRawData its size in the file. A section with raw size 0 and a large virtual size is filled at run time, which packers use.",
+    "concepts": [
+      "section"
+    ],
+    "lessons": [
+      "pe-sections",
+      "entropy-and-packing"
+    ]
+  },
+  {
+    "term": "Import table",
+    "aka": [
+      "import directory"
+    ],
+    "def": "The PE table that lists each needed DLL with its functions. Each DLL has a 20-byte import descriptor with the DLL name, a lookup table and the IAT.",
+    "concepts": [
+      "import",
+      "iat"
+    ],
+    "lessons": [
+      "imports-exports"
+    ]
+  },
+  {
+    "term": "Export table",
+    "aka": [
+      "export directory"
+    ],
+    "def": "The PE table of a DLL's exports: the DLL name, the base ordinal, an array of function RVAs, and parallel arrays of names and name ordinals.",
+    "concepts": [
+      "export"
+    ],
+    "lessons": [
+      "imports-exports"
+    ]
+  },
+  {
+    "term": "Resource",
+    "aka": [],
+    "def": "Data stored in the .rsrc section in a tree of type, name and language, such as icons, strings, manifests or embedded payloads.",
+    "concepts": [
+      "resource"
+    ],
+    "lessons": [
+      "resources-tls-overlays"
+    ]
+  },
+  {
+    "term": "TLS callback",
+    "aka": [],
+    "def": "A function listed in the PE TLS directory that the loader runs before the entry point, and again on thread events. Samples use it to run code before a debugger stops at the entry point.",
+    "concepts": [
+      "tls-callback"
+    ],
+    "lessons": [
+      "resources-tls-overlays"
+    ]
+  },
+  {
+    "term": "Overlay",
+    "aka": [],
+    "def": "Data appended after the end of the last section in a PE file. The loader does not map it. Installers, signatures and some droppers keep data there.",
+    "concepts": [
+      "overlay"
+    ],
+    "lessons": [
+      "resources-tls-overlays"
+    ]
+  },
+  {
+    "term": "Authenticode signature",
+    "aka": [
+      "digital signature",
+      "certificate"
+    ],
+    "def": "A code signing signature stored in the certificate data directory (index 4), whose address field is a file offset, not an RVA. A valid signature names the signer, but signed files can still be malicious.",
+    "concepts": [
+      "certificate"
+    ],
+    "lessons": [
+      "resources-tls-overlays"
+    ]
+  },
+  {
+    "term": "TimeDateStamp",
+    "aka": [
+      "compile time"
+    ],
+    "def": "A 4-byte field in the COFF header with the build time as seconds since 1 January 1970 UTC. It can be faked or replaced by a build hash, so treat it as a hint.",
+    "concepts": [
+      "timestamp",
+      "coff-header"
+    ],
+    "lessons": [
+      "pe-overview"
+    ]
+  },
+  {
+    "term": "Rich header",
+    "aka": [],
+    "def": "Undocumented data that Microsoft's linker places between the DOS stub and the PE signature. It lists the build tools used, is XOR-masked with a key and ends with the word Rich.",
+    "concepts": [
+      "rich-header"
+    ],
+    "lessons": [
+      "pe-overview"
+    ]
+  },
+  {
+    "term": "Debug directory",
+    "aka": [
+      "PDB path"
+    ],
+    "def": "A PE table that points to debug information, often a CodeView record (RSDS) with a GUID and the path of the PDB file on the build machine. The path can reveal project or user names.",
+    "concepts": [
+      "debug-directory"
+    ],
+    "lessons": [
+      "pe-overview",
+      "strings-analysis"
+    ]
+  },
+  {
+    "term": ".NET assembly",
+    "aka": [
+      "managed PE"
+    ],
+    "def": "A PE file that contains .NET metadata and CIL bytecode. It imports only mscoree.dll and has a CLR header in data directory 14. Tools like dnSpy decompile it almost to source.",
+    "concepts": [
+      "dotnet",
+      "managed-code"
+    ],
+    "lessons": [
+      "managed-code-decompilation"
+    ]
+  },
+  {
+    "term": "Decompiler",
+    "aka": [],
+    "def": "A tool that turns machine code or bytecode into source-like code. Ghidra decompiles native code to C-like pseudocode, dnSpy decompiles .NET to C#.",
+    "concepts": [
+      "decompiler"
+    ],
+    "lessons": [
+      "managed-code-decompilation",
+      "disassembler-workflow"
+    ]
+  },
+  {
+    "term": "CPU",
+    "aka": [
+      "processor"
+    ],
+    "def": "The chip that executes machine instructions. It has registers, an ALU and control logic that runs the fetch, decode, execute cycle.",
+    "concepts": [
+      "cpu"
+    ],
+    "lessons": [
+      "cpu-architecture"
+    ]
+  },
+  {
+    "term": "ALU",
+    "aka": [
+      "arithmetic logic unit"
+    ],
+    "def": "The part of the CPU that does arithmetic and logic, such as add, sub, and, xor and shifts. Its results also update the flags.",
+    "concepts": [
+      "alu"
+    ],
+    "lessons": [
+      "cpu-architecture"
+    ]
+  },
+  {
+    "term": "Register",
+    "aka": [],
+    "def": "A small, very fast storage place inside the CPU. 32-bit x86 has eight general purpose registers (EAX, EBX, ECX, EDX, ESI, EDI, EBP, ESP), plus EIP and EFLAGS.",
+    "concepts": [
+      "register"
+    ],
+    "lessons": [
+      "registers"
+    ]
+  },
+  {
+    "term": "EAX",
+    "aka": [
+      "accumulator"
+    ],
+    "def": "A general purpose register. Functions return their result in EAX, and many instructions use it by default. AX is its low 16 bits, AL and AH its low two bytes.",
+    "concepts": [
+      "eax",
+      "register"
+    ],
+    "lessons": [
+      "registers"
+    ]
+  },
+  {
+    "term": "EBX",
+    "aka": [],
+    "def": "A general purpose register that functions must preserve (callee saved) in common Windows conventions. It is often used as a base pointer for data.",
+    "concepts": [
+      "ebx",
+      "register"
+    ],
+    "lessons": [
+      "registers"
+    ]
+  },
+  {
+    "term": "ECX",
+    "aka": [
+      "counter"
+    ],
+    "def": "A general purpose register used as a counter by loop and rep instructions. It holds the this pointer in thiscall and the first argument in fastcall.",
+    "concepts": [
+      "ecx",
+      "register"
+    ],
+    "lessons": [
+      "registers"
+    ]
+  },
+  {
+    "term": "EDX",
+    "aka": [],
+    "def": "A general purpose register. mul and div use it with EAX for 64-bit results (EDX:EAX). It holds the second argument in fastcall.",
+    "concepts": [
+      "edx",
+      "register"
+    ],
+    "lessons": [
+      "registers"
+    ]
+  },
+  {
+    "term": "ESI and EDI",
+    "aka": [
+      "source index",
+      "destination index"
+    ],
+    "def": "General purpose registers used as source and destination pointers by string instructions such as movsb and stosb. Both are callee saved.",
+    "concepts": [
+      "esi",
+      "edi",
+      "register"
+    ],
+    "lessons": [
+      "registers"
+    ]
+  },
+  {
+    "term": "ESP",
+    "aka": [
+      "stack pointer"
+    ],
+    "def": "The register that points to the top of the stack. push decreases it by 4 and writes, pop reads and increases it by 4.",
+    "concepts": [
+      "esp",
+      "register",
+      "stack"
+    ],
+    "lessons": [
+      "registers",
+      "stack-instructions"
+    ]
+  },
+  {
+    "term": "EBP",
+    "aka": [
+      "frame pointer",
+      "base pointer"
+    ],
+    "def": "The register that usually points to the current stack frame. Arguments are at [ebp+8] and up, locals at [ebp-4] and down.",
+    "concepts": [
+      "ebp",
+      "register",
+      "stack-frame"
+    ],
+    "lessons": [
+      "registers",
+      "calling-conventions"
+    ]
+  },
+  {
+    "term": "EIP",
+    "aka": [
+      "instruction pointer"
+    ],
+    "def": "The register that holds the address of the next instruction. It cannot be moved into directly. Jumps, calls and ret change it. Controlling it is the goal of most memory corruption attacks.",
+    "concepts": [
+      "eip",
+      "register"
+    ],
+    "lessons": [
+      "registers"
+    ]
+  },
+  {
+    "term": "EFLAGS",
+    "aka": [
+      "flags register"
+    ],
+    "def": "The register of status and control flags. Arithmetic and compare instructions set ZF, CF, SF and OF, and conditional jumps read them.",
+    "concepts": [
+      "eflags"
+    ],
+    "lessons": [
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "ZF",
+    "aka": [
+      "zero flag"
+    ],
+    "def": "Set to 1 when a result is zero. After cmp a, b it is set when a equals b. je and jz jump when ZF is 1.",
+    "concepts": [
+      "zf",
+      "eflags"
+    ],
+    "lessons": [
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "CF",
+    "aka": [
+      "carry flag"
+    ],
+    "def": "Set when an unsigned operation carries out of or borrows into the top bit. After cmp a, b it is set when a is below b (unsigned). jb and jc jump when CF is 1.",
+    "concepts": [
+      "cf",
+      "eflags"
+    ],
+    "lessons": [
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "SF",
+    "aka": [
+      "sign flag"
+    ],
+    "def": "A copy of the top bit of the result, which means negative for signed values. js jumps when SF is 1.",
+    "concepts": [
+      "sf",
+      "eflags"
+    ],
+    "lessons": [
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "OF",
+    "aka": [
+      "overflow flag"
+    ],
+    "def": "Set when a signed result does not fit, such as 0x7FFFFFFF + 1. Signed jumps like jl and jg combine it with SF.",
+    "concepts": [
+      "of",
+      "eflags"
+    ],
+    "lessons": [
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "Opcode",
+    "aka": [],
+    "def": "The part of a machine instruction that says which operation it is. For example 0x90 is nop, 0xC3 is ret, 0xE8 is a relative call and 0x74 is a short je.",
+    "concepts": [
+      "opcode"
+    ],
+    "lessons": [
+      "instruction-encoding"
+    ]
+  },
+  {
+    "term": "Operand",
+    "aka": [],
+    "def": "A value an instruction works on: a register, an immediate number or a memory location. In Intel syntax the destination comes first, as in mov eax, 5.",
+    "concepts": [
+      "register"
+    ],
+    "lessons": [
+      "operands-and-addressing"
+    ]
+  },
+  {
+    "term": "Immediate",
+    "aka": [
+      "constant"
+    ],
+    "def": "A number stored inside the instruction itself, such as the 5 in mov eax, 5. In the bytes it appears little-endian.",
+    "concepts": [
+      "opcode"
+    ],
+    "lessons": [
+      "operands-and-addressing"
+    ]
+  },
+  {
+    "term": "Memory operand",
+    "aka": [
+      "effective address"
+    ],
+    "def": "An operand in square brackets that names a memory address, for example [ebp-8] or [esi+ecx*4+0x10]. The CPU computes base + index * scale + displacement.",
+    "concepts": [
+      "dereference"
+    ],
+    "lessons": [
+      "operands-and-addressing"
+    ]
+  },
+  {
+    "term": "MOV",
+    "aka": [],
+    "def": "Copies a value from source to destination, as in mov eax, [ebp-8]. It does not change the flags.",
+    "concepts": [
+      "mov"
+    ],
+    "lessons": [
+      "operands-and-addressing"
+    ]
+  },
+  {
+    "term": "LEA",
+    "aka": [
+      "load effective address"
+    ],
+    "def": "Computes an address and stores it, without reading memory. lea eax, [ebp-20h] gives the address of a local. Compilers also use it for fast arithmetic.",
+    "concepts": [
+      "lea"
+    ],
+    "lessons": [
+      "operands-and-addressing"
+    ]
+  },
+  {
+    "term": "ADD and SUB",
+    "aka": [],
+    "def": "Add or subtract the source to or from the destination and set the flags. sub esp, 20h reserves 32 bytes of stack for locals.",
+    "concepts": [
+      "add",
+      "sub"
+    ],
+    "lessons": [
+      "arithmetic-and-logic"
+    ]
+  },
+  {
+    "term": "MUL, IMUL, DIV, IDIV",
+    "aka": [],
+    "def": "Multiply and divide instructions. MUL and DIV are unsigned, IMUL and IDIV signed. One-operand forms use EDX:EAX, and division by zero raises an exception.",
+    "concepts": [
+      "alu"
+    ],
+    "lessons": [
+      "arithmetic-and-logic"
+    ]
+  },
+  {
+    "term": "XOR",
+    "aka": [],
+    "def": "Exclusive or of two operands, bit by bit. xor eax, eax is the common way to set a register to 0. XOR loops over data often mean decoding.",
+    "concepts": [
+      "xor"
+    ],
+    "lessons": [
+      "arithmetic-and-logic",
+      "obfuscation-indicators"
+    ]
+  },
+  {
+    "term": "SHL and SHR",
+    "aka": [
+      "shift left",
+      "shift right"
+    ],
+    "def": "Shift bits left or right. shl eax, 2 multiplies by 4. shr does an unsigned divide by a power of two, sar a signed one.",
+    "concepts": [
+      "shl",
+      "shr"
+    ],
+    "lessons": [
+      "arithmetic-and-logic"
+    ]
+  },
+  {
+    "term": "CMP",
+    "aka": [
+      "compare"
+    ],
+    "def": "Subtracts the second operand from the first, sets the flags and throws the result away. It is almost always followed by a conditional jump.",
+    "concepts": [
+      "cmp"
+    ],
+    "lessons": [
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "TEST",
+    "aka": [],
+    "def": "ANDs two operands, sets the flags and throws the result away. test eax, eax followed by jz checks whether EAX is zero.",
+    "concepts": [
+      "test"
+    ],
+    "lessons": [
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "JMP",
+    "aka": [
+      "jump"
+    ],
+    "def": "Moves execution to another address without saving a return address. EB is a short jump and E9 a near jump, both relative.",
+    "concepts": [
+      "jmp"
+    ],
+    "lessons": [
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "Conditional jump",
+    "aka": [
+      "Jcc"
+    ],
+    "def": "A jump taken only if the flags meet a condition, such as je, jne, jb, ja, jl and jg. Short forms use opcodes 0x70 to 0x7F, for example 74 for je and 75 for jne.",
+    "concepts": [
+      "jcc",
+      "eflags"
+    ],
+    "lessons": [
+      "flags-and-branches"
+    ]
+  },
+  {
+    "term": "CALL",
+    "aka": [],
+    "def": "Pushes the address of the next instruction and jumps to a function. E8 is a relative call, FF 15 an indirect call through a pointer such as an IAT slot.",
+    "concepts": [
+      "call"
+    ],
+    "lessons": [
+      "stack-instructions",
+      "calling-conventions"
+    ]
+  },
+  {
+    "term": "RET",
+    "aka": [
+      "return"
+    ],
+    "def": "Pops the return address from the stack into EIP. ret N also removes N bytes of arguments, as stdcall functions do.",
+    "concepts": [
+      "ret"
+    ],
+    "lessons": [
+      "stack-instructions"
+    ]
+  },
+  {
+    "term": "PUSH and POP",
+    "aka": [],
+    "def": "push stores a value on the stack and lowers ESP by 4 in 32-bit code. pop loads the top value and raises ESP by 4.",
+    "concepts": [
+      "push",
+      "pop"
+    ],
+    "lessons": [
+      "stack-instructions"
+    ]
+  },
+  {
+    "term": "NOP",
+    "aka": [],
+    "def": "An instruction that does nothing, opcode 0x90. Patching code with NOPs removes instructions without shifting the bytes after them.",
+    "concepts": [
+      "nop",
+      "patching"
+    ],
+    "lessons": [
+      "instruction-encoding",
+      "exceptions-and-patching"
+    ]
+  },
+  {
+    "term": "Calling convention",
+    "aka": [],
+    "def": "The rules for passing arguments, returning values and cleaning the stack between functions. On 32-bit Windows the main ones are cdecl, stdcall, fastcall and thiscall.",
+    "concepts": [
+      "calling-convention"
+    ],
+    "lessons": [
+      "calling-conventions"
+    ]
+  },
+  {
+    "term": "cdecl",
+    "aka": [],
+    "def": "The C calling convention. Arguments are pushed right to left, the result is in EAX and the caller removes the arguments, often with add esp, N after the call.",
+    "concepts": [
+      "cdecl",
+      "calling-convention"
+    ],
+    "lessons": [
+      "calling-conventions"
+    ]
+  },
+  {
+    "term": "stdcall",
+    "aka": [],
+    "def": "The calling convention of most 32-bit Windows API functions. Arguments are pushed right to left and the called function removes them with ret N.",
+    "concepts": [
+      "stdcall",
+      "calling-convention"
+    ],
+    "lessons": [
+      "calling-conventions"
+    ]
+  },
+  {
+    "term": "fastcall",
+    "aka": [],
+    "def": "A convention that passes the first two arguments in ECX and EDX (Microsoft 32-bit) and the rest on the stack. The callee cleans the stack.",
+    "concepts": [
+      "fastcall",
+      "calling-convention"
+    ],
+    "lessons": [
+      "calling-conventions"
+    ]
+  },
+  {
+    "term": "thiscall",
+    "aka": [],
+    "def": "The 32-bit Microsoft convention for C++ member functions. The object pointer (this) is passed in ECX, other arguments on the stack.",
+    "concepts": [
+      "calling-convention"
+    ],
+    "lessons": [
+      "calling-conventions"
+    ]
+  },
+  {
+    "term": "x64 calling convention",
+    "aka": [
+      "Microsoft x64 ABI"
+    ],
+    "def": "On 64-bit Windows the first four integer arguments go in RCX, RDX, R8 and R9, the caller reserves 32 bytes of shadow space on the stack, and the result is in RAX.",
+    "concepts": [
+      "calling-convention"
+    ],
+    "lessons": [
+      "calling-conventions"
+    ]
+  },
+  {
+    "term": "Prologue",
+    "aka": [
+      "function prologue"
+    ],
+    "def": "The instructions at the start of a function that set up its frame, typically push ebp, mov ebp, esp, sub esp, N.",
+    "concepts": [
+      "prologue",
+      "stack-frame"
+    ],
+    "lessons": [
+      "calling-conventions",
+      "c-to-assembly-patterns"
+    ]
+  },
+  {
+    "term": "Epilogue",
+    "aka": [
+      "function epilogue"
+    ],
+    "def": "The instructions at the end of a function that remove its frame and return, typically mov esp, ebp, pop ebp, ret, or leave then ret.",
+    "concepts": [
+      "epilogue",
+      "stack-frame"
+    ],
+    "lessons": [
+      "calling-conventions",
+      "c-to-assembly-patterns"
+    ]
+  },
+  {
+    "term": "Instruction encoding",
+    "aka": [],
+    "def": "How an instruction is stored as bytes: optional prefixes, the opcode, often a ModR/M byte that selects registers and memory forms, and then any displacement and immediate.",
+    "concepts": [
+      "opcode",
+      "machine-code"
+    ],
+    "lessons": [
+      "instruction-encoding"
+    ]
+  },
+  {
+    "term": "Disassembler",
+    "aka": [],
+    "def": "A tool that turns machine code into assembly. IDA Free and Ghidra also find functions, cross-references and strings, and draw control flow graphs.",
+    "concepts": [
+      "disassembler"
+    ],
+    "lessons": [
+      "disassembler-workflow"
+    ]
+  },
+  {
+    "term": "Function",
+    "aka": [
+      "subroutine"
+    ],
+    "def": "A block of code reached by call and ended by ret. Disassemblers give unnamed functions names like sub_401000 or FUN_00401000.",
+    "concepts": [
+      "function"
+    ],
+    "lessons": [
+      "disassembler-workflow"
+    ]
+  },
+  {
+    "term": "Basic block",
+    "aka": [],
+    "def": "A straight run of instructions with one entry at the top and one exit at the bottom. Jumps only enter at the start and leave at the end.",
+    "concepts": [
+      "basic-block"
+    ],
+    "lessons": [
+      "control-flow-graphs"
+    ]
+  },
+  {
+    "term": "Control flow graph",
+    "aka": [
+      "CFG (graph)"
+    ],
+    "def": "A graph of a function's basic blocks connected by jumps. It shows if and else branches as diamonds and loops as edges that go back up.",
+    "concepts": [
+      "control-flow-graph"
+    ],
+    "lessons": [
+      "control-flow-graphs"
+    ]
+  },
+  {
+    "term": "Cross-reference",
+    "aka": [
+      "xref"
+    ],
+    "def": "A record of where an address is used: which code calls a function, or which code reads a string. Following xrefs from an interesting string or API is a core analysis move.",
+    "concepts": [
+      "cross-reference"
+    ],
+    "lessons": [
+      "disassembler-workflow"
+    ]
+  },
+  {
+    "term": "Loop (in assembly)",
+    "aka": [],
+    "def": "Code that repeats, seen as a jump back to an earlier block. Look for the counter, the compare and the backward jump.",
+    "concepts": [
+      "loop"
+    ],
+    "lessons": [
+      "control-flow-graphs",
+      "c-to-assembly-patterns"
+    ]
+  },
+  {
+    "term": "Data flow",
+    "aka": [],
+    "def": "Following how a value moves through registers, memory and function calls. It answers questions such as where an argument came from or what a returned value is used for.",
+    "concepts": [
+      "data-flow"
+    ],
+    "lessons": [
+      "data-flow-reasoning"
+    ]
+  },
+  {
+    "term": "Indirect call",
+    "aka": [],
+    "def": "A call whose target is read from a register or memory at run time, such as call eax or call dword ptr [esi+8]. The target is not visible statically and often needs a debugger.",
+    "concepts": [
+      "indirect-call"
+    ],
+    "lessons": [
+      "data-flow-reasoning"
+    ]
+  },
+  {
+    "term": "Jump table",
+    "aka": [
+      "switch table"
+    ],
+    "def": "An array of code addresses a compiler builds for a switch statement. The code jumps through it with an index, as in jmp dword ptr [eax*4+table].",
+    "concepts": [
+      "indirect-call",
+      "jmp"
+    ],
+    "lessons": [
+      "control-flow-graphs",
+      "c-to-assembly-patterns"
+    ]
+  },
+  {
+    "term": "Library signatures",
+    "aka": [
+      "FLIRT"
+    ],
+    "def": "Patterns that let a disassembler recognise standard library functions, such as the C runtime, and name them automatically, so analysts can skip them.",
+    "concepts": [
+      "disassembler",
+      "function"
+    ],
+    "lessons": [
+      "disassembler-workflow"
+    ]
+  },
+  {
+    "term": "Pseudocode",
+    "aka": [],
+    "def": "C-like code produced by a decompiler. It is fast to read but can be wrong about types and structure, so check key details in the assembly.",
+    "concepts": [
+      "decompiler"
+    ],
+    "lessons": [
+      "disassembler-workflow"
+    ]
+  },
+  {
+    "term": "Dynamic analysis",
+    "aka": [
+      "behavioural analysis"
+    ],
+    "def": "Running a sample in a controlled lab and watching what it does: processes, files, registry and network. It reveals behaviour that packing hides from static analysis.",
+    "concepts": [
+      "sandbox"
+    ],
+    "lessons": [
+      "dynamic-methodology"
+    ]
+  },
+  {
+    "term": "Sandbox",
+    "aka": [],
+    "def": "An isolated environment, often automated, that runs a sample and records its behaviour. Some samples detect sandboxes and stay quiet.",
+    "concepts": [
+      "sandbox"
+    ],
+    "lessons": [
+      "sandboxes"
+    ]
+  },
+  {
+    "term": "Baseline",
+    "aka": [
+      "clean state"
+    ],
+    "def": "A record of the lab system before running a sample: processes, registry, files and network. Changes are judged against it.",
+    "concepts": [
+      "snapshot",
+      "regshot"
+    ],
+    "lessons": [
+      "dynamic-methodology",
+      "running-samples"
+    ]
+  },
+  {
+    "term": "Process Monitor",
+    "aka": [
+      "Procmon"
+    ],
+    "def": "A Sysinternals tool that records file, registry, process, thread and network events as they happen. Filters such as Operation is RegSetValue or WriteFile make the flood readable.",
+    "concepts": [
+      "procmon"
+    ],
+    "lessons": [
+      "procmon"
+    ]
+  },
+  {
+    "term": "Process Explorer",
+    "aka": [
+      "procexp"
+    ],
+    "def": "A Sysinternals tool that shows the process tree with parents, command lines, signatures, threads, loaded DLLs (Ctrl+D) and handles (Ctrl+H). It refreshes by polling, so very short processes can be missed.",
+    "concepts": [
+      "process-explorer"
+    ],
+    "lessons": [
+      "process-monitoring",
+      "processes-and-threads"
+    ]
+  },
+  {
+    "term": "Regshot",
+    "aka": [],
+    "def": "A tool that takes a registry and file snapshot before and after a sample runs and lists what was added, deleted or changed. It only sees the end state.",
+    "concepts": [
+      "regshot",
+      "registry"
+    ],
+    "lessons": [
+      "registry-analysis"
+    ]
+  },
+  {
+    "term": "FakeNet",
+    "aka": [
+      "FakeNet-NG"
+    ],
+    "def": "A tool that simulates network services such as DNS and HTTP inside the lab, so a sample believes it is online and its requests can be logged.",
+    "concepts": [
+      "fakenet",
+      "dns"
+    ],
+    "lessons": [
+      "network-analysis"
+    ]
+  },
+  {
+    "term": "DNS",
+    "aka": [
+      "Domain Name System"
+    ],
+    "def": "The system that turns names like update.example.com into IP addresses, usually over UDP port 53. A sample's DNS queries often reveal its servers.",
+    "concepts": [
+      "dns"
+    ],
+    "lessons": [
+      "network-analysis"
+    ]
+  },
+  {
+    "term": "Packet capture",
+    "aka": [
+      "pcap"
+    ],
+    "def": "A recording of network traffic, for example made with Wireshark. It shows each connection, its protocol and the data sent.",
+    "concepts": [
+      "dns"
+    ],
+    "lessons": [
+      "network-analysis"
+    ]
+  },
+  {
+    "term": "Anti-analysis",
+    "aka": [
+      "evasion"
+    ],
+    "def": "Tricks a sample uses to avoid being studied, such as detecting debuggers, virtual machines or sandboxes, sleeping for a long time, or checking the user and machine.",
+    "concepts": [
+      "anti-debugging",
+      "vm-detection"
+    ],
+    "lessons": [
+      "anti-analysis"
+    ]
+  },
+  {
+    "term": "Anti-debugging",
+    "aka": [],
+    "def": "Checks that detect or hinder a debugger, such as IsDebuggerPresent, reading PEB.BeingDebugged, timing checks or deliberate exceptions.",
+    "concepts": [
+      "anti-debugging"
+    ],
+    "lessons": [
+      "anti-analysis"
+    ]
+  },
+  {
+    "term": "VM detection",
+    "aka": [],
+    "def": "Checks that tell whether the sample runs in a virtual machine, such as virtual hardware names, VM tools processes, registry keys or known MAC address prefixes.",
+    "concepts": [
+      "vm-detection"
+    ],
+    "lessons": [
+      "anti-analysis"
+    ]
+  },
+  {
+    "term": "Behavioural evidence",
+    "aka": [],
+    "def": "Concrete observations from a run, each with process, operation, target and time, such as 'notes_sync.exe wrote value NotesSync under the HKCU Run key'. Reports are built from such evidence.",
+    "concepts": [
+      "ioc"
+    ],
+    "lessons": [
+      "behavioral-evidence"
+    ]
+  },
+  {
+    "term": "Dropped file",
+    "aka": [],
+    "def": "A file a sample writes to disk during its run, often a second stage or a copy of itself. Its path and hash are useful indicators.",
+    "concepts": [
+      "dropper",
+      "ioc"
+    ],
+    "lessons": [
+      "behavioral-evidence"
+    ]
+  },
+  {
+    "term": "Debugger",
+    "aka": [],
+    "def": "A tool that runs a program under control, so you can stop it, step through instructions and read or change registers and memory. x32dbg is a common user-mode debugger for 32-bit Windows programs.",
+    "concepts": [
+      "debugger"
+    ],
+    "lessons": [
+      "debugger-fundamentals"
+    ]
+  },
+  {
+    "term": "Breakpoint",
+    "aka": [],
+    "def": "A place where the debugger stops the program, for example at an address, on an API call or on a memory access.",
+    "concepts": [
+      "breakpoint"
+    ],
+    "lessons": [
+      "breakpoints"
+    ]
+  },
+  {
+    "term": "Software breakpoint",
+    "aka": [
+      "INT3 breakpoint"
+    ],
+    "def": "A breakpoint made by writing the byte 0xCC (int3) over the first byte of an instruction. When it runs, the CPU raises an exception and the debugger restores the original byte.",
+    "concepts": [
+      "software-breakpoint",
+      "int3"
+    ],
+    "lessons": [
+      "breakpoints"
+    ]
+  },
+  {
+    "term": "INT3",
+    "aka": [
+      "0xCC"
+    ],
+    "def": "The one-byte breakpoint instruction, opcode 0xCC. It raises a breakpoint exception (0x80000003) that the debugger catches.",
+    "concepts": [
+      "int3"
+    ],
+    "lessons": [
+      "breakpoints"
+    ]
+  },
+  {
+    "term": "Hardware breakpoint",
+    "aka": [],
+    "def": "A breakpoint held in the CPU's debug registers DR0 to DR3, with DR7 as control. It changes no code bytes and can trigger on execute, write or read, but only four exist.",
+    "concepts": [
+      "hardware-breakpoint"
+    ],
+    "lessons": [
+      "breakpoints"
+    ]
+  },
+  {
+    "term": "Memory breakpoint",
+    "aka": [],
+    "def": "A breakpoint that triggers when a memory region is accessed, usually made by changing the page protection or using a guard page.",
+    "concepts": [
+      "breakpoint",
+      "page"
+    ],
+    "lessons": [
+      "breakpoints"
+    ]
+  },
+  {
+    "term": "Conditional breakpoint",
+    "aka": [],
+    "def": "A breakpoint that only stops when an expression is true, for example when EAX equals 0. It saves stepping through loops by hand.",
+    "concepts": [
+      "breakpoint"
+    ],
+    "lessons": [
+      "breakpoints"
+    ]
+  },
+  {
+    "term": "Step into",
+    "aka": [
+      "F7"
+    ],
+    "def": "Execute one instruction. If it is a call, stop at the first instruction of the called function.",
+    "concepts": [
+      "step-into"
+    ],
+    "lessons": [
+      "stepping"
+    ]
+  },
+  {
+    "term": "Step over",
+    "aka": [
+      "F8"
+    ],
+    "def": "Execute one instruction. If it is a call, run the whole function and stop after it returns.",
+    "concepts": [
+      "step-over"
+    ],
+    "lessons": [
+      "stepping"
+    ]
+  },
+  {
+    "term": "Step out",
+    "aka": [
+      "execute till return",
+      "Ctrl+F9"
+    ],
+    "def": "Run until the current function returns, then stop. It is the quick way out of a function you entered by mistake.",
+    "concepts": [
+      "step-out"
+    ],
+    "lessons": [
+      "stepping"
+    ]
+  },
+  {
+    "term": "System breakpoint",
+    "aka": [],
+    "def": "The first stop a debugger makes in a new process, inside ntdll while the loader works. The program's own code has not run yet.",
+    "concepts": [
+      "breakpoint",
+      "loader"
+    ],
+    "lessons": [
+      "debugger-fundamentals",
+      "loading-an-image"
+    ]
+  },
+  {
+    "term": "Entry breakpoint",
+    "aka": [],
+    "def": "A stop at the entry point of the main module, after the loader has loaded DLLs and run DllMain and TLS callbacks.",
+    "concepts": [
+      "breakpoint",
+      "entry-point"
+    ],
+    "lessons": [
+      "debugger-fundamentals",
+      "loading-an-image"
+    ]
+  },
+  {
+    "term": "Debugger panes",
+    "aka": [],
+    "def": "The main views of a debugger such as x32dbg: disassembly (CPU), registers with flags, the stack, and a memory dump. Most work is reading them together.",
+    "concepts": [
+      "debugger"
+    ],
+    "lessons": [
+      "debugger-layout"
+    ]
+  },
+  {
+    "term": "Exception",
+    "aka": [],
+    "def": "An event that interrupts normal execution, such as an access violation (0xC0000005), a breakpoint (0x80000003) or a divide by zero. Windows gives an attached debugger the first chance to handle it.",
+    "concepts": [
+      "exception"
+    ],
+    "lessons": [
+      "exceptions-and-patching"
+    ]
+  },
+  {
+    "term": "First chance and second chance",
+    "aka": [],
+    "def": "When an exception happens, an attached debugger sees it first (first chance). If the program does not handle it, the debugger sees it again before the process is ended (second chance).",
+    "concepts": [
+      "exception",
+      "debugger"
+    ],
+    "lessons": [
+      "exceptions-and-patching"
+    ]
+  },
+  {
+    "term": "SEH",
+    "aka": [
+      "Structured Exception Handling"
+    ],
+    "def": "The Windows mechanism for handling exceptions. In 32-bit code each thread has a chain of handler records on the stack, whose head is at fs:[0].",
+    "concepts": [
+      "exception",
+      "teb"
+    ],
+    "lessons": [
+      "exceptions-and-patching"
+    ]
+  },
+  {
+    "term": "Patching",
+    "aka": [],
+    "def": "Changing instructions or data in memory or in the file, for example turning a je (74) into a jmp (EB) to force a branch. In a debugger the change can be saved to a new file.",
+    "concepts": [
+      "patching"
+    ],
+    "lessons": [
+      "exceptions-and-patching"
+    ]
+  },
+  {
+    "term": "Attach",
+    "aka": [],
+    "def": "Connecting a debugger to a process that is already running, instead of starting it from the debugger.",
+    "concepts": [
+      "debugger"
+    ],
+    "lessons": [
+      "debugging-workflow"
+    ]
+  },
+  {
+    "term": "Call stack",
+    "aka": [],
+    "def": "The chain of return addresses on the stack that shows which functions called the current one. It helps answer how the program got here.",
+    "concepts": [
+      "stack",
+      "call"
+    ],
+    "lessons": [
+      "debugger-layout",
+      "debugging-workflow"
+    ]
+  },
+  {
+    "term": "Malware",
+    "aka": [
+      "malicious software"
+    ],
+    "def": "Software written to harm, spy on or take control of a system or its user, against their interest.",
+    "concepts": [
+      "virus",
+      "trojan"
+    ],
+    "lessons": [
+      "malware-landscape"
+    ]
+  },
+  {
+    "term": "Virus",
+    "aka": [],
+    "def": "Malware that infects other files, such as executables or documents, and spreads when those files are run or opened.",
+    "concepts": [
+      "virus"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Worm",
+    "aka": [],
+    "def": "Malware that spreads by itself across networks or removable media, usually by exploiting services or weak credentials, without a user running it.",
+    "concepts": [
+      "worm"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Trojan",
+    "aka": [],
+    "def": "Malware that looks like useful or harmless software, so the user runs it willingly.",
+    "concepts": [
+      "trojan"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Ransomware",
+    "aka": [],
+    "def": "Malware that encrypts or steals files and demands payment to restore or not publish them. Signs include mass file reads and writes, new extensions and ransom notes.",
+    "concepts": [
+      "ransomware"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Dropper",
+    "aka": [],
+    "def": "Malware that carries another payload inside itself, writes it to disk or memory and starts it.",
+    "concepts": [
+      "dropper"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Downloader",
+    "aka": [],
+    "def": "Malware that fetches the next stage from the internet and runs it. APIs such as URLDownloadToFileA or InternetOpenUrlA are typical.",
+    "concepts": [
+      "downloader"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Rootkit",
+    "aka": [],
+    "def": "Malware that hides itself or other malware, often by running in kernel mode and changing what the system reports about files, processes or registry keys.",
+    "concepts": [
+      "rootkit",
+      "kernel-mode"
+    ],
+    "lessons": [
+      "malware-types",
+      "user-and-kernel"
+    ]
+  },
+  {
+    "term": "Botnet",
+    "aka": [],
+    "def": "A group of infected machines controlled together by an operator, used for spam, denial of service attacks or further infections.",
+    "concepts": [
+      "botnet"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Backdoor",
+    "aka": [],
+    "def": "Malware or a hidden feature that gives an attacker remote access to a system and bypasses normal sign-in.",
+    "concepts": [
+      "backdoor"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "RAT",
+    "aka": [
+      "remote access trojan"
+    ],
+    "def": "A trojan that gives the attacker interactive control: files, screen, keyboard, webcam and command shell.",
+    "concepts": [
+      "backdoor",
+      "trojan"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Spyware",
+    "aka": [],
+    "def": "Malware that secretly collects information, such as keystrokes, screenshots, browser data or documents, and sends it to the attacker.",
+    "concepts": [
+      "spyware"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Keylogger",
+    "aka": [],
+    "def": "Spyware that records keystrokes. On Windows it often uses SetWindowsHookExA with a keyboard hook or polls GetAsyncKeyState.",
+    "concepts": [
+      "keylogging",
+      "spyware"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "Infostealer",
+    "aka": [
+      "stealer"
+    ],
+    "def": "Malware focused on stealing stored secrets, such as browser passwords, cookies and wallet files, and sending them out quickly.",
+    "concepts": [
+      "spyware"
+    ],
+    "lessons": [
+      "malware-types"
+    ]
+  },
+  {
+    "term": "C2",
+    "aka": [
+      "command and control",
+      "C&C"
+    ],
+    "def": "The servers and channel an attacker uses to send commands to malware and receive data. Domains, IP addresses and URL paths of C2 are key indicators.",
+    "concepts": [
+      "ioc",
+      "botnet"
+    ],
+    "lessons": [
+      "attack-lifecycle",
+      "network-analysis"
+    ]
+  },
+  {
+    "term": "Persistence",
+    "aka": [],
+    "def": "How malware makes sure it runs again after a reboot or logon, for example with Run keys, services or scheduled tasks.",
+    "concepts": [
+      "persistence"
+    ],
+    "lessons": [
+      "persistence-concepts"
+    ]
+  },
+  {
+    "term": "Process injection",
+    "aka": [
+      "code injection"
+    ],
+    "def": "Running code inside another process. A classic API pattern is OpenProcess, VirtualAllocEx, WriteProcessMemory and CreateRemoteThread.",
+    "concepts": [
+      "injection"
+    ],
+    "lessons": [
+      "persistence-concepts",
+      "dlls-and-apis"
+    ]
+  },
+  {
+    "term": "Process hollowing",
+    "aka": [],
+    "def": "Starting a legitimate program suspended, replacing its code in memory and resuming it, so the malware runs under a trusted name. CREATE_SUSPENDED followed by memory writes and SetThreadContext is the sign.",
+    "concepts": [
+      "injection"
+    ],
+    "lessons": [
+      "persistence-concepts"
+    ]
+  },
+  {
+    "term": "Privilege escalation",
+    "aka": [],
+    "def": "Gaining more rights than the starting account, for example going from a normal user to administrator or SYSTEM.",
+    "concepts": [
+      "user-mode"
+    ],
+    "lessons": [
+      "attack-lifecycle"
+    ]
+  },
+  {
+    "term": "Lateral movement",
+    "aka": [],
+    "def": "Moving from one compromised machine to others in the same network, using stolen credentials or remote services.",
+    "concepts": [
+      "worm"
+    ],
+    "lessons": [
+      "attack-lifecycle"
+    ]
+  },
+  {
+    "term": "Exfiltration",
+    "aka": [],
+    "def": "Sending stolen data out of the victim's network to the attacker.",
+    "concepts": [
+      "spyware"
+    ],
+    "lessons": [
+      "attack-lifecycle"
+    ]
+  },
+  {
+    "term": "Attack lifecycle",
+    "aka": [
+      "kill chain"
+    ],
+    "def": "The typical stages of an attack: reconnaissance, initial access, execution, persistence, privilege escalation, lateral movement, command and control, and actions on objectives.",
+    "concepts": [
+      "mitre-attack"
+    ],
+    "lessons": [
+      "attack-lifecycle"
+    ]
+  },
+  {
+    "term": "Phishing",
+    "aka": [],
+    "def": "Tricking a person into opening a malicious file or link, or giving away credentials, through a message that looks trustworthy. It is the most common initial access.",
+    "concepts": [
+      "trojan"
+    ],
+    "lessons": [
+      "attack-lifecycle"
+    ]
+  },
+  {
+    "term": "Living off the land",
+    "aka": [
+      "LOLBins"
+    ],
+    "def": "Using tools already on the system, such as powershell.exe, rundll32.exe, regsvr32.exe or schtasks.exe, to do malicious work without dropping new programs.",
+    "concepts": [
+      "persistence"
+    ],
+    "lessons": [
+      "attack-lifecycle",
+      "case-studies"
+    ]
+  },
+  {
+    "term": "Memory corruption",
+    "aka": [],
+    "def": "A bug where a program writes memory it should not, such as a buffer overflow or use-after-free. Attackers try to turn it into control of EIP, and mitigations try to stop that.",
+    "concepts": [
+      "buffer-overflow",
+      "use-after-free"
+    ],
+    "lessons": [
+      "memory-corruption"
+    ]
+  },
+  {
+    "term": "Exploit",
+    "aka": [],
+    "def": "Input or code that triggers a vulnerability to make a program do something unintended. Analysts recognise exploits by crash patterns, unusual data and mitigation failures.",
+    "concepts": [
+      "buffer-overflow"
+    ],
+    "lessons": [
+      "memory-corruption"
+    ]
+  },
+  {
+    "term": "Shellcode",
+    "aka": [],
+    "def": "Small position independent machine code carried by an exploit or loader. It usually finds APIs by itself, for example through the PEB, because it has no import table.",
+    "concepts": [
+      "machine-code",
+      "peb"
+    ],
+    "lessons": [
+      "memory-corruption"
+    ]
+  },
+  {
+    "term": "ROP",
+    "aka": [
+      "return-oriented programming"
+    ],
+    "def": "An exploitation technique that chains short existing code sequences ending in ret, to work around DEP. Fixed addresses make it easier, which is why ASLR matters.",
+    "concepts": [
+      "dep",
+      "aslr",
+      "ret"
+    ],
+    "lessons": [
+      "memory-corruption"
+    ]
+  },
+  {
+    "term": "IOC",
+    "aka": [
+      "indicator of compromise"
+    ],
+    "def": "A concrete artefact that shows an infection, such as a file hash, a domain, an IP address, a mutex name or a registry value.",
+    "concepts": [
+      "ioc"
+    ],
+    "lessons": [
+      "detection-iocs-yara"
+    ]
+  },
+  {
+    "term": "YARA",
+    "aka": [],
+    "def": "A rule language for matching files or memory by strings, byte patterns and conditions. Analysts write YARA rules to find a family and its variants.",
+    "concepts": [
+      "yara"
+    ],
+    "lessons": [
+      "detection-iocs-yara"
+    ]
+  },
+  {
+    "term": "MITRE ATT&CK",
+    "aka": [
+      "ATT&CK"
+    ],
+    "def": "A public knowledge base of attacker tactics (the goal) and techniques (the method), each with an ID, such as T1547.001 for Registry Run Keys and Startup Folder.",
+    "concepts": [
+      "mitre-attack"
+    ],
+    "lessons": [
+      "attack-mapping-reporting"
+    ]
+  },
+  {
+    "term": "TTP",
+    "aka": [
+      "tactics, techniques and procedures"
+    ],
+    "def": "How an attacker operates, described at the level of tactics, techniques and procedures. TTPs change less often than hashes or domains.",
+    "concepts": [
+      "mitre-attack"
+    ],
+    "lessons": [
+      "attack-mapping-reporting"
+    ]
+  },
+  {
+    "term": "Antivirus",
+    "aka": [
+      "AV"
+    ],
+    "def": "Software that detects malware on a machine, mainly with signatures and heuristics on files, plus some behaviour checks.",
+    "concepts": [
+      "antivirus"
+    ],
+    "lessons": [
+      "detection-iocs-yara"
+    ]
+  },
+  {
+    "term": "EDR",
+    "aka": [
+      "endpoint detection and response"
+    ],
+    "def": "Security software that records detailed endpoint activity, such as processes, registry and network, detects suspicious behaviour and lets responders investigate and contain machines.",
+    "concepts": [
+      "edr"
+    ],
+    "lessons": [
+      "detection-iocs-yara"
+    ]
+  },
+  {
+    "term": "Signature detection",
+    "aka": [],
+    "def": "Detecting malware by known patterns, such as hashes or byte sequences. It is precise for known samples and misses new variants.",
+    "concepts": [
+      "antivirus",
+      "yara"
+    ],
+    "lessons": [
+      "detection-iocs-yara"
+    ]
+  },
+  {
+    "term": "Heuristic detection",
+    "aka": [],
+    "def": "Detecting malware by suspicious traits or behaviour instead of exact patterns, such as a packed file that writes a Run key. It catches new variants but gives more false positives.",
+    "concepts": [
+      "antivirus",
+      "edr"
+    ],
+    "lessons": [
+      "detection-iocs-yara"
+    ]
+  },
+  {
+    "term": "Malware family",
+    "aka": [],
+    "def": "A group of samples that share code and behaviour, usually from the same authors. Reports name the family to connect a sample with earlier research.",
+    "concepts": [
+      "yara"
+    ],
+    "lessons": [
+      "malware-landscape",
+      "case-studies"
+    ]
+  },
+  {
+    "term": "HxD",
+    "aka": [],
+    "def": "A free hex editor for Windows. Analysts use it to read magic bytes, inspect headers and make small byte patches in copies of files.",
+    "concepts": [
+      "hex",
+      "magic-bytes"
+    ],
+    "lessons": [
+      "bits-bytes-hex",
+      "file-identification"
+    ]
+  },
+  {
+    "term": "Detect It Easy",
+    "aka": [
+      "DIE"
+    ],
+    "def": "A tool that identifies a file's type, compiler, linker and packer from signatures, and shows entropy per section.",
+    "concepts": [
+      "packer",
+      "entropy"
+    ],
+    "lessons": [
+      "file-identification",
+      "entropy-and-packing"
+    ]
+  },
+  {
+    "term": "PE-bear",
+    "aka": [],
+    "def": "A free PE viewer that shows headers, sections, imports, exports and resources, and converts between file offsets and RVAs.",
+    "concepts": [
+      "pe-format"
+    ],
+    "lessons": [
+      "pe-overview"
+    ]
+  },
+  {
+    "term": "pestudio",
+    "aka": [],
+    "def": "A Windows tool for static triage of PE files. It flags suspicious imports, strings, sections and resources, and lists indicators.",
+    "concepts": [
+      "pe-format",
+      "import"
+    ],
+    "lessons": [
+      "static-methodology"
+    ]
+  },
+  {
+    "term": "CFF Explorer",
+    "aka": [],
+    "def": "A PE editor that shows and lets you edit every header field and table. It is handy for changing flags such as Characteristics or DllCharacteristics in a copy.",
+    "concepts": [
+      "pe-format"
+    ],
+    "lessons": [
+      "pe-optional-header"
+    ]
+  },
+  {
+    "term": "Ghidra",
+    "aka": [],
+    "def": "A free reverse engineering suite with a disassembler, a decompiler, cross-references and scripting.",
+    "concepts": [
+      "disassembler",
+      "decompiler"
+    ],
+    "lessons": [
+      "disassembler-workflow"
+    ]
+  },
+  {
+    "term": "IDA Free",
+    "aka": [],
+    "def": "The free edition of the IDA disassembler. It shows code as listings and graphs, recognises library functions and follows cross-references.",
+    "concepts": [
+      "disassembler"
+    ],
+    "lessons": [
+      "disassembler-workflow"
+    ]
+  },
+  {
+    "term": "x32dbg",
+    "aka": [
+      "x64dbg"
+    ],
+    "def": "A free user-mode debugger for Windows. x32dbg debugs 32-bit programs and x64dbg 64-bit programs, with CPU, registers, stack, dump, memory map, threads and handles views.",
+    "concepts": [
+      "debugger"
+    ],
+    "lessons": [
+      "debugger-fundamentals",
+      "debugger-layout"
+    ]
+  },
+  {
+    "term": "Wireshark",
+    "aka": [],
+    "def": "A network protocol analyser that captures and decodes traffic. In the lab it shows a sample's DNS queries, connections and payloads.",
+    "concepts": [
+      "dns"
+    ],
+    "lessons": [
+      "network-analysis"
+    ]
+  },
+  {
+    "term": "dnSpy",
+    "aka": [],
+    "def": "A .NET decompiler and debugger that shows managed code as readable C# and can step through it.",
+    "concepts": [
+      "dotnet",
+      "decompiler"
+    ],
+    "lessons": [
+      "managed-code-decompilation"
+    ]
+  },
+  {
+    "term": "Resource Hacker",
+    "aka": [],
+    "def": "A tool that lists, extracts and replaces resources in PE files, such as icons, dialogs and embedded binary data.",
+    "concepts": [
+      "resource"
+    ],
+    "lessons": [
+      "resources-tls-overlays"
+    ]
+  },
+  {
+    "term": "Strings tool",
+    "aka": [
+      "strings.exe"
+    ],
+    "def": "A command line tool that prints runs of printable characters from a file. Use options for both ASCII and Unicode, for example strings -n 6.",
+    "concepts": [
+      "strings"
+    ],
+    "lessons": [
+      "strings-analysis"
+    ]
+  },
+  {
+    "term": "Autoruns",
+    "aka": [],
+    "def": "A Sysinternals tool that lists programs configured to start automatically: Run keys, services, scheduled tasks, drivers and more.",
+    "concepts": [
+      "persistence",
+      "run-key"
+    ],
+    "lessons": [
+      "persistence-concepts",
+      "registry-analysis"
+    ]
+  },
+  {
+    "term": "sc.exe",
+    "aka": [],
+    "def": "The Windows command line tool for services. sc query and sc qc show a service's state and configuration, and sc create adds one (note the space after binPath= and start=).",
+    "concepts": [
+      "service"
+    ],
+    "lessons": [
+      "handles-registry-services"
+    ]
+  }
+]

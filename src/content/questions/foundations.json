@@ -1,0 +1,1179 @@
+[
+  {
+    "id": "how-computers-run-programs-01",
+    "lesson": "how-computers-run-programs",
+    "tags": [
+      "hash",
+      "file"
+    ],
+    "type": "mcq",
+    "prompt": "You compute the SHA-256 of `notes_sync.exe`, rename it to `notes_sync.txt`, and hash it again. What happens to the hash?",
+    "options": [
+      "It changes completely",
+      "It cannot be computed for a .txt file",
+      "Only the last few hex digits change",
+      "It stays exactly the same"
+    ],
+    "answer": 3,
+    "why": [
+      "Changing a byte would change it completely, but renaming changes no byte.",
+      "A hash works on any bytes, whatever the extension.",
+      "Hashes never change partly. Any change to the input changes the whole hash.",
+      "The hash is computed only from the bytes. The name is stored by the file system, not in the file."
+    ],
+    "explain": "Renaming changes a label in the file system. The content, and so the hash, is unchanged."
+  },
+  {
+    "id": "how-computers-run-programs-02",
+    "lesson": "how-computers-run-programs",
+    "tags": [
+      "magic-bytes"
+    ],
+    "type": "mcq",
+    "prompt": "A colleague sends `holiday_photo.jpg`. The first bytes in HxD are shown below. What is the file?",
+    "code": "00000000  4D 5A 90 00 03 00 00 00 04 00 00 00 FF FF 00 00  MZ..............",
+    "options": [
+      "A ZIP archive",
+      "A JPEG photo",
+      "A PNG image",
+      "A Windows executable with a misleading name"
+    ],
+    "answer": 3,
+    "why": [
+      "A ZIP starts with `50 4B 03 04`.",
+      "A JPEG starts with `FF D8 FF`.",
+      "A PNG starts with `89 50 4E 47`.",
+      "`4D 5A` is \"MZ\", the start of every DOS and Windows executable."
+    ],
+    "explain": "Trust the bytes over the name. This file is an EXE or DLL and must be handled as a sample."
+  },
+  {
+    "id": "how-computers-run-programs-03",
+    "lesson": "how-computers-run-programs",
+    "tags": [
+      "magic-bytes"
+    ],
+    "type": "mcq",
+    "prompt": "You rename `report.docx` to `report.pdf`. What are its first four bytes now?",
+    "options": [
+      "They depend on the program you open it with",
+      "`50 4B 03 04`",
+      "`4D 5A 90 00`",
+      "`25 50 44 46`"
+    ],
+    "answer": 1,
+    "why": [
+      "The bytes on disk do not depend on the program that opens them.",
+      "A DOCX is a ZIP archive, and renaming does not change any byte.",
+      "That is the start of an executable.",
+      "That is the start of a real PDF, but no byte was rewritten."
+    ],
+    "explain": "Magic bytes are part of the content. The extension is only a label that Windows uses to pick a program."
+  },
+  {
+    "id": "how-computers-run-programs-04",
+    "lesson": "how-computers-run-programs",
+    "tags": [
+      "process",
+      "file"
+    ],
+    "type": "multi",
+    "prompt": "Which statements about executables and processes are true? (choose all)",
+    "options": [
+      "An executable gets memory and threads from the OS while it sits on disk",
+      "Many processes can be started from one executable",
+      "A process has a PID, an executable file does not",
+      "A process can keep running after its executable file is deleted"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "why": [
+      "A file on disk is passive. Only a process receives memory, threads and handles.",
+      "Each start creates a new process from the same file.",
+      "The PID identifies a running instance. A file has a name and path.",
+      "Once loaded, the process runs from memory. Malware sometimes deletes its own file."
+    ],
+    "explain": "The executable is the recipe on disk. The process is the live container the OS builds from it."
+  },
+  {
+    "id": "how-computers-run-programs-05",
+    "lesson": "how-computers-run-programs",
+    "tags": [
+      "layers"
+    ],
+    "type": "mcq",
+    "prompt": "Which list goes from the top layer down to the bottom?",
+    "options": [
+      "App, frameworks, programming language, compiler and linker, OS and CPU, logic gates, electricity",
+      "Electricity, logic gates, CPU, OS, compiler, app",
+      "App, compiler, electricity, logic gates, OS, programming language",
+      "App, logic gates, frameworks, OS, electricity, compiler"
+    ],
+    "answer": 0,
+    "why": [
+      "Each layer is built on the one below it, ending with voltage.",
+      "This is the right list, but from bottom to top.",
+      "Electricity is not in the middle. It is the very bottom.",
+      "Logic gates sit just above electricity, not just below the app."
+    ],
+    "explain": "Products sit on frameworks, written in languages, built by compilers and linkers, run by the OS and CPU, which are made of gates driven by electricity."
+  },
+  {
+    "id": "how-computers-run-programs-06",
+    "lesson": "how-computers-run-programs",
+    "tags": [
+      "process",
+      "dynamic"
+    ],
+    "type": "mcq",
+    "prompt": "You want to know which files and network connections a sample makes when it runs. Which kind of analysis answers this?",
+    "options": [
+      "Dynamic analysis, run it in a safe lab and watch the process",
+      "Static analysis, read the bytes in a hex editor",
+      "Renaming the file and checking the hash",
+      "Checking only the magic bytes"
+    ],
+    "answer": 0,
+    "why": [
+      "Behaviour belongs to the process, so you observe it running.",
+      "Static analysis shows what is in the file, not what the process actually did.",
+      "Renaming tells you nothing about behaviour.",
+      "Magic bytes tell you the file type only."
+    ],
+    "explain": "Static analysis asks what is in the file. Dynamic analysis asks what the process does."
+  },
+  {
+    "id": "how-computers-run-programs-07",
+    "lesson": "how-computers-run-programs",
+    "tags": [
+      "process",
+      "loader"
+    ],
+    "type": "mcq",
+    "prompt": "In Process Explorer, a process named `svchost.exe` has the image path `C:\\Users\\pat\\AppData\\Roaming\\svchost.exe`. What is the best first reading?",
+    "options": [
+      "Suspicious: the name copies a system process but runs from a user folder",
+      "It must be a Windows update",
+      "Safe, because the name matches a Windows process",
+      "Normal: svchost.exe may run from anywhere"
+    ],
+    "answer": 0,
+    "why": [
+      "The real one runs from `C:\\Windows\\System32`. Names are chosen by whoever wrote the file.",
+      "Updates do not run a svchost.exe copy from a roaming profile.",
+      "A process name proves nothing.",
+      "Windows starts its own svchost.exe from System32 only."
+    ],
+    "explain": "Compare the image path, parent and signer with what the name claims. A system name in a user folder is a classic disguise."
+  },
+  {
+    "id": "how-computers-run-programs-08",
+    "lesson": "how-computers-run-programs",
+    "tags": [
+      "loader",
+      "process"
+    ],
+    "type": "input",
+    "prompt": "Which OS component reads an executable, maps it into memory, loads its DLLs and starts the first thread at the entry point? (one word)",
+    "accept": [
+      "loader",
+      "the loader",
+      "os loader",
+      "windows loader"
+    ],
+    "format": "text",
+    "explain": "The loader turns a passive file into a running process: map the image, load DLLs, set up stack and heap, start the thread."
+  },
+  {
+    "id": "bits-bytes-hex-01",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "byte",
+      "hex"
+    ],
+    "type": "input",
+    "prompt": "How many **bytes** are in the hex string `A8 B7 D3`?",
+    "accept": [
+      "3"
+    ],
+    "format": "number",
+    "explain": "Two hex digits make one byte. Six digits divided by 2 is 3 bytes, which is 24 bits."
+  },
+  {
+    "id": "bits-bytes-hex-02",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "bit",
+      "hex"
+    ],
+    "type": "input",
+    "prompt": "How many **bits** are in `DEADBEEF`?",
+    "accept": [
+      "32"
+    ],
+    "format": "number",
+    "explain": "8 hex digits times 4 bits per digit is 32 bits, a DWORD."
+  },
+  {
+    "id": "bits-bytes-hex-03",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "hex"
+    ],
+    "type": "input",
+    "prompt": "Convert `0xB7` to decimal.",
+    "accept": [
+      "183"
+    ],
+    "format": "number",
+    "explain": "B is 11. 11 x 16 + 7 = 176 + 7 = 183."
+  },
+  {
+    "id": "bits-bytes-hex-04",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "hex"
+    ],
+    "type": "input",
+    "prompt": "Convert the decimal number 200 to hex.",
+    "accept": [
+      "0xC8"
+    ],
+    "format": "hex",
+    "explain": "200 / 16 = 12 remainder 8. 12 is C. So 200 is `0xC8`."
+  },
+  {
+    "id": "bits-bytes-hex-05",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "twos-complement"
+    ],
+    "type": "mcq",
+    "prompt": "A byte holds `0xF6`. What is its value when read as a **signed** byte?",
+    "options": [
+      "-118",
+      "-10",
+      "-246",
+      "246"
+    ],
+    "answer": 1,
+    "why": [
+      "That is not how two's complement works: you flip all bits and add 1.",
+      "Flip `F6` to `09`, add 1 to get `0A` (10), so the value is -10.",
+      "A signed byte can only go down to -128.",
+      "246 is the unsigned reading of the same byte."
+    ],
+    "explain": "The top bit is set, so the signed value is negative. Two's complement gives -10."
+  },
+  {
+    "id": "bits-bytes-hex-06",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "twos-complement"
+    ],
+    "type": "input",
+    "prompt": "Write -10 as a 32-bit (DWORD) value in hex.",
+    "accept": [
+      "0xFFFFFFF6"
+    ],
+    "format": "hex",
+    "explain": "10 is `0x0000000A`. Flip all bits to `0xFFFFFFF5` and add 1 to get `0xFFFFFFF6`."
+  },
+  {
+    "id": "bits-bytes-hex-07",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "twos-complement",
+      "mov"
+    ],
+    "type": "mcq",
+    "prompt": "What is `ECX` after this code?",
+    "code": "mov bl, 0xF6\nmovzx ecx, bl",
+    "options": [
+      "0x000000F6",
+      "0xF6000000",
+      "0xFFFFFFF6",
+      "0x0000F6F6"
+    ],
+    "answer": 0,
+    "why": [
+      "`movzx` fills the upper 24 bits with zeros.",
+      "The byte goes into the low 8 bits, not the top.",
+      "That would be the result of `movsx`, which copies the sign bit.",
+      "Nothing copies the byte twice."
+    ],
+    "explain": "`movzx` treats the byte as unsigned. `movsx` would give `0xFFFFFFF6` (-10)."
+  },
+  {
+    "id": "bits-bytes-hex-08",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "hex"
+    ],
+    "type": "mcq",
+    "prompt": "In this HxD row, at which file offset is the letter `M`?",
+    "code": "Offset(h) 00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F\n00000010  48 65 6C 6C 6F 20 4D 49 48 00 00 00 00 00 00 00  Hello MIH.......",
+    "options": [
+      "0x22",
+      "0x10",
+      "0x06",
+      "0x16"
+    ],
+    "answer": 3,
+    "why": [
+      "Rows are 16 bytes, so this row only covers `0x10` to `0x1F`.",
+      "`0x10` holds `48`, the letter H.",
+      "Column 06 alone ignores the row offset.",
+      "The row starts at `0x10`. `M` (`4D`) is in column `06`, so `0x10 + 0x06 = 0x16`."
+    ],
+    "explain": "Offset = row offset + column. Columns run from 00 to 0F."
+  },
+  {
+    "id": "bits-bytes-hex-09",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "byte",
+      "hex"
+    ],
+    "type": "mcq",
+    "prompt": "After this code, what are `DL` and the carry flag?",
+    "code": "mov dl, 0xFF\nadd dl, 1",
+    "options": [
+      "DL = 0xFF, CF = 1",
+      "DL = 0x00, CF = 1",
+      "DL = 0x01, CF = 0",
+      "DL = 0x100, CF = 0"
+    ],
+    "answer": 1,
+    "why": [
+      "Adding 1 does change the value.",
+      "255 + 1 = 256 does not fit in 8 bits. The result wraps to 0 and the carry is set.",
+      "Wrapping goes to 0, not 1.",
+      "DL is 8 bits and cannot hold `0x100`."
+    ],
+    "explain": "CF signals an unsigned overflow. ZF is also set, because the result is 0."
+  },
+  {
+    "id": "bits-bytes-hex-10",
+    "lesson": "bits-bytes-hex",
+    "tags": [
+      "hex",
+      "patching"
+    ],
+    "type": "mcq",
+    "prompt": "You patch a test program in a hex dump and change the string `Trial` to `Trialware`. Why is this a bad idea?",
+    "options": [
+      "Hex editors cannot store letters",
+      "The hash would stay the same",
+      "Inserting bytes shifts everything after them, breaking offsets and code",
+      "`xxd -r` refuses longer strings"
+    ],
+    "answer": 2,
+    "why": [
+      "Letters are just bytes, which hex editors handle fine.",
+      "Any change gives a different hash.",
+      "Headers and code refer to fixed offsets. Changing the length moves them all.",
+      "`xxd -r` writes whatever you give it. That is the danger."
+    ],
+    "explain": "Keep patches the same length. Overwrite bytes, never insert them."
+  },
+  {
+    "id": "text-encodings-01",
+    "lesson": "text-encodings",
+    "tags": [
+      "ascii"
+    ],
+    "type": "input",
+    "prompt": "What is the ASCII code of lowercase `a`, in hex?",
+    "accept": [
+      "0x61"
+    ],
+    "format": "hex",
+    "explain": "Uppercase `A` is `0x41`. Lowercase letters are `0x20` higher, so `a` is `0x61`."
+  },
+  {
+    "id": "text-encodings-02",
+    "lesson": "text-encodings",
+    "tags": [
+      "utf-16le"
+    ],
+    "type": "mcq",
+    "prompt": "A dump shows the bytes below. What are they?",
+    "code": "63 00 61 00 6C 00 63 00",
+    "options": [
+      "Base64 text",
+      "Four separate DWORD numbers",
+      "The ASCII string `c.a.l.c.`",
+      "The UTF-16LE (wide) string `calc`"
+    ],
+    "answer": 3,
+    "why": [
+      "Base64 uses only printable characters, never `00` bytes.",
+      "As DWORDs they would read `0x00610063` and so on, which is less likely than text.",
+      "The dots are only how the text column shows the `00` bytes.",
+      "Each character is 2 bytes with `00` as the high byte: UTF-16LE."
+    ],
+    "explain": "Letters separated by `00` bytes are the easiest sign of a Windows wide string."
+  },
+  {
+    "id": "text-encodings-03",
+    "lesson": "text-encodings",
+    "tags": [
+      "base64"
+    ],
+    "type": "input",
+    "prompt": "Encode the two-byte ASCII string `Hi` in Base64.",
+    "accept": [
+      "SGk="
+    ],
+    "format": "text",
+    "explain": "`H` = `0x48`, `i` = `0x69`: bits `010010 000110 1001(00)`, values 18, 6, 36 give `S`, `G`, `k`, plus one `=` because only 2 bytes were encoded."
+  },
+  {
+    "id": "text-encodings-04",
+    "lesson": "text-encodings",
+    "tags": [
+      "base64"
+    ],
+    "type": "mcq",
+    "prompt": "What does the Base64 text `TUlI` decode to?",
+    "options": [
+      "It cannot be decoded without a key",
+      "MIG",
+      "Hi",
+      "MIH"
+    ],
+    "answer": 3,
+    "why": [
+      "Base64 has no key.",
+      "The last byte is `0x48`, which is H, not G.",
+      "`Hi` encodes as `SGk=`.",
+      "T=19, U=20, l=37, I=8 give the bits `01001101 01001001 01001000`: `4D 49 48`, which is MIH."
+    ],
+    "explain": "Four Base64 characters always carry three bytes. No padding means exactly three."
+  },
+  {
+    "id": "text-encodings-05",
+    "lesson": "text-encodings",
+    "tags": [
+      "utf-8",
+      "unicode"
+    ],
+    "type": "mcq",
+    "prompt": "`é` is code point `U+00E9`. What are its UTF-8 bytes?",
+    "options": [
+      "`E9`",
+      "`00 E9`",
+      "`E9 00`",
+      "`C3 A9`"
+    ],
+    "answer": 3,
+    "why": [
+      "A single `E9` is Windows-1252, not UTF-8.",
+      "`00 E9` is UTF-16 big-endian.",
+      "`E9 00` is UTF-16LE.",
+      "`0xE9` needs 2 bytes: `110 00011` and `10 101001` give `C3 A9`."
+    ],
+    "explain": "UTF-8 uses 2 bytes for code points from `U+0080` to `U+07FF`."
+  },
+  {
+    "id": "text-encodings-06",
+    "lesson": "text-encodings",
+    "tags": [
+      "strings",
+      "utf-16le"
+    ],
+    "type": "mcq",
+    "prompt": "Why does the default GNU `strings` command miss UTF-16LE strings?",
+    "options": [
+      "It skips any string shorter than 16 characters",
+      "It only reads the first 4 KB of a file",
+      "It looks for runs of printable single bytes, and the `00` byte after every letter breaks each run",
+      "UTF-16LE strings are encrypted"
+    ],
+    "answer": 2,
+    "why": [
+      "The default minimum length is 4.",
+      "It reads the whole file.",
+      "In `c.a.l.c.` every second byte is `00`, so no run reaches the minimum length of 4.",
+      "They are not encrypted, just 2 bytes per character."
+    ],
+    "explain": "Use `strings -e l`, or a tool that searches both encodings, for a second pass."
+  },
+  {
+    "id": "text-encodings-07",
+    "lesson": "text-encodings",
+    "tags": [
+      "base64"
+    ],
+    "type": "input",
+    "prompt": "How many Base64 characters do you get when you encode 10 bytes (including padding)?",
+    "accept": [
+      "16"
+    ],
+    "format": "number",
+    "explain": "Every started group of 3 bytes gives 4 characters: ceil(10 / 3) = 4 groups, 4 x 4 = 16 characters, ending in `==`."
+  },
+  {
+    "id": "text-encodings-08",
+    "lesson": "text-encodings",
+    "tags": [
+      "base64",
+      "utf-16le"
+    ],
+    "type": "multi",
+    "prompt": "A PowerShell command line contains `-EncodedCommand ZABpAHIA`. Which statements are true? (choose all)",
+    "options": [
+      "It is strongly encrypted and needs a key",
+      "The text is Base64",
+      "After decoding, the bytes are UTF-16LE text",
+      "The many `A` characters come from the `00` bytes of the wide encoding"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "why": [
+      "Base64 has no key. Anyone can decode it.",
+      "Only Base64 characters, length a multiple of 4.",
+      "PowerShell expects Base64 of UTF-16LE. It decodes to `d 00 i 00 r 00`, which is `dir`.",
+      "`00` bytes in groups produce many `A` characters."
+    ],
+    "explain": "Base64 full of `A` in every other position often hides UTF-16LE text."
+  },
+  {
+    "id": "text-encodings-09",
+    "lesson": "text-encodings",
+    "tags": [
+      "utf-16le",
+      "null-terminator"
+    ],
+    "type": "input",
+    "prompt": "On Windows, how many bytes does the wide string `L\"notes\"` use, including its terminator?",
+    "accept": [
+      "12"
+    ],
+    "format": "number",
+    "explain": "5 characters x 2 bytes = 10, plus a 2-byte terminator `00 00` = 12."
+  },
+  {
+    "id": "endianness-01",
+    "lesson": "endianness",
+    "tags": [
+      "endianness"
+    ],
+    "type": "mcq",
+    "prompt": "The DWORD `0x12345678` is stored at `0x0019FF00` on x86. Which byte is at `0x0019FF00`?",
+    "options": [
+      "`12`",
+      "`87`",
+      "`56`",
+      "`78`"
+    ],
+    "answer": 3,
+    "why": [
+      "`12` is the most significant byte. It is stored last, at `0x0019FF03`.",
+      "Bytes are not split into reversed nibbles.",
+      "`56` is the second byte, at `0x0019FF01`.",
+      "Little-endian puts the least significant byte at the lowest address."
+    ],
+    "explain": "On x86 the memory bytes are `78 56 34 12`."
+  },
+  {
+    "id": "endianness-02",
+    "lesson": "endianness",
+    "tags": [
+      "endianness",
+      "pointer"
+    ],
+    "type": "input",
+    "prompt": "A raw dump shows the four bytes `00 30 40 00`. Read them as a 32-bit little-endian value (hex).",
+    "accept": [
+      "0x00403000"
+    ],
+    "format": "hex",
+    "explain": "Reverse the bytes: `00 40 30 00` gives `0x00403000`, a typical address inside a 32-bit image."
+  },
+  {
+    "id": "endianness-03",
+    "lesson": "endianness",
+    "tags": [
+      "endianness",
+      "ascii"
+    ],
+    "type": "mcq",
+    "prompt": "How is the 4-character ASCII string `ABCD` stored in x86 memory?",
+    "options": [
+      "`41 00 42 00`",
+      "`44 43 42 41`",
+      "`DCBA` as one number",
+      "`41 42 43 44`"
+    ],
+    "answer": 3,
+    "why": [
+      "That is UTF-16LE, not ASCII.",
+      "That would be reversing a number, but this is text.",
+      "Read as a DWORD it shows `0x44434241`, but the bytes are still `41 42 43 44`.",
+      "Strings are rows of single bytes in reading order. They are not reversed."
+    ],
+    "explain": "Only multi-byte numbers are reversed. A string is many one-byte values."
+  },
+  {
+    "id": "endianness-04",
+    "lesson": "endianness",
+    "tags": [
+      "endianness",
+      "x32dbg"
+    ],
+    "type": "mcq",
+    "prompt": "The x32dbg stack pane shows the line below. What are the raw bytes at `0x0019FF74`?",
+    "code": "0019FF74  00403000",
+    "options": [
+      "`30 00 00 40`",
+      "`74 FF 19 00`",
+      "`00 40 30 00`",
+      "`00 30 40 00`"
+    ],
+    "answer": 3,
+    "why": [
+      "That mixes up the order.",
+      "That is the address of the slot, not its contents.",
+      "That is the number written big-endian.",
+      "The stack pane already shows the assembled DWORD. In memory it is stored little-endian."
+    ],
+    "explain": "Do not reverse stack pane values again when you read them. Reverse only when you go back to raw bytes."
+  },
+  {
+    "id": "endianness-05",
+    "lesson": "endianness",
+    "tags": [
+      "magic-bytes",
+      "endianness"
+    ],
+    "type": "input",
+    "prompt": "An EXE starts with the bytes `4D 5A`. What is the value of the first WORD when read as a little-endian number (hex)?",
+    "accept": [
+      "0x5A4D"
+    ],
+    "format": "hex",
+    "explain": "Low byte first: `4D` is the low byte, `5A` the high byte, so the WORD is `0x5A4D`. That is why the DOS signature constant is `0x5A4D`."
+  },
+  {
+    "id": "endianness-06",
+    "lesson": "endianness",
+    "tags": [
+      "endianness",
+      "patching"
+    ],
+    "type": "mcq",
+    "prompt": "You must write the address `0x00401234` into a file with a hex editor. Which bytes do you type?",
+    "options": [
+      "`34 12 40 00`",
+      "`43 21 04 00`",
+      "`12 34 00 40`",
+      "`00 40 12 34`"
+    ],
+    "answer": 0,
+    "why": [
+      "Lowest byte first: `34`, `12`, `40`, `00`.",
+      "Bytes are reversed, not nibbles.",
+      "That is neither order.",
+      "This writes the number `0x34124000` on x86."
+    ],
+    "explain": "Every DWORD in a PE file and in x86 memory is little-endian."
+  },
+  {
+    "id": "endianness-07",
+    "lesson": "endianness",
+    "tags": [
+      "endianness",
+      "mov"
+    ],
+    "type": "input",
+    "prompt": "After this code, what is `AL` (hex)?",
+    "code": "mov dword ptr [buf], 0x11223344\nmov al, byte ptr [buf]",
+    "accept": [
+      "0x44"
+    ],
+    "format": "hex",
+    "explain": "The DWORD is stored `44 33 22 11`. A byte read at the start gets the low byte, `0x44`."
+  },
+  {
+    "id": "endianness-08",
+    "lesson": "endianness",
+    "tags": [
+      "endianness",
+      "call"
+    ],
+    "type": "input",
+    "prompt": "At `0x00401020` you see `E8 F6 FF FF FF` (a 5-byte call). What is the call target (hex)?",
+    "accept": [
+      "0x0040101B"
+    ],
+    "format": "hex",
+    "explain": "The offset `F6 FF FF FF` is `0xFFFFFFF6`, which is -10. The next instruction is at `0x00401025`. `0x00401025 - 10 = 0x0040101B`."
+  },
+  {
+    "id": "endianness-09",
+    "lesson": "endianness",
+    "tags": [
+      "endianness",
+      "network"
+    ],
+    "type": "mcq",
+    "prompt": "A program calls `htons(443)` and sends the port. Which two bytes go on the wire, in order?",
+    "options": [
+      "`BB 01`",
+      "`00 01 BB 00`",
+      "`04 43`",
+      "`01 BB`"
+    ],
+    "answer": 3,
+    "why": [
+      "That is how x86 stores 443 in memory before `htons`.",
+      "A port is only 16 bits.",
+      "That is the decimal digits, not hex bytes.",
+      "443 is `0x01BB`. Network order is big-endian: high byte first."
+    ],
+    "explain": "Network byte order is big-endian. x86 hosts swap bytes with `htons` and `htonl`."
+  },
+  {
+    "id": "building-software-01",
+    "lesson": "building-software",
+    "tags": [
+      "compiler"
+    ],
+    "type": "mcq",
+    "prompt": "Which `gcc` option stops after **preprocessing** and writes the expanded source?",
+    "options": [
+      "`-c`",
+      "`-o`",
+      "`-E`",
+      "`-S`"
+    ],
+    "answer": 2,
+    "why": [
+      "`-c` stops after assembling to an object file.",
+      "`-o` only names the output file.",
+      "`-E` runs only the preprocessor: includes, defines and comment removal.",
+      "`-S` stops after compiling to assembly."
+    ],
+    "explain": "The four steps: `-E` preprocess, `-S` compile, `-c` assemble, no option link."
+  },
+  {
+    "id": "building-software-02",
+    "lesson": "building-software",
+    "tags": [
+      "compiler",
+      "machine-code"
+    ],
+    "type": "mcq",
+    "prompt": "Which step turns human-readable assembly into machine code bytes?",
+    "options": [
+      "Interpreting",
+      "Linking",
+      "Assembling (`gcc -c`)",
+      "Preprocessing"
+    ],
+    "answer": 2,
+    "why": [
+      "Interpreting does not produce a file at all.",
+      "The linker joins object files and libraries into the final executable.",
+      "The assembler writes the object file of machine code.",
+      "The preprocessor only expands text."
+    ],
+    "explain": "After `-c` you have an object file: real bytes, but external calls not resolved yet."
+  },
+  {
+    "id": "building-software-03",
+    "lesson": "building-software",
+    "tags": [
+      "linker"
+    ],
+    "type": "mcq",
+    "prompt": "`nm main.o` shows the line below. What does it mean?",
+    "code": "                 U puts",
+    "options": [
+      "`puts` was removed by the optimiser",
+      "`puts` is a function defined in `main.o`",
+      "`puts` is a local variable",
+      "`main.o` uses `puts` but does not contain it, the linker must resolve it"
+    ],
+    "answer": 3,
+    "why": [
+      "An optimised-away call would not appear at all.",
+      "Defined code symbols show as `T`.",
+      "Local variables do not appear as symbols.",
+      "`U` means undefined: a symbol the object needs from somewhere else."
+    ],
+    "explain": "Resolving undefined symbols against libraries is the linker's job."
+  },
+  {
+    "id": "building-software-04",
+    "lesson": "building-software",
+    "tags": [
+      "compiler"
+    ],
+    "type": "mcq",
+    "prompt": "The source calls `printf(\"%s\\n\", msg)`, but the disassembly calls `puts`. Why?",
+    "options": [
+      "The compiler optimised the call into an equivalent, cheaper one",
+      "`printf` does not exist on Windows",
+      "The program was packed",
+      "The linker picked the wrong function"
+    ],
+    "answer": 0,
+    "why": [
+      "Printing a string plus a new line is exactly what `puts` does, so compilers swap it.",
+      "`printf` exists in every C runtime.",
+      "Packing changes the whole file, not one call.",
+      "The linker resolves the name the compiler asked for."
+    ],
+    "explain": "Disassembly shows the compiler's choices, not the developer's text."
+  },
+  {
+    "id": "building-software-05",
+    "lesson": "building-software",
+    "tags": [
+      "managed-code",
+      "dotnet"
+    ],
+    "type": "mcq",
+    "prompt": "A sample imports only `mscoree.dll!_CorExeMain` and has a CLR header. What should you open it with first?",
+    "options": [
+      "IDA, and read the native assembly",
+      "A hex editor only",
+      "A .NET decompiler such as dnSpy",
+      "Nothing, it cannot be analysed"
+    ],
+    "answer": 2,
+    "why": [
+      "IDA would only show a stub that jumps into the runtime.",
+      "A hex editor gives far less than a decompiler here.",
+      "It is managed .NET code. IL plus metadata decompiles to near-original C#.",
+      "Managed code is usually the easiest to read."
+    ],
+    "explain": "Identify managed versus native before choosing a tool."
+  },
+  {
+    "id": "building-software-06",
+    "lesson": "building-software",
+    "tags": [
+      "static-linking",
+      "dynamic-linking"
+    ],
+    "type": "multi",
+    "prompt": "Which statements about **static** linking are true? (choose all)",
+    "options": [
+      "The executable is usually bigger",
+      "Library code is copied into the executable",
+      "A library bug fix needs every program rebuilt",
+      "The DLL must be present at runtime"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Each program carries its own copy.",
+      "That is what static means.",
+      "The old code stays inside each binary until it is rebuilt.",
+      "That describes dynamic linking."
+    ],
+    "explain": "Static: self-contained but heavy. Dynamic: small and shared, but with runtime dependencies."
+  },
+  {
+    "id": "building-software-07",
+    "lesson": "building-software",
+    "tags": [
+      "dynamic-linking",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "`invoice_viewer.exe` imports only `LoadLibraryA`, `GetProcAddress`, `VirtualAlloc` and `ExitProcess`. Its strings include `wininet.dll` and `InternetOpenUrlA`. What does this suggest?",
+    "options": [
+      "It cannot use the network, since wininet.dll is not imported",
+      "It is statically linked with wininet",
+      "Runtime linking: it loads networking APIs itself, hiding them from the import table",
+      "It is a .NET program"
+    ],
+    "answer": 2,
+    "why": [
+      "Runtime linking lets it use any DLL without importing it.",
+      "wininet is a system DLL, and its name as a string points to loading it at runtime.",
+      "API names as strings plus LoadLibrary and GetProcAddress is the runtime linking pattern.",
+      "A .NET program would import mscoree.dll."
+    ],
+    "explain": "The import table is a promise of what a program may use, not a full list."
+  },
+  {
+    "id": "building-software-08",
+    "lesson": "building-software",
+    "tags": [
+      "entry-point"
+    ],
+    "type": "mcq",
+    "prompt": "The PE header's entry point of a typical MSVC C program points to...",
+    "options": [
+      "C runtime start code, which later calls main",
+      "The first line of main",
+      "The first DLL in the import table",
+      "The start of the .data section"
+    ],
+    "answer": 0,
+    "why": [
+      "Start code sets up the heap, command line and globals, then calls main.",
+      "main is called by the start code, not jumped to directly by the loader.",
+      "The entry point is code in the image itself.",
+      "The entry point is code, in an executable section."
+    ],
+    "explain": "Finding main from the entry point is a standard first task."
+  },
+  {
+    "id": "building-software-09",
+    "lesson": "building-software",
+    "tags": [
+      "dropper"
+    ],
+    "type": "multi",
+    "prompt": "Which observations fit a **dropper**? (choose all)",
+    "options": [
+      "The file has a valid digital signature",
+      "A high-entropy blob in the file",
+      "A new file written to a temp folder and then started as a child process",
+      "A second `MZ` header inside the resources"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "why": [
+      "A signature alone says nothing about dropping. Signed droppers exist, unsigned clean tools too.",
+      "Encrypted or compressed payloads have high entropy.",
+      "Writing and running a second program is the dropper's job.",
+      "An embedded executable is the classic payload."
+    ],
+    "explain": "A dropper carries or fetches a payload, writes it and runs it."
+  },
+  {
+    "id": "safe-lab-01",
+    "lesson": "safe-lab",
+    "tags": [
+      "virtual-machine",
+      "host-only"
+    ],
+    "type": "mcq",
+    "prompt": "Which VM network mode carries the **highest** risk when running live malware?",
+    "options": [
+      "Internal network with a fake-services VM",
+      "Host-only",
+      "Bridged",
+      "None"
+    ],
+    "answer": 2,
+    "why": [
+      "An internal lab network keeps traffic between your VMs.",
+      "Host-only reaches only the host and other host-only VMs.",
+      "Bridged puts the VM on your real local network as its own device.",
+      "No network is the safest."
+    ],
+    "explain": "Prefer none or a lab network. Never bridged with real malware."
+  },
+  {
+    "id": "safe-lab-02",
+    "lesson": "safe-lab",
+    "tags": [
+      "host-only"
+    ],
+    "type": "mcq",
+    "prompt": "Why is host-only networking not the same as full isolation?",
+    "options": [
+      "It gives the VM full internet access",
+      "It disables snapshots",
+      "It shares the host's clipboard",
+      "The sample can still reach services listening on the host's host-only address"
+    ],
+    "answer": 3,
+    "why": [
+      "Host-only has no route to the internet by itself.",
+      "Network mode does not affect snapshots.",
+      "Clipboard sharing is a separate setting.",
+      "The host is on that network, so its file shares or web servers are reachable."
+    ],
+    "explain": "Firewall or stop host services on the host-only adapter during analysis."
+  },
+  {
+    "id": "safe-lab-03",
+    "lesson": "safe-lab",
+    "tags": [
+      "virtual-machine",
+      "snapshot"
+    ],
+    "type": "multi",
+    "prompt": "Which steps belong **before** you run a sample in the VM? (choose all)",
+    "options": [
+      "Turn off shared folders, drag and drop and shared clipboard",
+      "Take a pre-run snapshot",
+      "Set the network to none or to the lab network",
+      "Turn off antivirus on the host"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Close the file-transfer doors.",
+      "So you can return to this exact state.",
+      "Close the network door.",
+      "Never weaken the host. Only the analysis VM may be loosened."
+    ],
+    "explain": "Close every door, then snapshot, then run with monitors already started."
+  },
+  {
+    "id": "safe-lab-04",
+    "lesson": "safe-lab",
+    "tags": [
+      "opsec"
+    ],
+    "type": "mcq",
+    "prompt": "Why are samples moved in password-protected archives?",
+    "options": [
+      "The password makes the malware harmless forever",
+      "It removes VM detection code",
+      "It makes the sample smaller",
+      "The content is encrypted in transit, so it cannot run by accident or be quarantined or stripped on the way"
+    ],
+    "answer": 3,
+    "why": [
+      "Once extracted, the sample is exactly as dangerous as before.",
+      "The content is unchanged after extraction.",
+      "Size is not the reason.",
+      "Encryption hides it from scanners and filters and prevents an accidental double-click."
+    ],
+    "explain": "After moving the archive in, cut every link to the host before extracting."
+  },
+  {
+    "id": "safe-lab-05",
+    "lesson": "safe-lab",
+    "tags": [
+      "opsec",
+      "hash"
+    ],
+    "type": "mcq",
+    "prompt": "You want to know whether a confidential sample is already known. What is the safer first step?",
+    "options": [
+      "Look up its SHA-256 hash on a public service",
+      "Run it on your host to see what it does",
+      "Upload the file to a public scanner",
+      "Email it to a colleague without a password"
+    ],
+    "answer": 0,
+    "why": [
+      "A hash lookup reveals only that someone asked about that hash.",
+      "Never run samples on the host.",
+      "An upload shares the file with others and can tip off the attacker.",
+      "Unprotected mail can be scanned, stripped or leaked."
+    ],
+    "explain": "Upload only after deciding it is safe and allowed. Hash lookups come first."
+  },
+  {
+    "id": "safe-lab-06",
+    "lesson": "safe-lab",
+    "tags": [
+      "vm-detection"
+    ],
+    "type": "mcq",
+    "prompt": "In a VM with no network, Procmon shows a sample reading `HKLM\\SOFTWARE\\VMware, Inc.\\VMware Tools` and then exiting after 2 seconds. What is the best reading?",
+    "options": [
+      "It checks for VM artifacts and quits: an anti-analysis indicator",
+      "It crashed because there was no network",
+      "It is harmless because it did nothing",
+      "It is installing VMware Tools"
+    ],
+    "answer": 0,
+    "why": [
+      "Reading a VM tools key then exiting quickly is a typical environment check.",
+      "A network failure would show failed connections first.",
+      "Doing nothing in a lab is itself a behaviour worth noting.",
+      "Reading a key is not installing anything."
+    ],
+    "explain": "Record the check. It is useful for detection, and it tells you the sample may behave differently on a real PC."
+  },
+  {
+    "id": "safe-lab-07",
+    "lesson": "safe-lab",
+    "tags": [
+      "vm-detection"
+    ],
+    "type": "mcq",
+    "prompt": "What does this code check?",
+    "code": "mov eax, 1\ncpuid\ntest ecx, 80000000h\njnz looks_like_vm",
+    "options": [
+      "The Windows version",
+      "The amount of RAM",
+      "Whether the CPU reports that a hypervisor is present",
+      "Whether a debugger is attached"
+    ],
+    "answer": 2,
+    "why": [
+      "The version comes from other APIs.",
+      "RAM is read with `GlobalMemoryStatusEx`.",
+      "`cpuid` leaf 1 sets bit 31 of ECX on most hypervisors.",
+      "Debugger checks use other APIs and flags."
+    ],
+    "explain": "Recognise environment checks so you can explain why a sample behaved quietly."
+  },
+  {
+    "id": "safe-lab-08",
+    "lesson": "safe-lab",
+    "tags": [
+      "snapshot"
+    ],
+    "type": "mcq",
+    "prompt": "When should you take the **clean baseline** snapshot?",
+    "options": [
+      "After extracting the sample archive",
+      "After installing Windows, updates and tools, with the network off, before any sample touches the VM",
+      "Only when the VM starts to feel slow",
+      "Right after running the first sample"
+    ],
+    "answer": 1,
+    "why": [
+      "The extracted sample would be in the baseline.",
+      "A baseline must be clean, complete and taken before any sample arrives.",
+      "Snapshots are for clean states, not speed.",
+      "Then it would contain the sample's changes."
+    ],
+    "explain": "Revert to the baseline before each sample and after each run."
+  },
+  {
+    "id": "safe-lab-09",
+    "lesson": "safe-lab",
+    "tags": [
+      "vm-detection"
+    ],
+    "type": "mcq",
+    "prompt": "A sample reads the MAC address and compares the first three bytes with `08:00:27`. Which product is it looking for?",
+    "options": [
+      "VMware",
+      "A physical Intel network card",
+      "Hyper-V",
+      "VirtualBox"
+    ],
+    "answer": 3,
+    "why": [
+      "VMware uses `00:0C:29` and `00:50:56`.",
+      "It is a virtual adapter prefix.",
+      "Hyper-V uses other prefixes.",
+      "`08:00:27` is the VirtualBox virtual adapter prefix."
+    ],
+    "explain": "Known MAC prefixes are one of many VM artifacts. Changing them is one way analysts make a VM look less obvious."
+  }
+]

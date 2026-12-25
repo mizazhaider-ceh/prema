@@ -1,0 +1,1214 @@
+[
+  {
+    "id": "debugger-fundamentals-01",
+    "lesson": "debugger-fundamentals",
+    "tags": [
+      "debugger"
+    ],
+    "type": "mcq",
+    "prompt": "The exam sample is a 32-bit Windows EXE. Which debugger executable do you start?",
+    "options": [
+      "`x32dbg.exe`",
+      "`x64dbg.exe`",
+      "WinDbg in kernel mode",
+      "gdb"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. x32dbg debugs 32-bit processes; it ships in the same package as x64dbg.",
+      "x64dbg is for 64-bit targets.",
+      "Kernel debugging is not needed for a user mode EXE and needs a second system.",
+      "gdb is mainly for Unix like systems."
+    ],
+    "explain": "Match the debugger to the target's bitness."
+  },
+  {
+    "id": "debugger-fundamentals-02",
+    "lesson": "debugger-fundamentals",
+    "tags": [
+      "kernel-mode",
+      "debugger"
+    ],
+    "type": "mcq",
+    "prompt": "Why does kernel mode debugging normally use two systems?",
+    "options": [
+      "Breaking into the kernel freezes the whole OS, including any debugger running on it",
+      "WinDbg cannot run on the same version of Windows",
+      "Kernel code is encrypted on the local machine",
+      "Licensing requires two machines"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. The debugger must run on a system that keeps working while the target is frozen.",
+      "WinDbg runs on all current Windows versions.",
+      "Kernel code is not encrypted.",
+      "No licensing rule is involved."
+    ],
+    "explain": "Host runs WinDbg, target (often a VM) is configured for debugging and connected by network or serial."
+  },
+  {
+    "id": "debugger-fundamentals-03",
+    "lesson": "debugger-fundamentals",
+    "tags": [
+      "debugger",
+      "anti-debugging"
+    ],
+    "type": "mcq",
+    "prompt": "A sample unpacks itself, then waits at a dialog box. Opening it in x32dbg triggers checks made at process creation. What is a good alternative?",
+    "options": [
+      "Run it normally, then attach with File > Attach (Alt+A) while the dialog is shown",
+      "Open it with F3 and press F7 until the dialog appears",
+      "Run it outside the VM",
+      "Use a kernel debugger"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Attaching skips the start and its creation time checks, and the unpacked code is already in memory.",
+      "Single stepping the whole start is slow and still triggers the checks.",
+      "Never run samples outside the lab.",
+      "Overkill for a user mode program."
+    ],
+    "explain": "Attach loses the start, but gains a clean view of the state after unpacking."
+  },
+  {
+    "id": "debugger-fundamentals-04",
+    "lesson": "debugger-fundamentals",
+    "tags": [
+      "entry-point",
+      "aslr"
+    ],
+    "type": "input",
+    "prompt": "`AddressOfEntryPoint` is `0x1230`. ASLR loaded the image at `0x00A00000`. At which address is the entry breakpoint (hex)?",
+    "accept": [
+      "0x00A01230",
+      "0xA01230"
+    ],
+    "format": "hex",
+    "explain": "Entry point = image base + `AddressOfEntryPoint` = `0x00A00000 + 0x1230 = 0x00A01230`. The RVA stays the same; only the base changes."
+  },
+  {
+    "id": "debugger-fundamentals-05",
+    "lesson": "debugger-fundamentals",
+    "tags": [
+      "loader",
+      "debugger"
+    ],
+    "type": "mcq",
+    "prompt": "Right after opening a sample, x32dbg stops with 'System breakpoint' in `ntdll.dll`. What is executing?",
+    "options": [
+      "The Windows loader's start up code, before any of the sample's code",
+      "The sample's main function",
+      "A TLS callback of the sample",
+      "An exception caused by the sample"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. The loader in ntdll breaks for the debugger during process initialisation.",
+      "main comes much later, called by the C runtime.",
+      "TLS callbacks run after this point, before the entry point.",
+      "It is an expected break, not a sample fault."
+    ],
+    "explain": "Press F9 to move on to the TLS callbacks (if enabled) and the entry breakpoint."
+  },
+  {
+    "id": "debugger-fundamentals-06",
+    "lesson": "debugger-fundamentals",
+    "tags": [
+      "tls-callback"
+    ],
+    "type": "mcq",
+    "prompt": "A sample exits before x32dbg reaches the entry breakpoint. What is the most likely reason?",
+    "options": [
+      "Code in a TLS callback ran before the entry point and decided to exit",
+      "The entry point address is wrong in the PE header",
+      "x32dbg cannot debug programs that exit",
+      "The system breakpoint was disabled"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. TLS callbacks run before the entry point; enable 'TLS Callbacks' in Preferences > Events.",
+      "Then the program would not run normally either.",
+      "It can; the code just ran before your break.",
+      "That only removes an earlier stop."
+    ],
+    "explain": "A DLL's DllMain imported by the EXE also runs before the entry point."
+  },
+  {
+    "id": "debugger-fundamentals-07",
+    "lesson": "debugger-fundamentals",
+    "tags": [
+      "virtual-memory",
+      "page-table"
+    ],
+    "type": "mcq",
+    "prompt": "Two processes both have readable data at virtual address `0x00403000`, and the bytes differ. How is that possible?",
+    "options": [
+      "Each process has its own page tables, so the same virtual address maps to different physical memory",
+      "One of the processes is corrupted",
+      "The debugger shows cached data",
+      "Virtual addresses are shared by all processes"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Virtual addresses are per process.",
+      "This is normal.",
+      "Debugger reads are live.",
+      "User mode virtual addresses are private per process."
+    ],
+    "explain": "Debugger addresses always belong to the debugged process."
+  },
+  {
+    "id": "debugger-fundamentals-08",
+    "lesson": "debugger-fundamentals",
+    "tags": [
+      "loader",
+      "dll"
+    ],
+    "type": "multi",
+    "prompt": "Which of these has the loader already done when x32dbg stops at the sample's entry point? (choose all)",
+    "options": [
+      "Loaded the imported DLLs and filled the IAT",
+      "Called the `DllMain` of loaded DLLs",
+      "Run the sample's TLS callbacks",
+      "Run the sample's `main` function"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Correct. Imports are resolved before the entry point.",
+      "Correct. DLL initialisation happens in the loader phase.",
+      "Correct. TLS callbacks run before the entry point.",
+      "Wrong. main is called later by the C runtime start code."
+    ],
+    "explain": "That is why `call [<&CreateFileW>]` already shows a real address at the entry point."
+  },
+  {
+    "id": "debugger-fundamentals-09",
+    "lesson": "debugger-fundamentals",
+    "tags": [
+      "thread",
+      "debugger"
+    ],
+    "type": "mcq",
+    "prompt": "After attaching, x32dbg is stopped in a thread at `DbgUiRemoteBreakin`. What should you do before stepping?",
+    "options": [
+      "Switch to the sample's own thread in the Threads tab (Alt+T)",
+      "Step through DbgUiRemoteBreakin, it is the sample",
+      "Detach and open the sample instead",
+      "Set EIP to the entry point"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Windows created that thread only to deliver the break.",
+      "It is system code, not the sample.",
+      "Not needed; attaching worked.",
+      "Moving EIP in a random thread corrupts the run."
+    ],
+    "explain": "Always check module and thread in the title bar after a stop."
+  },
+  {
+    "id": "breakpoints-01",
+    "lesson": "breakpoints",
+    "tags": [
+      "int3",
+      "software-breakpoint"
+    ],
+    "type": "mcq",
+    "prompt": "What does x32dbg write into memory to set a default software breakpoint?",
+    "options": [
+      "The byte `0xCC` (INT3) over the first byte of the instruction",
+      "The byte `0x90` (NOP)",
+      "The address into DR0",
+      "A guard page flag"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. When executed, INT3 raises a breakpoint exception.",
+      "NOP does nothing and would not stop the CPU.",
+      "That is a hardware breakpoint.",
+      "That is a memory breakpoint."
+    ],
+    "explain": "The debugger hides the `0xCC` in its views and restores the original byte when continuing."
+  },
+  {
+    "id": "breakpoints-02",
+    "lesson": "breakpoints",
+    "tags": [
+      "hardware-breakpoint",
+      "anti-debugging"
+    ],
+    "type": "mcq",
+    "prompt": "A sample computes a checksum over its own `.text` section and exits if it changed. Which breakpoint type do you use on its code?",
+    "options": [
+      "Hardware execute breakpoint",
+      "Software breakpoint (F2)",
+      "Memory breakpoint on `.text`",
+      "Conditional software breakpoint"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It uses a debug register and changes no bytes.",
+      "The `0xCC` changes the checksum.",
+      "A memory breakpoint on the section would trigger on the checksum reads too, and changes page protection.",
+      "Still a software breakpoint, still a `0xCC`."
+    ],
+    "explain": "Hardware breakpoints are limited to 4, so use them where code integrity matters."
+  },
+  {
+    "id": "breakpoints-03",
+    "lesson": "breakpoints",
+    "tags": [
+      "hardware-breakpoint"
+    ],
+    "type": "mcq",
+    "prompt": "You want to find the code that writes the DWORD at `0x00D15010`. Which command?",
+    "options": [
+      "`bph 00D15010,w,4`",
+      "`bp 00D15010`",
+      "`bph 00D15010`",
+      "`bpm 00D15010,0,x`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Hardware breakpoint, write, size 4.",
+      "A software breakpoint on data never fires and corrupts a byte.",
+      "Defaults are execute and size 1: that watches execution, not writes.",
+      "Watches execution of the region, not writes."
+    ],
+    "explain": "For a single variable, hardware write is the precise tool."
+  },
+  {
+    "id": "breakpoints-04",
+    "lesson": "breakpoints",
+    "tags": [
+      "hardware-breakpoint",
+      "eip"
+    ],
+    "type": "mcq",
+    "prompt": "A hardware **write** breakpoint fires. Where does `EIP` point?",
+    "options": [
+      "At the instruction after the one that wrote the data",
+      "At the instruction that wrote the data, before it ran",
+      "At the start of the function",
+      "At the watched data address"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Data breakpoints are traps: they fire after the access completes.",
+      "That is how execute breakpoints behave, not data breakpoints.",
+      "No relation to the function start.",
+      "EIP never points to data in this case."
+    ],
+    "explain": "Look one instruction back to find the writer."
+  },
+  {
+    "id": "breakpoints-05",
+    "lesson": "breakpoints",
+    "tags": [
+      "hardware-breakpoint"
+    ],
+    "type": "mcq",
+    "prompt": "How many hardware breakpoints can be active at the same time per thread on x86?",
+    "options": [
+      "4",
+      "2",
+      "8",
+      "Unlimited"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. DR0 to DR3 hold the addresses; DR7 enables and configures them.",
+      "There are four address registers.",
+      "Eight is not the number of address registers.",
+      "That is true for software breakpoints in practice, not hardware ones."
+    ],
+    "explain": "DR6 shows which one fired."
+  },
+  {
+    "id": "breakpoints-06",
+    "lesson": "breakpoints",
+    "tags": [
+      "windows-api",
+      "breakpoint"
+    ],
+    "type": "mcq",
+    "prompt": "`bp CreateFileW` hits. You are on the first instruction of the API. Where is the file name pointer?",
+    "options": [
+      "`[esp+4]`",
+      "`[esp]`",
+      "`[ebp+8]`",
+      "`EAX`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `[esp]` holds the return address pushed by the call; the first argument follows.",
+      "That is the return address.",
+      "The API has not run its prologue yet, so EBP is still the caller's.",
+      "EAX is not used to pass arguments in stdcall."
+    ],
+    "explain": "At the `call` instruction in the sample (before it runs) the same argument is at `[esp]`."
+  },
+  {
+    "id": "breakpoints-07",
+    "lesson": "breakpoints",
+    "tags": [
+      "software-breakpoint"
+    ],
+    "type": "mcq",
+    "prompt": "You set `bp 00D14020`, which is in the `.data` section. What happens?",
+    "options": [
+      "It never fires, because EIP never reaches data, and the `0xCC` may change a data byte the program reads",
+      "It fires when the program reads the data",
+      "x32dbg turns it into a hardware breakpoint automatically",
+      "It fires when the program writes the data"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Execution breakpoints only work on code; use hardware or memory breakpoints for data.",
+      "Software breakpoints do not watch reads.",
+      "It does not change the type for you.",
+      "Software breakpoints do not watch writes."
+    ],
+    "explain": "Only code addresses for execution breakpoints."
+  },
+  {
+    "id": "breakpoints-08",
+    "lesson": "breakpoints",
+    "tags": [
+      "conditional-breakpoint"
+    ],
+    "type": "mcq",
+    "prompt": "You set the break condition `ecx == 10` on a loop. When does it break?",
+    "options": [
+      "When ECX is 16 decimal, because x64dbg reads numbers in expressions as hex",
+      "When ECX is 10 decimal",
+      "On the 10th hit",
+      "Never, conditions need 0x"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `10` is hex `0x10` = 16.",
+      "x64dbg expressions default to hex.",
+      "Hit counts use `$breakpointcounter`.",
+      "The `0x` prefix is optional."
+    ],
+    "explain": "Write `ecx == 0xA` (or `ecx == A`) for ten."
+  },
+  {
+    "id": "breakpoints-09",
+    "lesson": "breakpoints",
+    "tags": [
+      "memory-breakpoint"
+    ],
+    "type": "mcq",
+    "prompt": "You want to stop whenever any code reads a 64 KB decrypted configuration buffer. Which type fits best?",
+    "options": [
+      "A memory breakpoint (access) on the buffer's region",
+      "Four hardware breakpoints",
+      "A software breakpoint on the buffer",
+      "A breakpoint on `ReadFile`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It covers whole pages; hardware breakpoints watch at most 4 bytes each on 32-bit.",
+      "Four hardware breakpoints cover only 16 bytes.",
+      "Software breakpoints do not watch data.",
+      "The buffer is already in memory; ReadFile is not involved."
+    ],
+    "explain": "Memory breakpoints are slower but cover large ranges."
+  },
+  {
+    "id": "stepping-01",
+    "lesson": "stepping",
+    "tags": [
+      "step-into",
+      "eip"
+    ],
+    "type": "input",
+    "prompt": "EIP is at `00D11020  call 00D11100`. You press **F7**. What is EIP now (hex)?",
+    "code": "00D11020  call    00D11100\n00D11025  test    eax, eax",
+    "accept": [
+      "0x00D11100",
+      "0xD11100"
+    ],
+    "format": "hex",
+    "explain": "Step into follows the call into the callee: EIP = `0x00D11100`."
+  },
+  {
+    "id": "stepping-02",
+    "lesson": "stepping",
+    "tags": [
+      "step-over",
+      "eip"
+    ],
+    "type": "input",
+    "prompt": "Same code, EIP at the `call`. This time you press **F8**. What is EIP now (hex), assuming the function returns normally?",
+    "code": "00D11020  call    00D11100\n00D11025  test    eax, eax",
+    "accept": [
+      "0x00D11025",
+      "0xD11025"
+    ],
+    "format": "hex",
+    "explain": "Step over runs the whole function and stops at the next instruction: `0x00D11025` (the call is 5 bytes: `0x00D11020 + 5`)."
+  },
+  {
+    "id": "stepping-03",
+    "lesson": "stepping",
+    "tags": [
+      "call",
+      "esp"
+    ],
+    "type": "input",
+    "prompt": "ESP is `0x0019FF7C` at a `call`. You press F7. What is ESP at the first instruction of the callee (hex)?",
+    "accept": [
+      "0x0019FF78",
+      "0x19FF78"
+    ],
+    "format": "hex",
+    "explain": "`call` pushes the 4 byte return address: `0x0019FF7C - 4 = 0x0019FF78`."
+  },
+  {
+    "id": "stepping-04",
+    "lesson": "stepping",
+    "tags": [
+      "step-out"
+    ],
+    "type": "mcq",
+    "prompt": "You press **Ctrl+F9** (Execute till return) inside a function. Where does x32dbg stop?",
+    "options": [
+      "On the function's `ret` instruction, before it runs",
+      "On the instruction after the call in the caller",
+      "At the function's first instruction",
+      "At the program's entry point"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Press F8 once more to return to the caller.",
+      "That needs one more step after Ctrl+F9.",
+      "No, that is behind you.",
+      "Unrelated."
+    ],
+    "explain": "Ctrl+F9 then F8 is the standard 'get out of this function' move."
+  },
+  {
+    "id": "stepping-05",
+    "lesson": "stepping",
+    "tags": [
+      "windows-api",
+      "step-into"
+    ],
+    "type": "mcq",
+    "prompt": "You pressed F7 on `call dword ptr [<&CreateFileW>]` by mistake and are now deep in `kernelbase.dll`. What is the quickest way back to the sample?",
+    "options": [
+      "Alt+F9 (Run to user code)",
+      "F7 repeatedly",
+      "F12",
+      "Ctrl+F2"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It runs until execution is back in the user module.",
+      "Thousands of steps through system code.",
+      "Pause only stops a running program.",
+      "Restart loses your progress."
+    ],
+    "explain": "Step over API calls in the first place, then read EAX."
+  },
+  {
+    "id": "stepping-06",
+    "lesson": "stepping",
+    "tags": [
+      "step-over"
+    ],
+    "type": "mcq",
+    "prompt": "You press F8 on `call ds:ExitProcess`. What happens?",
+    "options": [
+      "The process ends; the step over never completes",
+      "EIP moves to the next instruction",
+      "The debugger steps into ExitProcess",
+      "ExitProcess is skipped"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. ExitProcess never returns, so the temporary breakpoint after the call is never reached.",
+      "Only if the function returns.",
+      "F8 does not step into.",
+      "Step over still runs the call."
+    ],
+    "explain": "Check what a call does before stepping over it."
+  },
+  {
+    "id": "stepping-07",
+    "lesson": "stepping",
+    "tags": [
+      "stdcall",
+      "calling-convention"
+    ],
+    "type": "mcq",
+    "prompt": "ESP was `0x0019FF80` before two argument pushes. After you step over the call, ESP is `0x0019FF80` again and the next instruction is not `add esp`. Which convention did the callee use?",
+    "options": [
+      "stdcall (the callee removed the arguments with `ret 8`)",
+      "cdecl",
+      "fastcall with stack arguments left",
+      "It cannot be told"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. The callee cleaned 8 bytes.",
+      "With cdecl ESP would be `0x0019FF78` and the caller would `add esp, 8`.",
+      "fastcall passes the first two in ECX and EDX; this does not fit the pushes.",
+      "The ESP change tells you."
+    ],
+    "explain": "Watching ESP across a step over reveals the convention."
+  },
+  {
+    "id": "stepping-08",
+    "lesson": "stepping",
+    "tags": [
+      "eflags",
+      "jcc"
+    ],
+    "type": "mcq",
+    "prompt": "`EAX = 3`, `EBX = 5`, then `cmp eax, ebx` and `jb target`. After stepping the `cmp`, what holds?",
+    "options": [
+      "CF = 1, ZF = 0, so `jb` is taken",
+      "CF = 0, ZF = 1, so `jb` is not taken",
+      "CF = 0, ZF = 0, so `jb` is not taken",
+      "SF = 0, so `jb` is not taken"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. 3 - 5 needs a borrow: CF = 1. `jb` jumps when CF = 1.",
+      "ZF is 1 only when equal.",
+      "CF is set because 3 < 5 unsigned.",
+      "`jb` tests CF, not SF (and SF is 1 here)."
+    ],
+    "explain": "Predict flags before pressing F8, then check the register pane."
+  },
+  {
+    "id": "stepping-09",
+    "lesson": "stepping",
+    "tags": [
+      "loop",
+      "run-to-cursor"
+    ],
+    "type": "mcq",
+    "prompt": "You are at the start of a loop that runs 10 000 times. You only care about what happens after it. What do you do?",
+    "options": [
+      "Select the first instruction after the loop and press F4 (Run until selection)",
+      "Press F7 10 000 times",
+      "Press Ctrl+F7 to animate",
+      "Press F12"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. A one shot breakpoint there and run.",
+      "Far too slow.",
+      "Animation still steps every instruction.",
+      "Pause does nothing while already paused."
+    ],
+    "explain": "Never single step loops you do not need to understand."
+  },
+  {
+    "id": "debugger-layout-01",
+    "lesson": "debugger-layout",
+    "tags": [
+      "aslr",
+      "rebase"
+    ],
+    "type": "input",
+    "prompt": "IDA (base `0x00400000`) shows the compare at `0x0040127A`. In x32dbg the Symbols tab shows the module at `0x00D10000`. Where do you set the breakpoint (hex)?",
+    "accept": [
+      "0x00D1127A",
+      "0xD1127A"
+    ],
+    "format": "hex",
+    "explain": "RVA = `0x0040127A - 0x00400000 = 0x127A`. New address = `0x00D10000 + 0x127A = 0x00D1127A`."
+  },
+  {
+    "id": "debugger-layout-02",
+    "lesson": "debugger-layout",
+    "tags": [
+      "endianness"
+    ],
+    "type": "input",
+    "prompt": "The dump shows the bytes `78 56 34 12` at an address. What DWORD value is stored there (hex)?",
+    "accept": [
+      "0x12345678"
+    ],
+    "format": "hex",
+    "explain": "x86 is little endian: the first byte is the least significant. Reversed: `0x12345678`."
+  },
+  {
+    "id": "debugger-layout-03",
+    "lesson": "debugger-layout",
+    "tags": [
+      "stack",
+      "call"
+    ],
+    "type": "mcq",
+    "prompt": "You stopped on the **first instruction** of a function (right after the `call`). What is at `[esp]`?",
+    "options": [
+      "The return address in the caller",
+      "The first argument",
+      "The saved EBP",
+      "The first local variable"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `call` pushed it last.",
+      "The first argument is at `[esp+4]`.",
+      "EBP is saved only after `push ebp` runs.",
+      "Locals are created by the prologue, which has not run."
+    ],
+    "explain": "The stack pane comments such slots as 'return to ...'."
+  },
+  {
+    "id": "debugger-layout-04",
+    "lesson": "debugger-layout",
+    "tags": [
+      "ebp",
+      "stack-frame"
+    ],
+    "type": "mcq",
+    "prompt": "After the prologue `push ebp` / `mov ebp, esp`, what is at `[ebp+8]`?",
+    "options": [
+      "The first argument",
+      "The return address",
+      "The saved EBP",
+      "The second local variable"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `[ebp]` saved EBP, `[ebp+4]` return address, `[ebp+8]` first argument.",
+      "That is `[ebp+4]`.",
+      "That is `[ebp]`.",
+      "Locals are at negative offsets."
+    ],
+    "explain": "Arguments are above EBP, locals below."
+  },
+  {
+    "id": "debugger-layout-05",
+    "lesson": "debugger-layout",
+    "tags": [
+      "memory-map"
+    ],
+    "type": "mcq",
+    "prompt": "The Memory Map shows a new region of type `PRV` with protection `ERW` and no module name, and `EIP` is inside it. What does that suggest?",
+    "options": [
+      "Code running from dynamically allocated memory, typical of unpacked or injected code",
+      "Normal `.text` of the sample",
+      "The stack",
+      "A memory mapped data file"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Private, executable, writable memory without a module is a classic sign.",
+      "`.text` is an `IMG` region with the module name.",
+      "Stacks are not executable and are labelled as stacks.",
+      "That would be type `MAP`."
+    ],
+    "explain": "Note the region and consider dumping it for static analysis."
+  },
+  {
+    "id": "debugger-layout-06",
+    "lesson": "debugger-layout",
+    "tags": [
+      "rebase",
+      "rva"
+    ],
+    "type": "input",
+    "prompt": "In x32dbg you found interesting code at `0x00A3150C`. The module base in this run is `0x00A30000`. Which address is it in IDA with the preferred base `0x00400000` (hex)?",
+    "accept": [
+      "0x0040150C",
+      "0x40150C"
+    ],
+    "format": "hex",
+    "explain": "RVA = `0x00A3150C - 0x00A30000 = 0x150C`. IDA address = `0x00400000 + 0x150C = 0x0040150C`."
+  },
+  {
+    "id": "debugger-layout-07",
+    "lesson": "debugger-layout",
+    "tags": [
+      "image-base",
+      "aslr"
+    ],
+    "type": "mcq",
+    "prompt": "Where do you read the base address of `trainer01.exe` in the current run?",
+    "options": [
+      "Symbols tab (Alt+E) or the Memory Map (Alt+M)",
+      "The PE header's ImageBase field in IDA",
+      "The Call Stack tab",
+      "The Log tab only after a crash"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Both show the actual load address.",
+      "That is the preferred base, which ASLR may change.",
+      "The call stack shows return addresses, not bases.",
+      "The log shows module loads at any time, but Symbols is the direct place."
+    ],
+    "explain": "Read the base again after every restart."
+  },
+  {
+    "id": "debugger-layout-08",
+    "lesson": "debugger-layout",
+    "tags": [
+      "endianness",
+      "strings"
+    ],
+    "type": "mcq",
+    "prompt": "The dump shows `4D 49 48 7B`. Which statement is correct?",
+    "options": [
+      "As text it reads `MIH{`; read as a DWORD it is `0x7B48494D`",
+      "As text it reads `{HIM`",
+      "As a DWORD it is `0x4D49487B`",
+      "It must be code, not data"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Strings read left to right; numbers reverse byte order.",
+      "Do not reverse strings.",
+      "That forgets little endian order.",
+      "The same bytes can be text, a number or code depending on use."
+    ],
+    "explain": "Know when to reverse: numbers and pointers yes, strings no."
+  },
+  {
+    "id": "debugger-layout-09",
+    "lesson": "debugger-layout",
+    "tags": [
+      "eflags",
+      "zf"
+    ],
+    "type": "mcq",
+    "prompt": "The register pane shows `EFLAGS = 00000246`. Which flags are set (besides the always-one bit 1)?",
+    "options": [
+      "ZF, PF and IF",
+      "CF and ZF",
+      "SF and OF",
+      "Only IF"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `0x200` IF + `0x40` ZF + `0x4` PF + `0x2` reserved = `0x246`.",
+      "CF is bit 0, which is 0 here.",
+      "SF is bit 7 (`0x80`) and OF bit 11 (`0x800`); neither is set.",
+      "ZF and PF are also set."
+    ],
+    "explain": "Decoding EFLAGS by hand helps when tools show only the hex value."
+  },
+  {
+    "id": "exceptions-and-patching-01",
+    "lesson": "exceptions-and-patching",
+    "tags": [
+      "patching",
+      "jcc"
+    ],
+    "type": "mcq",
+    "prompt": "A check is `74 0A` (`je short +0Ah`). Which 2 byte patch **inverts** the condition?",
+    "options": [
+      "`75 0A`",
+      "`EB 0A`",
+      "`90 90`",
+      "`74 00`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `75` is `jne` with the same displacement.",
+      "`EB` makes it always jump; that is not an inversion.",
+      "NOPs make it never jump.",
+      "A zero displacement jumps to the next instruction either way."
+    ],
+    "explain": "Equal length: 2 bytes in, 2 bytes out."
+  },
+  {
+    "id": "exceptions-and-patching-02",
+    "lesson": "exceptions-and-patching",
+    "tags": [
+      "patching",
+      "jmp"
+    ],
+    "type": "mcq",
+    "prompt": "You want the jump `74 0A` to be taken **always**. Which bytes?",
+    "options": [
+      "`EB 0A`",
+      "`75 0A`",
+      "`90 90`",
+      "`E9 0A`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Short unconditional jump with the same target.",
+      "That inverts it.",
+      "That makes it never taken.",
+      "`E9` needs a 4 byte displacement; two bytes would break decoding."
+    ],
+    "explain": "`EB` is the short `jmp`."
+  },
+  {
+    "id": "exceptions-and-patching-03",
+    "lesson": "exceptions-and-patching",
+    "tags": [
+      "nop",
+      "patching"
+    ],
+    "type": "mcq",
+    "prompt": "You remove a 5 byte `call check_licence`, but the next instruction is `test eax, eax`, and you want it to see success (1). Which replacement fits best?",
+    "options": [
+      "`B8 01 00 00 00` (`mov eax, 1`)",
+      "`90 90 90 90 90`",
+      "`90`",
+      "`EB 03`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Exactly 5 bytes and EAX is 1 for the test.",
+      "Same length, but EAX keeps whatever it had, so the test is unpredictable.",
+      "Too short: the remaining 4 bytes of the call are decoded as garbage.",
+      "It jumps over the remaining 3 bytes, so the call is removed safely, but EAX is not set to 1 for the test."
+    ],
+    "explain": "When you remove a call, think about its effects on EAX and the stack."
+  },
+  {
+    "id": "exceptions-and-patching-04",
+    "lesson": "exceptions-and-patching",
+    "tags": [
+      "patching"
+    ],
+    "type": "mcq",
+    "prompt": "You replace a 2 byte `jne short` with a 5 byte `jmp near` without anything else. The program crashes soon after. Why?",
+    "options": [
+      "The extra 3 bytes overwrote the start of the next instruction, so the CPU decodes garbage",
+      "Near jumps are not allowed in user mode",
+      "The patch was saved to the wrong file",
+      "The debugger blocks patched code"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Patches must keep the total length.",
+      "They are allowed everywhere.",
+      "The crash is in memory, before any saving.",
+      "Debuggers run patched code."
+    ],
+    "explain": "Keep instruction boundaries intact, pad with `90` when shorter."
+  },
+  {
+    "id": "exceptions-and-patching-05",
+    "lesson": "exceptions-and-patching",
+    "tags": [
+      "exception",
+      "first-chance-exception"
+    ],
+    "type": "mcq",
+    "prompt": "With a debugger attached, what is the order of chances to handle an exception?",
+    "options": [
+      "Debugger (first chance), then the program's handlers, then debugger (second chance), then termination",
+      "Program's handlers first, then the debugger",
+      "Only the debugger",
+      "Windows Error Reporting first, then the debugger"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. That is the standard chain.",
+      "The debugger is notified first.",
+      "The program can handle exceptions the debugger passes on.",
+      "WER comes only at the very end, when nothing handled it."
+    ],
+    "explain": "Shift+F9 passes an exception to the program."
+  },
+  {
+    "id": "exceptions-and-patching-06",
+    "lesson": "exceptions-and-patching",
+    "tags": [
+      "exception"
+    ],
+    "type": "mcq",
+    "prompt": "The status bar says 'First chance exception ... (C0000005)'. What kind of exception is it?",
+    "options": [
+      "Access violation",
+      "Breakpoint",
+      "Single step",
+      "Integer divide by zero"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. `0xC0000005` is EXCEPTION_ACCESS_VIOLATION.",
+      "Breakpoint is `0x80000003`.",
+      "Single step is `0x80000004`.",
+      "Divide by zero is `0xC0000094`."
+    ],
+    "explain": "Check the Memory Map: was the address valid? Check the SEH tab: is there a handler?"
+  },
+  {
+    "id": "exceptions-and-patching-07",
+    "lesson": "exceptions-and-patching",
+    "tags": [
+      "patching"
+    ],
+    "type": "mcq",
+    "prompt": "You patched the `jne` after a code check so it is never taken. The program prints a garbled flag. What is the likely reason?",
+    "options": [
+      "The flag is decrypted with a key derived from the correct input, which the patch does not supply",
+      "The patch was the wrong length",
+      "The debugger corrupted the output",
+      "The console uses the wrong font"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Patching skips the check but cannot create the right key.",
+      "A wrong length would usually crash, not print a garbled flag.",
+      "The debugger does not change output text.",
+      "Fonts do not garble decrypted data."
+    ],
+    "explain": "Extract the expected input at the compare instead."
+  },
+  {
+    "id": "exceptions-and-patching-08",
+    "lesson": "exceptions-and-patching",
+    "tags": [
+      "jcc",
+      "opcode"
+    ],
+    "type": "input",
+    "prompt": "At `0x00D11000` the bytes are `0F 84 10 00 00 00` (`je near`). What is the jump target (hex)?",
+    "accept": [
+      "0x00D11016",
+      "0xD11016"
+    ],
+    "format": "hex",
+    "explain": "The instruction is 6 bytes, so the next instruction is at `0x00D11006`. Target = `0x00D11006 + 0x10 = 0x00D11016`."
+  },
+  {
+    "id": "exceptions-and-patching-09",
+    "lesson": "exceptions-and-patching",
+    "tags": [
+      "exception",
+      "anti-debugging"
+    ],
+    "type": "mcq",
+    "prompt": "A sample installs an SEH handler, then deliberately executes an instruction that faults. If the debugger swallows the exception, the sample acts differently. How do you see the intended behaviour?",
+    "options": [
+      "Pass the exception to the program (Shift+F9), with a breakpoint on the handler address",
+      "Patch out the faulting instruction",
+      "Restart without a debugger",
+      "Set EIP to the entry point"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. The program's own handler runs, and your breakpoint shows you the hidden code.",
+      "That changes the control flow you want to understand.",
+      "You lose visibility.",
+      "That restarts nothing properly and corrupts state."
+    ],
+    "explain": "Exception based control flow is common in packers and anti-debug code."
+  },
+  {
+    "id": "debugging-workflow-01",
+    "lesson": "debugging-workflow",
+    "tags": [
+      "stack",
+      "cdecl"
+    ],
+    "type": "mcq",
+    "prompt": "You stopped at `call _strcmp` (it has not run). The code pushed `expected` first, then `typed`. What is at `[esp]` and `[esp+4]`?",
+    "options": [
+      "`[esp]` = pointer to `typed` (Str1), `[esp+4]` = pointer to `expected` (Str2)",
+      "`[esp]` = return address, `[esp+4]` = `typed`",
+      "`[esp]` = `expected`, `[esp+4]` = `typed`",
+      "Both are in registers, not on the stack"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. The last push is the first argument and sits at the top.",
+      "No return address yet; the call has not run.",
+      "That reverses the push order.",
+      "cdecl passes arguments on the stack."
+    ],
+    "explain": "Follow each pointer in the dump to read the two strings."
+  },
+  {
+    "id": "debugging-workflow-02",
+    "lesson": "debugging-workflow",
+    "tags": [
+      "windows-api",
+      "stack"
+    ],
+    "type": "mcq",
+    "prompt": "At the first instruction of `CreateFileW`, which slot holds `dwCreationDisposition` (the 5th argument)?",
+    "options": [
+      "`[esp+14h]`",
+      "`[esp+10h]`",
+      "`[esp+18h]`",
+      "`[esp+5]`"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Return address at `[esp]`, argument n at `[esp + 4n]`: 5 × 4 = `0x14`.",
+      "That is the 4th argument, `lpSecurityAttributes`.",
+      "That is the 6th argument, `dwFlagsAndAttributes`.",
+      "Arguments are 4 bytes each; offsets are multiples of 4."
+    ],
+    "explain": "Count in 4 byte steps from the return address."
+  },
+  {
+    "id": "debugging-workflow-03",
+    "lesson": "debugging-workflow",
+    "tags": [
+      "windows-api"
+    ],
+    "type": "mcq",
+    "prompt": "`dwCreationDisposition` on the stack is `00000002`. What will `CreateFileW` do?",
+    "options": [
+      "CREATE_ALWAYS: create the file, overwriting it if it exists",
+      "OPEN_EXISTING: open only if it exists",
+      "CREATE_NEW: fail if it exists",
+      "Delete the file"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. 2 = CREATE_ALWAYS.",
+      "That is 3.",
+      "That is 1.",
+      "CreateFileW does not delete files."
+    ],
+    "explain": "Expect `OpenResult: Created` or `Overwritten` in Procmon for this call."
+  },
+  {
+    "id": "debugging-workflow-04",
+    "lesson": "debugging-workflow",
+    "tags": [
+      "eax",
+      "windows-api"
+    ],
+    "type": "mcq",
+    "prompt": "After stepping over `CreateFileW`, `EAX = FFFFFFFF`. What does that mean?",
+    "options": [
+      "The call failed: INVALID_HANDLE_VALUE",
+      "A valid handle with a high number",
+      "The file is 4 GB",
+      "The call has not returned yet"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. CreateFileW returns `INVALID_HANDLE_VALUE` (-1) on failure.",
+      "Valid handles are small multiples of 4.",
+      "EAX holds a handle, not a size.",
+      "After a step over it has returned."
+    ],
+    "explain": "Read `EAX` right after the call, before the next instruction changes it."
+  },
+  {
+    "id": "debugging-workflow-05",
+    "lesson": "debugging-workflow",
+    "tags": [
+      "aslr",
+      "breakpoint"
+    ],
+    "type": "mcq",
+    "prompt": "You set `bp 0040129E` copied from IDA, press F9, and the breakpoint never hits although the program clearly reaches that code. Most likely mistake?",
+    "options": [
+      "Forgot ASLR: the module is loaded elsewhere, so rebase the address",
+      "Breakpoints do not work in main",
+      "The program is too fast",
+      "F9 skips breakpoints"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. New address = module base + RVA.",
+      "They work anywhere in code.",
+      "Speed does not matter to breakpoints.",
+      "F9 stops at breakpoints."
+    ],
+    "explain": "Write the module base at the top of your notes for every session."
+  },
+  {
+    "id": "debugging-workflow-06",
+    "lesson": "debugging-workflow",
+    "tags": [
+      "hardware-breakpoint"
+    ],
+    "type": "mcq",
+    "prompt": "A buffer is filled with decoded text at some unknown point after `ReadFile`. How do you find the decoder fastest?",
+    "options": [
+      "Set a hardware write breakpoint on the buffer's first DWORD and run",
+      "Single step from ReadFile until the text appears",
+      "Search the strings in IDA",
+      "Set a software breakpoint on the buffer"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. It stops right after the instruction that writes the buffer, inside the decoder.",
+      "Possible but slow.",
+      "The decoded text is not in the file.",
+      "Software breakpoints do not watch data."
+    ],
+    "explain": "Let the CPU find the writer for you."
+  },
+  {
+    "id": "debugging-workflow-07",
+    "lesson": "debugging-workflow",
+    "tags": [
+      "indirect-call"
+    ],
+    "type": "mcq",
+    "prompt": "The code has `call eax`, and IDA cannot tell where it goes. What do you do in x32dbg?",
+    "options": [
+      "Break at the `call eax` and read EAX; the register pane shows the target and often its symbol name",
+      "Step over it and hope",
+      "Patch it to NOPs",
+      "Read EIP after F8"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. The value of EAX at that moment is the target.",
+      "You learn nothing about the target.",
+      "That destroys the behaviour you want to see.",
+      "After F8 you are past the call already."
+    ],
+    "explain": "Indirect calls are where the debugger beats static analysis."
+  },
+  {
+    "id": "debugging-workflow-08",
+    "lesson": "debugging-workflow",
+    "tags": [
+      "cdecl",
+      "calling-convention"
+    ],
+    "type": "mcq",
+    "prompt": "After `call _strcmp` comes `add esp, 8`. What does it tell you?",
+    "options": [
+      "strcmp is cdecl: the caller removes the two 4 byte arguments",
+      "strcmp returned 8",
+      "strcmp is stdcall",
+      "The stack is corrupted"
+    ],
+    "answer": 0,
+    "why": [
+      "Correct. Two arguments, 8 bytes, cleaned by the caller.",
+      "The return value is in EAX, not ESP.",
+      "A stdcall callee would clean up with `ret 8`.",
+      "It is the normal cleanup."
+    ],
+    "explain": "C runtime functions are cdecl; Windows APIs are stdcall."
+  },
+  {
+    "id": "debugging-workflow-09",
+    "lesson": "debugging-workflow",
+    "tags": [
+      "strings",
+      "stack"
+    ],
+    "type": "input",
+    "prompt": "You stopped at `call _strcmp` in `trainer02.exe` and see this stack pane. What is the expected code? (type it exactly)",
+    "code": "0019FED0  0019FEF8  \"hello\"                 <- ESP\n0019FED4  0019FED8  \"MIH{r3ad_th3_st4ck}\"\n0019FED8  7B48494D",
+    "accept": [
+      "MIH{r3ad_th3_st4ck}"
+    ],
+    "format": "text",
+    "explain": "`[esp]` is Str1, the text you typed. `[esp+4]` is Str2, the expected value built by the program. Verify by restarting and typing it."
+  }
+]

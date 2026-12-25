@@ -1,0 +1,1377 @@
+[
+  {
+    "id": "processes-and-threads-01",
+    "lesson": "processes-and-threads",
+    "tags": [
+      "process",
+      "pid"
+    ],
+    "type": "mcq",
+    "prompt": "You start `invoice_viewer.exe` twice from the same folder. What does Windows create?",
+    "options": [
+      "Two processes with two different PIDs, both from one file",
+      "One process with two PIDs",
+      "Two processes that share one PID",
+      "Nothing new, the second start fails because the file is in use"
+    ],
+    "answer": 0,
+    "why": [
+      "Each start creates a new running instance with its own PID and its own memory.",
+      "A process has exactly one PID.",
+      "PIDs are unique while the processes exist.",
+      "Running an EXE does not lock it against a second run."
+    ],
+    "explain": "An executable is a passive file. Each run is a separate process. Many processes can come from one file."
+  },
+  {
+    "id": "processes-and-threads-02",
+    "lesson": "processes-and-threads",
+    "tags": [
+      "process-states",
+      "thread"
+    ],
+    "type": "mcq",
+    "prompt": "Every thread of `notes_sync.exe` is in the waiting state. What is the process doing?",
+    "options": [
+      "Using no CPU until an event, such as a timer or network data, wakes one of its threads",
+      "Running at full speed on all cores",
+      "It has terminated and its memory is gone",
+      "It is being created by the kernel"
+    ],
+    "answer": 0,
+    "why": [
+      "Waiting threads are not scheduled. When the event happens they become ready again.",
+      "Only running threads use the CPU.",
+      "A waiting process still exists, it is not terminated.",
+      "New is the creation state, not waiting."
+    ],
+    "explain": "Windows schedules threads. A process whose threads all wait sits idle, which is normal for most programs."
+  },
+  {
+    "id": "processes-and-threads-03",
+    "lesson": "processes-and-threads",
+    "tags": [
+      "peb",
+      "teb"
+    ],
+    "type": "input",
+    "prompt": "In a 32-bit sample you see the code below. Which PEB field ends up in EAX?",
+    "code": "mov eax, dword ptr fs:[0x30]\nmov eax, dword ptr [eax+8]",
+    "accept": [
+      "ImageBaseAddress",
+      "image base",
+      "imagebase",
+      "image base address",
+      "ImageBase"
+    ],
+    "format": "text",
+    "explain": "`fs:[0x30]` is the PEB pointer in the TEB. Offset `0x008` of the 32-bit PEB is `ImageBaseAddress`, where the EXE is loaded."
+  },
+  {
+    "id": "processes-and-threads-04",
+    "lesson": "processes-and-threads",
+    "tags": [
+      "context-switch",
+      "page-table"
+    ],
+    "type": "mcq",
+    "prompt": "The scheduler switches from a thread of process A to a thread of process B. What must change besides the registers?",
+    "options": [
+      "The page table base (CR3), so the address space becomes B's",
+      "Nothing else, threads share all memory",
+      "The kernel half of the address space is replaced",
+      "The PID stored in the CPU"
+    ],
+    "answer": 0,
+    "why": [
+      "Different processes have different page tables, so the CPU must load B's table base.",
+      "Only threads of the same process share an address space.",
+      "The kernel half is the same in every process.",
+      "The CPU has no PID register. The PID lives in kernel and TEB data."
+    ],
+    "explain": "A context switch saves and restores the thread context. Between processes it also swaps the page table base, which costs more."
+  },
+  {
+    "id": "processes-and-threads-05",
+    "lesson": "processes-and-threads",
+    "tags": [
+      "thread",
+      "teb",
+      "stack"
+    ],
+    "type": "multi",
+    "prompt": "Which of these does each thread have for itself? (choose all)",
+    "options": [
+      "A stack",
+      "A TEB",
+      "The process heap",
+      "A saved register context"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "why": [
+      "Every thread has its own stack.",
+      "There is one TEB per thread.",
+      "The process heap is shared by all threads.",
+      "Each thread has its own EIP, ESP and other registers, saved on a context switch."
+    ],
+    "explain": "Threads share the address space, heap, globals and handles. Stack, TEB and register context are per thread."
+  },
+  {
+    "id": "processes-and-threads-06",
+    "lesson": "processes-and-threads",
+    "tags": [
+      "teb",
+      "pid"
+    ],
+    "type": "mcq",
+    "prompt": "In the 32-bit TEB, what is stored at offset `0x24`?",
+    "options": [
+      "The thread ID",
+      "The process ID",
+      "The pointer to the PEB",
+      "The stack base"
+    ],
+    "answer": 0,
+    "why": [
+      "`ClientId` starts at `0x20`: PID at `0x20`, TID at `0x24`.",
+      "The PID is at `0x20`.",
+      "The PEB pointer is at `0x30`.",
+      "`StackBase` is at `0x04`."
+    ],
+    "explain": "Know the main TEB offsets: `0x00` ExceptionList, `0x04` StackBase, `0x08` StackLimit, `0x18` Self, `0x20` PID, `0x24` TID, `0x30` PEB."
+  },
+  {
+    "id": "processes-and-threads-07",
+    "lesson": "processes-and-threads",
+    "tags": [
+      "process-explorer",
+      "process"
+    ],
+    "type": "mcq",
+    "prompt": "Process Explorer shows `svchost.exe` as a child of `invoice_viewer.exe`, with image path `C:\\Users\\lab\\AppData\\Roaming\\svchost.exe`. What do you do?",
+    "options": [
+      "Treat it as suspicious: record path, command line, signature, threads and handles",
+      "Ignore it, svchost.exe is a system process",
+      "Conclude it is a kernel rootkit",
+      "Kill explorer.exe to stop it"
+    ],
+    "answer": 0,
+    "why": [
+      "A real svchost.exe runs from System32 and is started by services.exe. Wrong parent and wrong path are both red flags.",
+      "The name alone proves nothing, anyone can name a file svchost.exe.",
+      "Nothing here shows kernel code.",
+      "Explorer is unrelated, and killing processes destroys evidence."
+    ],
+    "explain": "Judge a process by path, parent, command line and signature, not by its name."
+  },
+  {
+    "id": "processes-and-threads-08",
+    "lesson": "processes-and-threads",
+    "tags": [
+      "teb",
+      "pid"
+    ],
+    "type": "input",
+    "prompt": "Which Windows API does this 32-bit code implement?",
+    "code": "mov eax, dword ptr fs:[0x18]\nmov eax, dword ptr [eax+0x20]\nret",
+    "accept": [
+      "GetCurrentProcessId",
+      "GetCurrentProcessId()"
+    ],
+    "format": "text",
+    "explain": "`fs:[0x18]` is the TEB address, and `[TEB+0x20]` is `ClientId.UniqueProcess`, the PID. No system call is needed."
+  },
+  {
+    "id": "processes-and-threads-09",
+    "lesson": "processes-and-threads",
+    "tags": [
+      "process-explorer"
+    ],
+    "type": "mcq",
+    "prompt": "A sample starts a copy of itself and exits within half a second. Process Explorer never showed the first process. Why?",
+    "options": [
+      "Process Explorer refreshes by polling, about once a second, so very short-lived processes can be missed",
+      "Process Explorer cannot show child processes",
+      "The sample ran in kernel mode",
+      "The sample never ran"
+    ],
+    "answer": 0,
+    "why": [
+      "Polling misses short events. Process Monitor records process creation events as they happen.",
+      "The tree view shows children.",
+      "Nothing suggests kernel code.",
+      "The copy appearing proves it ran."
+    ],
+    "explain": "Pair Process Explorer with Process Monitor, and raise the highlight duration in Process Explorer's options."
+  },
+  {
+    "id": "user-and-kernel-01",
+    "lesson": "user-and-kernel",
+    "tags": [
+      "user-mode",
+      "kernel-mode"
+    ],
+    "type": "mcq",
+    "prompt": "A tool runs as Administrator. In which CPU mode does its own code run?",
+    "options": [
+      "Ring 3, user mode, with a more powerful token",
+      "Ring 0, kernel mode",
+      "Ring 1",
+      "It switches to ring 0 for every instruction"
+    ],
+    "answer": 0,
+    "why": [
+      "Admin rights are about the token and access checks, not the CPU mode.",
+      "Only the kernel and drivers run in ring 0.",
+      "Windows does not use ring 1.",
+      "It only enters ring 0 through system calls, and then kernel code runs, not its own."
+    ],
+    "explain": "Administrator and SYSTEM processes are still user-mode processes. Kernel mode is a CPU mode, not a privilege level of a user."
+  },
+  {
+    "id": "user-and-kernel-02",
+    "lesson": "user-and-kernel",
+    "tags": [
+      "system-call",
+      "ntdll"
+    ],
+    "type": "mcq",
+    "prompt": "A 32-bit program calls `CreateFileW`. Which order is right?",
+    "options": [
+      "kernelbase CreateFileW, then ntdll NtCreateFile, then the system call, then ntoskrnl NtCreateFile",
+      "ntdll NtCreateFile, then kernelbase CreateFileW, then ntoskrnl",
+      "CreateFileW calls ntoskrnl directly with a normal call instruction",
+      "ntoskrnl, then ntdll, then kernelbase"
+    ],
+    "answer": 0,
+    "why": [
+      "Win32 layer, native layer, transition, kernel.",
+      "ntdll is below kernelbase, not above it.",
+      "User code cannot call kernel code with a normal call, the pages are supervisor only.",
+      "That is the return path, reversed."
+    ],
+    "explain": "The Win32 API sits on the native API in ntdll, which enters the kernel through a system call instruction."
+  },
+  {
+    "id": "user-and-kernel-03",
+    "lesson": "user-and-kernel",
+    "tags": [
+      "kernel-mode",
+      "debugger"
+    ],
+    "type": "mcq",
+    "prompt": "Why can x32dbg not step into the kernel part of `NtCreateFile`?",
+    "options": [
+      "Kernel code runs in ring 0, and stopping the kernel would stop the debugger too, so it needs a kernel debugger on a second system",
+      "ntdll is encrypted",
+      "The function has no code",
+      "x32dbg only supports 64-bit"
+    ],
+    "answer": 0,
+    "why": [
+      "A user-mode debugger lives inside the same OS. WinDbg on a second machine (or a host controlling a VM) can debug the kernel.",
+      "ntdll is a normal readable DLL.",
+      "The kernel routine does real work.",
+      "x32dbg is the 32-bit variant."
+    ],
+    "explain": "Kernel debugging needs two systems: debugger and debuggee."
+  },
+  {
+    "id": "user-and-kernel-04",
+    "lesson": "user-and-kernel",
+    "tags": [
+      "kernel-mode",
+      "user-mode",
+      "driver"
+    ],
+    "type": "multi",
+    "prompt": "Which statements are true? (choose all)",
+    "options": [
+      "User-mode malware can encrypt every file the user can access",
+      "Reaching kernel mode is the same as becoming administrator",
+      "A vulnerable signed driver can give code a way into ring 0",
+      "ntdll.dll is a kernel-mode file"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "why": [
+      "Ransomware does its damage from user mode.",
+      "They are different ideas: CPU mode versus token rights.",
+      "Vulnerable drivers are a known path into the kernel.",
+      "ntdll is user mode, the last layer before the kernel."
+    ],
+    "explain": "Separation is not safety, and user mode is not harmless."
+  },
+  {
+    "id": "user-and-kernel-05",
+    "lesson": "user-and-kernel",
+    "tags": [
+      "virtual-memory",
+      "kernel-mode"
+    ],
+    "type": "mcq",
+    "prompt": "User-mode code in a classic 32-bit process reads address `0x80001000`. What happens?",
+    "options": [
+      "An access violation, because kernel pages are mapped but supervisor only",
+      "It reads kernel data",
+      "It reads memory of another process",
+      "The CPU switches to kernel mode automatically"
+    ],
+    "answer": 0,
+    "why": [
+      "The User/Supervisor bit blocks ring 3 access.",
+      "The check stops the read.",
+      "The kernel half is shared, not another process.",
+      "Only system call instructions enter the kernel."
+    ],
+    "explain": "The upper half is present in every process but protected."
+  },
+  {
+    "id": "user-and-kernel-06",
+    "lesson": "user-and-kernel",
+    "tags": [
+      "system-call",
+      "anti-analysis"
+    ],
+    "type": "mcq",
+    "prompt": "Inside a sample's own `.text` you find `mov eax, 55h` followed by the bytes `0F 05`. The sample does not import `NtCreateFile`. Best reading?",
+    "options": [
+      "It makes a direct system call, skipping the ntdll stub",
+      "It is a normal compiled API call",
+      "The bytes are data and never run",
+      "It loads a kernel driver"
+    ],
+    "answer": 0,
+    "why": [
+      "`0F 05` is `syscall`. Normal programs leave this to ntdll. Direct calls avoid user-mode hooks.",
+      "Compiled calls go through the IAT.",
+      "Context (a register load right before) shows it is code.",
+      "No driver loading API or service is involved."
+    ],
+    "explain": "Search samples for `0F 05` and `0F 34` and note the service number loaded before them."
+  },
+  {
+    "id": "user-and-kernel-07",
+    "lesson": "user-and-kernel",
+    "tags": [
+      "system-call",
+      "stdcall"
+    ],
+    "type": "input",
+    "prompt": "A 32-bit ntdll stub ends with `ret 2Ch`. How many 4-byte arguments does the function take?",
+    "accept": [
+      "11"
+    ],
+    "format": "number",
+    "explain": "`0x2C` is 44 bytes, 44 / 4 = 11 arguments, removed by the callee (stdcall). `NtCreateFile` has 11 parameters."
+  },
+  {
+    "id": "user-and-kernel-08",
+    "lesson": "user-and-kernel",
+    "tags": [
+      "ntdll",
+      "system-call"
+    ],
+    "type": "mcq",
+    "prompt": "Which ntdll function family contains the system call stubs?",
+    "options": [
+      "`Nt` and `Zw` functions",
+      "`Rtl` functions",
+      "`Ldr` functions",
+      "`Csr` functions"
+    ],
+    "answer": 0,
+    "why": [
+      "`NtCreateFile`, `ZwCreateFile` and friends enter the kernel.",
+      "Rtl is the runtime library, mostly pure user mode helpers.",
+      "Ldr is the loader.",
+      "Csr talks to the subsystem process, not the stub family asked for."
+    ],
+    "explain": "Nt and Zw are the native API that wraps system calls."
+  },
+  {
+    "id": "virtual-memory-01",
+    "lesson": "virtual-memory",
+    "tags": [
+      "page"
+    ],
+    "type": "input",
+    "prompt": "With 4 KB pages, what is the virtual page number of `0x0040A7F3` (hex)?",
+    "accept": [
+      "0x40A"
+    ],
+    "format": "hex",
+    "explain": "Shift right by 12 bits, which drops the last three hex digits: `0x0040A`."
+  },
+  {
+    "id": "virtual-memory-02",
+    "lesson": "virtual-memory",
+    "tags": [
+      "page"
+    ],
+    "type": "input",
+    "prompt": "What is the offset inside the page for `0x0040A7F3` (hex)?",
+    "accept": [
+      "0x7F3"
+    ],
+    "format": "hex",
+    "explain": "The low 12 bits are the offset: the last three hex digits, `0x7F3`."
+  },
+  {
+    "id": "virtual-memory-03",
+    "lesson": "virtual-memory",
+    "tags": [
+      "page-table"
+    ],
+    "type": "input",
+    "prompt": "Using the classic 10 + 10 + 12 split, what is the page table index of `0x00C05123` (hex)?",
+    "code": "mov eax, 0x00C05123\nshr eax, 12\nand eax, 0x3FF   ; EAX = ?",
+    "accept": [
+      "0x5"
+    ],
+    "format": "hex",
+    "explain": "`0x00C05123 >> 12 = 0xC05`. `0xC05 AND 0x3FF = 0x005`. The page directory index is `0x00C05123 >> 22 = 3`."
+  },
+  {
+    "id": "virtual-memory-04",
+    "lesson": "virtual-memory",
+    "tags": [
+      "page-protection"
+    ],
+    "type": "mcq",
+    "prompt": "x32dbg's Memory Map shows a new region after the sample called `VirtualAlloc`: type `PRV`, protection `ERW--`, no module name. Best interpretation?",
+    "options": [
+      "Memory where code may be written at runtime, worth dumping and inspecting",
+      "The EXE's `.text` section",
+      "A stack guard page",
+      "Kernel memory"
+    ],
+    "answer": 0,
+    "why": [
+      "Private, writable and executable memory with no file behind it is where unpacked or injected code often lands.",
+      "Image sections are type IMG and have a module name.",
+      "Guard pages show `G` and are not executable.",
+      "Kernel memory does not appear in a user-mode memory map."
+    ],
+    "explain": "Combine type, protection, name and timing to judge a region."
+  },
+  {
+    "id": "virtual-memory-05",
+    "lesson": "virtual-memory",
+    "tags": [
+      "virtualalloc",
+      "page-protection"
+    ],
+    "type": "mcq",
+    "prompt": "What does this call request?",
+    "code": "push 40h\npush 3000h\npush 2000h\npush 0\ncall dword ptr [__imp__VirtualAlloc@16]",
+    "options": [
+      "8 KB, reserved and committed, read-write-execute",
+      "64 bytes, read-write",
+      "`0x3000` bytes, read only",
+      "8 KB, reserved only"
+    ],
+    "answer": 0,
+    "why": [
+      "stdcall pushes right to left: lpAddress 0, size `0x2000`, type `0x3000` (MEM_COMMIT or MEM_RESERVE), protect `0x40` (PAGE_EXECUTE_READWRITE).",
+      "No argument is 64 or read-write `0x04`.",
+      "`0x3000` is the allocation type, not the size.",
+      "`0x3000` includes MEM_COMMIT `0x1000`."
+    ],
+    "explain": "Read the push order backwards to map values to parameters."
+  },
+  {
+    "id": "virtual-memory-06",
+    "lesson": "virtual-memory",
+    "tags": [
+      "address-space"
+    ],
+    "type": "multi",
+    "prompt": "Which statements about a classic 32-bit address space are true? (choose all)",
+    "options": [
+      "`0x00000000` to `0x0000FFFF` is never accessible",
+      "The kernel half is the same in every process",
+      "The user half is the same in every process",
+      "Kernel pages are mapped but only usable in ring 0"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "why": [
+      "The low 64 KB catches NULL pointers.",
+      "Same kernel content is mapped into every process.",
+      "Each process has its own user half.",
+      "The supervisor bit protects them."
+    ],
+    "explain": "User `0x00000000` to `0x7FFFFFFF` differs per process, kernel `0x80000000` to `0xFFFFFFFF` is shared and protected."
+  },
+  {
+    "id": "virtual-memory-07",
+    "lesson": "virtual-memory",
+    "tags": [
+      "page"
+    ],
+    "type": "mcq",
+    "prompt": "A program crashes with an access violation reading `0x0000000C`. Most likely cause?",
+    "options": [
+      "A NULL pointer used with a field offset of `0xC`",
+      "A DEP violation",
+      "A stack cookie failure",
+      "A kernel exploit"
+    ],
+    "answer": 0,
+    "why": [
+      "Address 0 plus a structure offset lands in the no-access low 64 KB.",
+      "DEP is about executing, and the fault address would equal EIP.",
+      "Cookie failures end with `0xC0000409`, not a read fault.",
+      "Nothing points to the kernel."
+    ],
+    "explain": "Low fault addresses almost always mean NULL dereferences."
+  },
+  {
+    "id": "virtual-memory-08",
+    "lesson": "virtual-memory",
+    "tags": [
+      "virtual-memory",
+      "page-table"
+    ],
+    "type": "mcq",
+    "prompt": "Two processes read address `0x00403000` and get different values. Why?",
+    "options": [
+      "Each process has its own page table that maps that virtual page to a different frame",
+      "One of them is reading wrong memory",
+      "ASLR moved the physical RAM",
+      "The CPU cache is stale"
+    ],
+    "answer": 0,
+    "why": [
+      "Virtual addresses are per-process names.",
+      "Both reads are correct for their own process.",
+      "ASLR changes virtual bases, not RAM.",
+      "Caches are kept coherent."
+    ],
+    "explain": "Same virtual address, different address spaces."
+  },
+  {
+    "id": "virtual-memory-09",
+    "lesson": "virtual-memory",
+    "tags": [
+      "guard-page"
+    ],
+    "type": "mcq",
+    "prompt": "What happens on the first access to a page marked `PAGE_GUARD`?",
+    "options": [
+      "`STATUS_GUARD_PAGE_VIOLATION` is raised once and the guard flag is removed",
+      "The process is terminated every time",
+      "Nothing at all",
+      "The page is freed"
+    ],
+    "answer": 0,
+    "why": [
+      "It is a one-shot alarm. Stacks grow and memory breakpoints work this way.",
+      "After the first hit, access works normally.",
+      "There is an exception on the first touch.",
+      "The page stays committed."
+    ],
+    "explain": "Guard pages are a one-time trap, value `0x80000001`."
+  },
+  {
+    "id": "loading-an-image-01",
+    "lesson": "loading-an-image",
+    "tags": [
+      "entry-point",
+      "image-base"
+    ],
+    "type": "input",
+    "prompt": "ImageBase is `0x00400000`, AddressOfEntryPoint is `0x2A40`, and x32dbg shows the image at `0x01350000`. Where is the first instruction (hex)?",
+    "accept": [
+      "0x01352A40"
+    ],
+    "format": "hex",
+    "explain": "Use the actual base: `0x01350000 + 0x2A40 = 0x01352A40`. The preferred base does not matter once the image moved."
+  },
+  {
+    "id": "loading-an-image-02",
+    "lesson": "loading-an-image",
+    "tags": [
+      "loader",
+      "ntdll"
+    ],
+    "type": "mcq",
+    "prompt": "Which code runs first in user mode in a new process?",
+    "options": [
+      "The loader in ntdll (`LdrInitializeThunk`)",
+      "`main`",
+      "The EXE entry point",
+      "kernel32's DllMain"
+    ],
+    "answer": 0,
+    "why": [
+      "The first thread starts in ntdll, which loads DLLs and resolves imports.",
+      "main runs much later, from CRT startup code.",
+      "The entry point runs after the loader finishes.",
+      "DLL initialisation is called by the loader, after it starts."
+    ],
+    "explain": "ntdll's loader is the first user-mode code in every process."
+  },
+  {
+    "id": "loading-an-image-03",
+    "lesson": "loading-an-image",
+    "tags": [
+      "loader",
+      "dll"
+    ],
+    "type": "multi",
+    "prompt": "x32dbg stops at the entry breakpoint of an EXE. What has already happened? (choose all)",
+    "options": [
+      "The imported DLLs are loaded",
+      "`DllMain` of those DLLs ran with `DLL_PROCESS_ATTACH`",
+      "`main` has returned",
+      "TLS callbacks of the EXE ran"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "why": [
+      "Imports are resolved before the entry point.",
+      "DLL initialisation runs before the entry point.",
+      "main has not even started.",
+      "TLS callbacks run before the entry point, which is why debuggers offer to break on them."
+    ],
+    "explain": "At the entry point the process is fully built. Only CRT startup and main remain."
+  },
+  {
+    "id": "loading-an-image-04",
+    "lesson": "loading-an-image",
+    "tags": [
+      "iat",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "An IAT slot holds `0x000061A2` in the file and `0x76F21340` in memory. What happened?",
+    "options": [
+      "The loader looked up the imported function in its DLL's exports and wrote its address",
+      "A relocation added the delta",
+      "The file is packed",
+      "ASLR moved the IAT"
+    ],
+    "answer": 0,
+    "why": [
+      "On disk the slot points to the hint and name. The loader replaces it with the function address.",
+      "Relocations do not turn name RVAs into DLL addresses.",
+      "Normal binaries do this too.",
+      "ASLR moves bases, it does not fill tables."
+    ],
+    "explain": "Comparing IAT on disk and in memory shows import resolution at work."
+  },
+  {
+    "id": "loading-an-image-05",
+    "lesson": "loading-an-image",
+    "tags": [
+      "import"
+    ],
+    "type": "input",
+    "prompt": "A PE32 import lookup entry is `0x80000010`. This import is by ordinal. Which ordinal (hex)?",
+    "accept": [
+      "0x10"
+    ],
+    "format": "hex",
+    "explain": "Bit 31 (`0x80000000`) set means by ordinal. The low 16 bits are the ordinal: `0x10` (16)."
+  },
+  {
+    "id": "loading-an-image-06",
+    "lesson": "loading-an-image",
+    "tags": [
+      "crt-startup",
+      "entry-point"
+    ],
+    "type": "mcq",
+    "prompt": "In CRT startup code you see the lines below. What is `sub_401230`?",
+    "code": "push edi\npush ecx\npush dword ptr [esi]\ncall sub_401230\nadd esp, 0Ch\npush eax\ncall _exit",
+    "options": [
+      "`main`",
+      "The entry point",
+      "An exit handler",
+      "`DllMain`"
+    ],
+    "answer": 0,
+    "why": [
+      "Three arguments (argc, argv, envp), caller cleans 12 bytes, result goes to exit: the classic call to main.",
+      "The entry point is the startup routine containing this code.",
+      "The exit routine is `_exit`, called after.",
+      "DllMain takes 3 stdcall arguments and is not followed by exit."
+    ],
+    "explain": "Find main by its argument pattern and the call to exit right after."
+  },
+  {
+    "id": "loading-an-image-07",
+    "lesson": "loading-an-image",
+    "tags": [
+      "loader",
+      "process"
+    ],
+    "type": "mcq",
+    "prompt": "A process was created with `CREATE_SUSPENDED` and not resumed yet. What is the state of its image?",
+    "options": [
+      "The EXE and ntdll are mapped, no other DLLs are loaded and the IAT is still unresolved",
+      "Fully loaded, paused inside main",
+      "Nothing is mapped yet",
+      "Only the PEB exists, no thread"
+    ],
+    "answer": 0,
+    "why": [
+      "The kernel maps the image and ntdll. The loader has not run yet because the first thread has not started.",
+      "main is far away.",
+      "The kernel already mapped the image.",
+      "The first thread exists, suspended."
+    ],
+    "explain": "This is why the suspended state is interesting both for analysts and for injection techniques."
+  },
+  {
+    "id": "loading-an-image-08",
+    "lesson": "loading-an-image",
+    "tags": [
+      "loader",
+      "dll"
+    ],
+    "type": "mcq",
+    "prompt": "For a DLL not in the KnownDLLs list, where does the loader look first by default?",
+    "options": [
+      "The application's own folder",
+      "Always `C:\\Windows\\System32` first",
+      "The HKCU registry key",
+      "The internet"
+    ],
+    "answer": 0,
+    "why": [
+      "The application directory comes first, which is why a planted DLL next to an EXE can be loaded.",
+      "System32 is searched later for non-KnownDLLs.",
+      "The registry lists KnownDLLs, it is not a search location.",
+      "The loader never downloads."
+    ],
+    "explain": "DLL search order matters for spotting hijacking."
+  },
+  {
+    "id": "dlls-and-apis-01",
+    "lesson": "dlls-and-apis",
+    "tags": [
+      "coff-header",
+      "dll"
+    ],
+    "type": "mcq",
+    "prompt": "The two bytes at `e_lfanew + 0x16` are `02 21`. What is the file, and what are the bytes after clearing `IMAGE_FILE_DLL`?",
+    "options": [
+      "A DLL, new bytes `02 01`",
+      "An EXE, bytes stay `02 21`",
+      "A DLL, new bytes `00 21`",
+      "A DLL, new bytes `02 20`"
+    ],
+    "answer": 0,
+    "why": [
+      "Little-endian `02 21` is `0x2102`, which has `0x2000` set. Clearing it gives `0x0102`, stored `02 01`.",
+      "`0x2000` is set, so it is a DLL.",
+      "That clears `0x0002`, the executable bit, which breaks the file.",
+      "That clears `0x0100` (32BIT_MACHINE) and leaves `0x2000` set."
+    ],
+    "explain": "The DLL bit lives in the high byte, which is the second byte on disk."
+  },
+  {
+    "id": "dlls-and-apis-02",
+    "lesson": "dlls-and-apis",
+    "tags": [
+      "coff-header"
+    ],
+    "type": "input",
+    "prompt": "`e_lfanew` is `0x000000E8`. At which file offset is the COFF Characteristics field (hex)?",
+    "accept": [
+      "0xFE"
+    ],
+    "format": "hex",
+    "explain": "Characteristics is at signature + `0x16`: `0xE8 + 0x16 = 0xFE`."
+  },
+  {
+    "id": "dlls-and-apis-03",
+    "lesson": "dlls-and-apis",
+    "tags": [
+      "rundll32",
+      "export"
+    ],
+    "type": "mcq",
+    "prompt": "On 64-bit Windows, which command runs the unnamed ordinal 7 export of the 32-bit `helper.dll`?",
+    "options": [
+      "`C:\\Windows\\SysWOW64\\rundll32.exe C:\\lab\\helper.dll,#7`",
+      "`C:\\Windows\\System32\\rundll32.exe C:\\lab\\helper.dll, #7`",
+      "`rundll32.exe C:\\lab\\helper.dll 7`",
+      "`regsvr32.exe C:\\lab\\helper.dll #7`"
+    ],
+    "answer": 0,
+    "why": [
+      "32-bit rundll32, no space after the comma, `#` for an ordinal.",
+      "System32 holds the 64-bit rundll32, and the space after the comma is wrong.",
+      "The comma and `#` are needed.",
+      "regsvr32 calls DllRegisterServer, not an ordinal."
+    ],
+    "explain": "Match the bitness of rundll32 to the DLL and use `#N` for ordinals."
+  },
+  {
+    "id": "dlls-and-apis-04",
+    "lesson": "dlls-and-apis",
+    "tags": [
+      "windows-api",
+      "unicode"
+    ],
+    "type": "mcq",
+    "prompt": "A sample imports `RegOpenKeyExW` and `RegSetValueExW`. How do you search for its key names?",
+    "options": [
+      "Search for UTF-16LE (wide) strings",
+      "ASCII only",
+      "There will be no strings",
+      "Search for Base64 only"
+    ],
+    "answer": 0,
+    "why": [
+      "W functions take UTF-16 strings, so literals are stored wide.",
+      "An ASCII-only search misses wide strings.",
+      "Key names have to be somewhere, maybe encoded, but wide first.",
+      "Encoding is possible but not implied by the import."
+    ],
+    "explain": "The A or W suffix tells you which string encoding to look for."
+  },
+  {
+    "id": "dlls-and-apis-05",
+    "lesson": "dlls-and-apis",
+    "tags": [
+      "dllmain",
+      "rundll32"
+    ],
+    "type": "mcq",
+    "prompt": "In the VM you run `rundll32.exe sample.dll,Instal` (typo). What executes?",
+    "options": [
+      "`DllMain` with `DLL_PROCESS_ATTACH`, then rundll32 reports a missing entry point",
+      "Nothing, rundll32 checks the name first",
+      "`Install` runs anyway",
+      "rundll32 crashes before loading anything"
+    ],
+    "answer": 0,
+    "why": [
+      "rundll32 loads the DLL first, which runs DllMain, then looks up the export.",
+      "The lookup happens after loading.",
+      "Names must match exactly.",
+      "Loading succeeds, the lookup fails."
+    ],
+    "explain": "Any load of a DLL runs its attach code."
+  },
+  {
+    "id": "dlls-and-apis-06",
+    "lesson": "dlls-and-apis",
+    "tags": [
+      "dllmain"
+    ],
+    "type": "input",
+    "prompt": "In a standard `DllMain` frame, `cmp dword ptr [ebp+0Ch], ?` is checked for a DLL being loaded into the process. What value?",
+    "accept": [
+      "1"
+    ],
+    "format": "number",
+    "explain": "`[ebp+0Ch]` is `fdwReason`. `DLL_PROCESS_ATTACH` is 1. Detach is 0, thread attach 2, thread detach 3."
+  },
+  {
+    "id": "dlls-and-apis-07",
+    "lesson": "dlls-and-apis",
+    "tags": [
+      "windows-api",
+      "injection"
+    ],
+    "type": "mcq",
+    "prompt": "Imports `VirtualAllocEx`, `WriteProcessMemory` and `CreateRemoteThread` together suggest what?",
+    "options": [
+      "Running code inside another process",
+      "Keyboard capture",
+      "Downloading a file",
+      "Registry persistence"
+    ],
+    "answer": 0,
+    "why": [
+      "Allocate in another process, write into it, start a thread there.",
+      "Keyboard capture looks like `SetWindowsHookExA` or `GetAsyncKeyState`.",
+      "Downloading looks like wininet or urlmon APIs.",
+      "Persistence looks like `RegSetValueExW` or `CreateServiceW`."
+    ],
+    "explain": "Read API combinations, not single imports."
+  },
+  {
+    "id": "dlls-and-apis-08",
+    "lesson": "dlls-and-apis",
+    "tags": [
+      "dll",
+      "export"
+    ],
+    "type": "mcq",
+    "prompt": "A DLL sample has no export table. How do you see its behaviour in the lab?",
+    "options": [
+      "Load it (debugger DLL loader, or clear `IMAGE_FILE_DLL`) because its code runs from DllMain",
+      "It is harmless, without exports nothing can run",
+      "It cannot be loaded at all",
+      "Rename it to `.exe`, nothing else is needed"
+    ],
+    "answer": 0,
+    "why": [
+      "Its only path is the entry routine, which runs on load.",
+      "DllMain runs on load, exports are not needed.",
+      "LoadLibrary works on DLLs without exports.",
+      "Windows checks the header bit, not the extension."
+    ],
+    "explain": "No exports often means load-time behaviour, typical for injected modules."
+  },
+  {
+    "id": "dlls-and-apis-09",
+    "lesson": "dlls-and-apis",
+    "tags": [
+      "dll",
+      "windows-api"
+    ],
+    "type": "mcq",
+    "prompt": "On Windows 10, which DLL holds the real implementation behind most `kernel32` functions?",
+    "options": [
+      "`kernelbase.dll`",
+      "`ntoskrnl.exe`",
+      "`user32.dll`",
+      "`msvcrt.dll`"
+    ],
+    "answer": 0,
+    "why": [
+      "kernel32 forwards much of its work to kernelbase. Put breakpoints there.",
+      "ntoskrnl is the kernel, reached through ntdll.",
+      "user32 is windows and input.",
+      "msvcrt is the C runtime."
+    ],
+    "explain": "Breakpoints on kernelbase functions catch calls that kernel32 forwards."
+  },
+  {
+    "id": "aslr-dep-relocations-01",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "aslr",
+      "image-base"
+    ],
+    "type": "input",
+    "prompt": "IDA shows an address `0x00402B7C` with base `0x00400000`. x32dbg shows the module at `0x00EE0000`. Where do you set the breakpoint (hex)?",
+    "accept": [
+      "0x00EE2B7C"
+    ],
+    "format": "hex",
+    "explain": "RVA `0x2B7C`, plus the debugger base `0x00EE0000`, gives `0x00EE2B7C`."
+  },
+  {
+    "id": "aslr-dep-relocations-02",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "relocation"
+    ],
+    "type": "input",
+    "prompt": "A relocation block has VirtualAddress `0x2000`. One entry is `0x3518`. Which RVA does the loader patch (hex)?",
+    "accept": [
+      "0x2518"
+    ],
+    "format": "hex",
+    "explain": "Type is the top 4 bits (3, HIGHLOW). The offset is `0x518`. RVA = `0x2000 + 0x518 = 0x2518`."
+  },
+  {
+    "id": "aslr-dep-relocations-03",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "relocation",
+      "rebasing"
+    ],
+    "type": "input",
+    "prompt": "Preferred base `0x00400000`, actual base `0x00D50000`. A relocated dword holds `0x00405040` in the file. What does it hold after loading (hex)?",
+    "accept": [
+      "0x00D55040"
+    ],
+    "format": "hex",
+    "explain": "Delta = `0x00D50000 - 0x00400000 = 0x00950000`. New value = `0x00405040 + 0x00950000 = 0x00D55040`."
+  },
+  {
+    "id": "aslr-dep-relocations-04",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "dll-characteristics"
+    ],
+    "type": "multi",
+    "prompt": "DllCharacteristics is `0xC140`. Which flags are set? (choose all)",
+    "options": [
+      "DYNAMIC_BASE",
+      "NX_COMPAT",
+      "GUARD_CF",
+      "TERMINAL_SERVER_AWARE",
+      "HIGH_ENTROPY_VA"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "why": [
+      "`0x0040` is set.",
+      "`0x0100` is set.",
+      "`0x4000` is set.",
+      "`0x8000` is set.",
+      "`0x0020` is not set: `0xC140` = `0x8000 + 0x4000 + 0x0100 + 0x0040`."
+    ],
+    "explain": "Break the value into single bits and look each one up."
+  },
+  {
+    "id": "aslr-dep-relocations-05",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "relocation",
+      "jmp"
+    ],
+    "type": "mcq",
+    "prompt": "Which instruction needs no relocation entry when the image moves?",
+    "options": [
+      "`E8 xx xx xx xx` (relative call)",
+      "`FF 15 xx xx xx xx` (call through an IAT slot)",
+      "`68 xx xx xx xx` pushing the address of a string",
+      "`C7 05 xx xx xx xx yy yy yy yy` writing to a global"
+    ],
+    "answer": 0,
+    "why": [
+      "A relative call stores a distance, which does not change.",
+      "The IAT slot address is absolute.",
+      "The pushed address is absolute.",
+      "The global's address is absolute."
+    ],
+    "explain": "Only absolute addresses are listed in `.reloc`."
+  },
+  {
+    "id": "aslr-dep-relocations-06",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "aslr"
+    ],
+    "type": "mcq",
+    "prompt": "On Windows 10, how is the base address of `kernel32.dll` chosen?",
+    "options": [
+      "Randomly once per boot, then the same in every process until reboot",
+      "New random address in every process",
+      "Never randomised",
+      "Changes every minute"
+    ],
+    "answer": 0,
+    "why": [
+      "System DLLs share one base per boot so their pages can be shared.",
+      "That would prevent sharing of fixed-up pages.",
+      "ASLR applies to system DLLs.",
+      "Bases are fixed for the life of a loaded image."
+    ],
+    "explain": "EXEs each run, system DLLs per boot, stack and heap each run."
+  },
+  {
+    "id": "aslr-dep-relocations-07",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "stack-cookie"
+    ],
+    "type": "mcq",
+    "prompt": "What is this epilogue code for?",
+    "code": "mov  ecx, dword ptr [ebp-4]\nxor  ecx, ebp\ncall @__security_check_cookie@4\nmov  esp, ebp\npop  ebp\nret",
+    "options": [
+      "The `/GS` stack cookie check",
+      "A CFG check",
+      "An SEH handler",
+      "Applying a relocation"
+    ],
+    "answer": 0,
+    "why": [
+      "The value at `[ebp-4]` was `__security_cookie XOR ebp` in the prologue. It is checked before `ret`.",
+      "CFG checks targets of indirect calls with `__guard_check_icall_fptr`.",
+      "SEH is not involved.",
+      "Relocations are applied by the loader, not by function code."
+    ],
+    "explain": "Recognise and skip compiler plumbing while reversing."
+  },
+  {
+    "id": "aslr-dep-relocations-08",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "dep"
+    ],
+    "type": "mcq",
+    "prompt": "An access violation happens where the faulting address equals EIP, inside a `-RW--` heap region. What stopped the program?",
+    "options": [
+      "DEP, the CPU refused to execute a non-executable page",
+      "A stack cookie check",
+      "A NULL pointer read",
+      "CFG"
+    ],
+    "answer": 0,
+    "why": [
+      "Executing from RW memory with NX set faults, and the exception information says execute.",
+      "Cookie failures are `0xC0000409` fast fails.",
+      "The address is in a valid heap region, not near 0.",
+      "CFG fails with a fast fail at the check, not with an execute fault in the heap."
+    ],
+    "explain": "Fault address equal to EIP in data memory means a DEP violation."
+  },
+  {
+    "id": "aslr-dep-relocations-09",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "relocation",
+      "patching"
+    ],
+    "type": "mcq",
+    "prompt": "You patched a new absolute address into `.text` bytes that are covered by a relocation entry. The image then loads at a random base. What happens?",
+    "options": [
+      "The loader adds the delta to your patched bytes and corrupts them",
+      "Nothing, patches are ignored by the loader",
+      "The loader refuses to load the file",
+      "Windows repairs the patch"
+    ],
+    "answer": 0,
+    "why": [
+      "The loader patches every listed location, whatever you wrote there.",
+      "The loader does not know the bytes changed.",
+      "It loads normally.",
+      "There is no repair step."
+    ],
+    "explain": "Check `.reloc` before patching, and prefer relative jump patches."
+  },
+  {
+    "id": "aslr-dep-relocations-10",
+    "lesson": "aslr-dep-relocations",
+    "tags": [
+      "entry-point",
+      "aslr"
+    ],
+    "type": "input",
+    "prompt": "AddressOfEntryPoint is `0x1230`. ASLR loads the image at `0x00B70000`. Where is the first instruction (hex)?",
+    "accept": [
+      "0x00B71230"
+    ],
+    "format": "hex",
+    "explain": "`0x00B70000 + 0x1230 = 0x00B71230`. The field stays `0x1230`, only the base changed."
+  },
+  {
+    "id": "handles-registry-services-01",
+    "lesson": "handles-registry-services",
+    "tags": [
+      "registry"
+    ],
+    "type": "mcq",
+    "prompt": "Before a call to `RegOpenKeyExW` you see `push 80000001h` as the last push. Which root key is used?",
+    "options": [
+      "HKEY_CURRENT_USER",
+      "HKEY_LOCAL_MACHINE",
+      "HKEY_CLASSES_ROOT",
+      "HKEY_USERS"
+    ],
+    "answer": 0,
+    "why": [
+      "`0x80000001` is HKCU. The last push is the first argument, hKey.",
+      "HKLM is `0x80000002`.",
+      "HKCR is `0x80000000`.",
+      "HKU is `0x80000003`."
+    ],
+    "explain": "Predefined handle values tell you the root key in assembly."
+  },
+  {
+    "id": "handles-registry-services-02",
+    "lesson": "handles-registry-services",
+    "tags": [
+      "registry",
+      "run-key",
+      "wow64"
+    ],
+    "type": "mcq",
+    "prompt": "A 32-bit sample on 64-bit Windows writes a value under `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run`. You do not see it there in regedit. Where do you look?",
+    "options": [
+      "`HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run`",
+      "`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`",
+      "It was deleted by Windows",
+      "`HKCR\\Run`"
+    ],
+    "answer": 0,
+    "why": [
+      "WOW64 redirects many HKLM\\SOFTWARE paths of 32-bit processes to WOW6432Node.",
+      "HKCU is a different hive.",
+      "Nothing deleted it.",
+      "There is no such autostart key."
+    ],
+    "explain": "Always check the 32-bit view for 32-bit samples."
+  },
+  {
+    "id": "handles-registry-services-03",
+    "lesson": "handles-registry-services",
+    "tags": [
+      "registry"
+    ],
+    "type": "input",
+    "prompt": "A `REG_SZ` value is set to `C:\\x\\y.exe` (10 characters) with `RegSetValueExW`. What is `cbData` in bytes (decimal)?",
+    "accept": [
+      "22"
+    ],
+    "format": "number",
+    "explain": "UTF-16 uses 2 bytes per character, plus a 2-byte null: `(10 + 1) * 2 = 22` (`0x16`)."
+  },
+  {
+    "id": "handles-registry-services-04",
+    "lesson": "handles-registry-services",
+    "tags": [
+      "service",
+      "service-dll"
+    ],
+    "type": "mcq",
+    "prompt": "A service key has `Type = 0x20` and `ImagePath = %SystemRoot%\\System32\\svchost.exe -k mihgroup`. Where is the service's own code?",
+    "options": [
+      "In the DLL named by `Parameters\\ServiceDll`",
+      "Inside svchost.exe only",
+      "In the file named by `ImagePath` alone",
+      "In a Run key"
+    ],
+    "answer": 0,
+    "why": [
+      "Shared-process services are DLLs hosted by svchost, located through ServiceDll.",
+      "svchost is only the host.",
+      "ImagePath names the host, not the service DLL.",
+      "Run keys are unrelated to services."
+    ],
+    "explain": "For svchost services, always read `Parameters\\ServiceDll`."
+  },
+  {
+    "id": "handles-registry-services-05",
+    "lesson": "handles-registry-services",
+    "tags": [
+      "service"
+    ],
+    "type": "mcq",
+    "prompt": "A service has `Start = 4`. What does that mean?",
+    "options": [
+      "Disabled",
+      "Automatic",
+      "Manual",
+      "Boot"
+    ],
+    "answer": 0,
+    "why": [
+      "4 is disabled.",
+      "Automatic is 2.",
+      "Manual (demand) is 3.",
+      "Boot is 0."
+    ],
+    "explain": "Start: 0 boot, 1 system, 2 automatic, 3 manual, 4 disabled."
+  },
+  {
+    "id": "handles-registry-services-06",
+    "lesson": "handles-registry-services",
+    "tags": [
+      "regshot",
+      "procmon"
+    ],
+    "type": "mcq",
+    "prompt": "Regshot shows no change, but Process Monitor shows `RegSetValue` and then `RegDeleteValue` on a Run key during the run. Why?",
+    "options": [
+      "Regshot compares end states, the value was added and removed during the run",
+      "Regshot is broken",
+      "Process Monitor invents events",
+      "The value is in HKCR"
+    ],
+    "answer": 0,
+    "why": [
+      "A change undone before the second snapshot is invisible to a diff.",
+      "Regshot works, it just shows a different thing.",
+      "Process Monitor records real operations.",
+      "The event shows the Run key path."
+    ],
+    "explain": "Use Regshot for the end state and Process Monitor for the sequence."
+  },
+  {
+    "id": "handles-registry-services-07",
+    "lesson": "handles-registry-services",
+    "tags": [
+      "mutex",
+      "handle"
+    ],
+    "type": "mcq",
+    "prompt": "A sample calls `CreateMutexW` with a fixed name, then compares `GetLastError()` with `0B7h`. Why?",
+    "options": [
+      "To check whether another copy already created that mutex (ERROR_ALREADY_EXISTS, 183)",
+      "To check for access denied",
+      "To check whether a file exists",
+      "To check whether a debugger is attached"
+    ],
+    "answer": 0,
+    "why": [
+      "`0xB7` is 183, ERROR_ALREADY_EXISTS. The mutex acts as a single-instance marker.",
+      "Access denied is 5.",
+      "No file is involved.",
+      "Mutexes do not detect debuggers."
+    ],
+    "explain": "Fixed mutex names make good indicators."
+  },
+  {
+    "id": "handles-registry-services-08",
+    "lesson": "handles-registry-services",
+    "tags": [
+      "persistence",
+      "run-key",
+      "scheduled-task",
+      "service"
+    ],
+    "type": "multi",
+    "prompt": "Which locations can make a program start again later? (choose all)",
+    "options": [
+      "`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`",
+      "`HKLM\\SYSTEM\\CurrentControlSet\\Services`",
+      "`HKCR\\.txt`",
+      "`HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks`"
+    ],
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "why": [
+      "Runs at that user's logon.",
+      "Services start at boot or on demand.",
+      "A file association runs a handler when a file is opened, not by itself at startup.",
+      "Scheduled tasks run on their triggers."
+    ],
+    "explain": "Check Run keys, services and scheduled tasks first."
+  },
+  {
+    "id": "handles-registry-services-09",
+    "lesson": "handles-registry-services",
+    "tags": [
+      "handle"
+    ],
+    "type": "mcq",
+    "prompt": "Process A has handle `0x1C4` and process B also has handle `0x1C4`. What do you conclude?",
+    "options": [
+      "Nothing in common: handles are per-process, so they probably name different objects",
+      "They name the same object",
+      "B stole A's handle",
+      "They are kernel addresses"
+    ],
+    "answer": 0,
+    "why": [
+      "Each process has its own handle table.",
+      "Only DuplicateHandle or inheritance links handles, and values usually differ.",
+      "Handles cannot be taken by value.",
+      "They are table indexes, not addresses."
+    ],
+    "explain": "Compare object names and types, not handle numbers."
+  }
+]

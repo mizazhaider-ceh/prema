@@ -1,0 +1,1611 @@
+[
+  {
+    "id": "tool-hxd-01",
+    "lesson": "tool:hxd",
+    "tags": [
+      "magic-bytes",
+      "pe-format"
+    ],
+    "type": "mcq",
+    "prompt": "You open a file called `report.pdf` in HxD. The first two bytes are `4D 5A`. What is it most likely?",
+    "options": [
+      "A Windows executable or DLL with a misleading name",
+      "A normal PDF document",
+      "A ZIP archive",
+      "A plain text file"
+    ],
+    "answer": 0,
+    "why": [
+      "`4D 5A` is `MZ`, the start of every PE file. The extension does not decide the format.",
+      "A PDF starts with `%PDF` (`25 50 44 46`).",
+      "A ZIP file starts with `PK` (`50 4B`).",
+      "Plain text has no fixed magic bytes, and `MZ` at offset 0 is the PE signature."
+    ],
+    "explain": "Magic bytes beat file extensions. `MZ` means a PE file, so treat it as an executable."
+  },
+  {
+    "id": "tool-hxd-02",
+    "lesson": "tool:hxd",
+    "tags": [
+      "endianness",
+      "dos-header"
+    ],
+    "type": "input",
+    "prompt": "In HxD, the four bytes at offset `0x3C` are `80 00 00 00`. At which file offset does the `PE` signature start (hex)?",
+    "accept": [
+      "0x80"
+    ],
+    "format": "hex",
+    "explain": "Offset `0x3C` holds `e_lfanew` as a little-endian dword. `80 00 00 00` is `0x00000080`."
+  },
+  {
+    "id": "tool-hxd-03",
+    "lesson": "tool:hxd",
+    "tags": [
+      "patching"
+    ],
+    "type": "mcq",
+    "prompt": "You want to change one jump opcode in a copy of a sample. Which HxD setting must you check first?",
+    "options": [
+      "That HxD is in overwrite mode, not insert mode",
+      "That the data inspector shows float values",
+      "That 32 bytes per row are shown",
+      "That a bookmark is set on offset 0"
+    ],
+    "answer": 0,
+    "why": [
+      "Insert mode adds bytes and shifts the rest of the file, which breaks every offset in the PE headers.",
+      "The data inspector does not affect editing.",
+      "Bytes per row only changes the layout.",
+      "Bookmarks are only for navigation."
+    ],
+    "explain": "A patch must keep the file size and every offset the same, so you type over bytes in overwrite mode."
+  },
+  {
+    "id": "tool-hxd-04",
+    "lesson": "tool:hxd",
+    "tags": [
+      "utf-16le",
+      "strings"
+    ],
+    "type": "mcq",
+    "prompt": "In the text column you see `S.o.f.t.w.a.r.e.`. What does this tell you?",
+    "options": [
+      "It is a UTF-16LE string: each character is followed by a 00 byte",
+      "The file is corrupted between letters",
+      "It is a Base64 string",
+      "It is ASCII text with dots as real characters"
+    ],
+    "answer": 0,
+    "why": [
+      "UTF-16LE stores ASCII-range characters as the letter byte then `00`. HxD shows `00` as `.`.",
+      "This pattern is normal for wide strings, not corruption.",
+      "Base64 uses letters, digits, `+`, `/` and `=`, without zero bytes.",
+      "The dots are HxD's display for non-printable `00` bytes, not `2E` characters."
+    ],
+    "explain": "Search for wide strings as Unicode text, or you will miss them."
+  },
+  {
+    "id": "tool-die-01",
+    "lesson": "tool:die",
+    "tags": [
+      "packer",
+      "entropy"
+    ],
+    "type": "mcq",
+    "prompt": "DiE shows this for a sample. What is the best conclusion?",
+    "code": "PE32\n    Packer: UPX(3.96)[NRV,brute]\n    (Heur) Packer: Generic [High entropy + Last section EP]",
+    "options": [
+      "The file is probably packed with UPX; unpack or analyse dynamically before deep static work",
+      "The file is a .NET program",
+      "The file is certainly malware",
+      "The file is a normal unpacked MSVC program"
+    ],
+    "answer": 0,
+    "why": [
+      "A UPX signature plus a heuristic high-entropy hit is a strong packing sign.",
+      "Nothing here mentions .NET or the CLR.",
+      "Packing is not proof of malice. Many normal tools are packed.",
+      "The packer line and high entropy contradict a plain unpacked build."
+    ],
+    "explain": "DiE tells you what the file is and how it was built. Packing changes the next step, not the verdict."
+  },
+  {
+    "id": "tool-die-02",
+    "lesson": "tool:die",
+    "tags": [
+      "entropy"
+    ],
+    "type": "mcq",
+    "prompt": "A section has entropy 7.9 out of 8. What does that most likely mean?",
+    "options": [
+      "The data looks random: compressed or encrypted",
+      "The section is full of zero padding",
+      "The section holds normal x86 code",
+      "The section is empty on disk"
+    ],
+    "answer": 0,
+    "why": [
+      "Values near 8 mean almost every byte value is equally common, which is typical of compressed or encrypted data.",
+      "Zero padding gives entropy near 0.",
+      "Normal code is usually around 5.5 to 6.5.",
+      "An empty section has no bytes to measure."
+    ],
+    "explain": "High entropy is a hint of packing or encryption. Confirm with string count and section layout."
+  },
+  {
+    "id": "tool-die-03",
+    "lesson": "tool:die",
+    "tags": [
+      "dotnet",
+      "decompiler"
+    ],
+    "type": "mcq",
+    "prompt": "DiE reports `Library: .NET Framework` and `Language: C#`. Which tool should you open next to read the logic?",
+    "options": [
+      "dnSpyEx or ILSpy",
+      "x32dbg",
+      "Regshot",
+      "Wireshark"
+    ],
+    "answer": 0,
+    "why": [
+      ".NET files keep IL and metadata, so a .NET decompiler gives near-source C#.",
+      "x32dbg debugs native code; for managed code it shows the runtime, not your C# methods.",
+      "Regshot compares registry snapshots and does not read code.",
+      "Wireshark captures network traffic and does not read code."
+    ],
+    "explain": "Identify first, then pick the tool that fits the format."
+  },
+  {
+    "id": "tool-die-04",
+    "lesson": "tool:die",
+    "tags": [
+      "heuristics"
+    ],
+    "type": "mcq",
+    "prompt": "What does a line starting with `(Heur)` in DiE output mean?",
+    "options": [
+      "A conclusion from the heuristic engine, a lead backed by evidence but not an exact signature match",
+      "An exact signature match that proves the result",
+      "A message that the scan failed",
+      "A warning that the file was executed"
+    ],
+    "answer": 0,
+    "why": [
+      "DiE marks heuristic findings with `(Heur)` so they stay separate from exact signature matches.",
+      "Exact matches have no `(Heur)` prefix.",
+      "Failures are not reported this way.",
+      "DiE never runs the file."
+    ],
+    "explain": "Treat `(Heur)` lines as leads to check in other tools."
+  },
+  {
+    "id": "tool-pe-bear-01",
+    "lesson": "tool:pe-bear",
+    "tags": [
+      "rva",
+      "file-offset"
+    ],
+    "type": "input",
+    "prompt": "PE-bear shows `.text` with VirtAddr `0x1000` and RawAddr `0x400`. The entry point RVA is `0x13E0`. What is its file offset (hex)?",
+    "accept": [
+      "0x7E0"
+    ],
+    "format": "hex",
+    "explain": "File offset = RVA - section VirtAddr + section RawAddr = `0x13E0 - 0x1000 + 0x400 = 0x7E0`."
+  },
+  {
+    "id": "tool-pe-bear-02",
+    "lesson": "tool:pe-bear",
+    "tags": [
+      "section",
+      "permissions"
+    ],
+    "type": "mcq",
+    "prompt": "A section has the flags `0xE0000060`. What is unusual about it?",
+    "options": [
+      "It is readable, writable and executable (RWX)",
+      "It is read-only data",
+      "It is discarded at load time",
+      "It has no permissions at all"
+    ],
+    "answer": 0,
+    "why": [
+      "`0x80000000` write + `0x40000000` read + `0x20000000` execute = `0xE0000000`. RWX is common in packers.",
+      "Read-only data would be about `0x40000040`.",
+      "The discardable flag is `0x02000000`, which is not set.",
+      "The top three bits are all set."
+    ],
+    "explain": "Normal code is R-X and normal data is RW-. RWX sections deserve attention."
+  },
+  {
+    "id": "tool-pe-bear-03",
+    "lesson": "tool:pe-bear",
+    "tags": [
+      "section",
+      "bss"
+    ],
+    "type": "mcq",
+    "prompt": "In PE-bear, `.bss` has RawSize `0x0` and VirtSize `0xA74`. What does this mean?",
+    "options": [
+      "The section takes no space on disk and is filled with zeros in memory",
+      "The section is corrupted and the file will not load",
+      "The section holds the packed payload",
+      "PE-bear failed to read it"
+    ],
+    "answer": 0,
+    "why": [
+      "Uninitialized data needs no bytes in the file. The loader reserves zeroed memory for it.",
+      "This layout is normal and loads fine.",
+      "Zero raw bytes cannot hold any payload.",
+      "The values are read correctly; this is the real layout."
+    ],
+    "explain": "Raw size is the size on disk. Virtual size is the size in memory."
+  },
+  {
+    "id": "tool-pe-bear-04",
+    "lesson": "tool:pe-bear",
+    "tags": [
+      "import",
+      "packer"
+    ],
+    "type": "mcq",
+    "prompt": "A sample imports only `LoadLibraryA`, `GetProcAddress` and `VirtualProtect` from `kernel32.dll`. What is the best next step?",
+    "options": [
+      "Check entropy and section layout for packing, and plan to see the real imports at runtime",
+      "Conclude it does nothing because it imports so little",
+      "Conclude it is a keylogger",
+      "Delete the import table and re-scan"
+    ],
+    "answer": 0,
+    "why": [
+      "A tiny import list like this is typical for a packer stub that resolves the real APIs after unpacking.",
+      "Few imports often means hidden imports, not no behaviour.",
+      "Nothing here points to keyboard APIs.",
+      "Editing the sample destroys evidence and does not reveal anything."
+    ],
+    "explain": "Hidden imports are resolved at runtime. Confirm packing, then use a debugger or dynamic analysis."
+  },
+  {
+    "id": "tool-pestudio-01",
+    "lesson": "tool:pestudio",
+    "tags": [
+      "import",
+      "persistence"
+    ],
+    "type": "multi",
+    "prompt": "pestudio flags these imports. Which capabilities do they suggest? (choose all)",
+    "code": "RegSetValueExA      x  advapi32.dll\nCreateServiceA      x  advapi32.dll\nURLDownloadToFileA  x  urlmon.dll",
+    "options": [
+      "Writing a registry value, often for persistence",
+      "Creating a service",
+      "Downloading a file from a URL",
+      "Reading the keyboard"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "`RegSetValueExA` writes registry values, often a Run key.",
+      "`CreateServiceA` installs a service.",
+      "`URLDownloadToFileA` downloads a URL to a file.",
+      "No keyboard APIs (like `GetAsyncKeyState` or `SetWindowsHookExA`) are listed."
+    ],
+    "explain": "Group imports by capability, then confirm with strings and dynamic analysis."
+  },
+  {
+    "id": "tool-pestudio-02",
+    "lesson": "tool:pestudio",
+    "tags": [
+      "opsec"
+    ],
+    "type": "mcq",
+    "prompt": "Your lab VM is offline and pestudio shows no VirusTotal score. What should you do?",
+    "options": [
+      "Nothing; record the hashes and continue offline",
+      "Bridge the VM to the internet to get the score",
+      "Upload the sample to a public sandbox",
+      "Rename the sample and try again"
+    ],
+    "answer": 0,
+    "why": [
+      "An offline lab is the safe state. You can search the hash later from a clean machine if allowed.",
+      "Connecting a malware VM to a real network breaks isolation.",
+      "Uploading shares the sample and breaks OPSEC.",
+      "The name does not change the hash or the lookup."
+    ],
+    "explain": "OPSEC first. A missing online score is not a problem for analysis."
+  },
+  {
+    "id": "tool-pestudio-03",
+    "lesson": "tool:pestudio",
+    "tags": [
+      "strings",
+      "import"
+    ],
+    "type": "mcq",
+    "prompt": "pestudio shows the string `http://update.example.com/check` but no network-related imports. What is the most careful reading?",
+    "options": [
+      "The URL is an indicator, but the program may not use it directly; check code or runtime behaviour",
+      "The program definitely contacts this URL on start",
+      "pestudio must be wrong about the imports",
+      "The string is a DLL name"
+    ],
+    "answer": 0,
+    "why": [
+      "A string shows presence, not use. Without network imports it may be unused, or APIs may be resolved at runtime.",
+      "Strings alone cannot prove behaviour.",
+      "Missing imports are a real finding, not an error.",
+      "It is a URL, not a module name."
+    ],
+    "explain": "Combine strings with imports and code before you claim a behaviour."
+  },
+  {
+    "id": "tool-pestudio-04",
+    "lesson": "tool:pestudio",
+    "tags": [
+      "licence"
+    ],
+    "type": "mcq",
+    "prompt": "A colleague wants to use the pestudio basic edition for paid incident response work. What is the issue?",
+    "options": [
+      "The basic edition may not be used in a professional or corporate environment",
+      "The basic edition cannot open 32-bit files",
+      "The basic edition runs the sample",
+      "There is no issue"
+    ],
+    "answer": 0,
+    "why": [
+      "The vendor states the basic edition is not for professional or corporate use.",
+      "It reads 32-bit PE files fine.",
+      "pestudio never runs the file.",
+      "The licence restriction is the issue."
+    ],
+    "explain": "Check tool licences before using them at work."
+  },
+  {
+    "id": "tool-strings-01",
+    "lesson": "tool:strings",
+    "tags": [
+      "utf-16le",
+      "strings"
+    ],
+    "type": "mcq",
+    "prompt": "`strings -a trainer01.exe` does not show `Software\\MIHx01\\Trainer01`, but `strings -u` does. Why?",
+    "options": [
+      "The string is stored as UTF-16LE, and `-a` searches ASCII only",
+      "The string is encrypted",
+      "`-u` decrypts strings",
+      "The minimum length is too high"
+    ],
+    "answer": 0,
+    "why": [
+      "`-a` means ASCII only. Wide strings need Unicode search (`-u`, or the default which does both).",
+      "An encrypted string would not appear with `-u` either.",
+      "`-u` only changes the encoding searched; it does not decrypt.",
+      "The same length rule applies in both runs."
+    ],
+    "explain": "Sysinternals Strings searches both by default. Restricting to `-a` hides wide strings."
+  },
+  {
+    "id": "tool-strings-02",
+    "lesson": "tool:strings",
+    "tags": [
+      "strings",
+      "length"
+    ],
+    "type": "mcq",
+    "prompt": "Which command gives fewer, longer strings to reduce noise?",
+    "options": [
+      "strings -n 8 sample.exe",
+      "strings -n 2 sample.exe",
+      "strings -s sample.exe",
+      "strings -o sample.exe"
+    ],
+    "answer": 0,
+    "why": [
+      "`-n 8` sets the minimum length to 8 characters, cutting short noise.",
+      "`-n 2` makes output noisier, not quieter.",
+      "`-s` recurses into folders.",
+      "`-o` adds offsets but does not filter."
+    ],
+    "explain": "Raise `-n` to cut noise, but check a lower value too so short strings like `cmd` are not lost."
+  },
+  {
+    "id": "tool-strings-03",
+    "lesson": "tool:strings",
+    "tags": [
+      "obfuscation",
+      "packer"
+    ],
+    "type": "mcq",
+    "prompt": "A 300 KB executable gives only a handful of readable strings, mostly random-looking. What should you check next?",
+    "options": [
+      "Entropy and packer signatures in DiE",
+      "Nothing, the program has no text",
+      "Network traffic in Wireshark first",
+      "The file's icon in Resource Hacker"
+    ],
+    "answer": 0,
+    "why": [
+      "Very few readable strings is a classic sign of packing or encoding. DiE shows entropy and packer signatures.",
+      "Real programs nearly always contain text; hiding it is the point of packing.",
+      "Dynamic analysis comes later; first finish static triage.",
+      "The icon does not explain missing strings."
+    ],
+    "explain": "Missing strings are evidence too: they point to packing or runtime decoding."
+  },
+  {
+    "id": "tool-strings-04",
+    "lesson": "tool:strings",
+    "tags": [
+      "file-offset",
+      "hex"
+    ],
+    "type": "input",
+    "prompt": "GNU strings with `-t x` prints `7698 Correct! MIH{...}`. You want to jump there in HxD with Ctrl+G. Which offset do you enter (hex)?",
+    "accept": [
+      "0x7698"
+    ],
+    "format": "hex",
+    "explain": "`-t x` prints the file offset in hex, so you enter `7698` as a hex offset. With `-t d` the same offset would print as `30360`."
+  },
+  {
+    "id": "tool-ghidra-01",
+    "lesson": "tool:ghidra",
+    "tags": [
+      "decompiler",
+      "pointer"
+    ],
+    "type": "mcq",
+    "prompt": "Ghidra's decompiler shows `strcmp(*(char **)(param_2 + 4), \"open-sesame\")` in `main`. What is `*(char **)(param_2 + 4)` in a 32-bit program?",
+    "options": [
+      "argv[1]",
+      "argv[4]",
+      "argc + 4",
+      "The return address"
+    ],
+    "answer": 0,
+    "why": [
+      "`param_2` is `argv`. Each pointer is 4 bytes, so `+ 4` bytes is the second element, `argv[1]`.",
+      "`argv[4]` would be `+ 16` bytes.",
+      "`argc` is `param_1`, an integer, not a pointer array.",
+      "The return address is not a parameter."
+    ],
+    "explain": "Pointer arithmetic in raw decompiler output is in bytes. Retype `param_2` as `char **` and it reads `param_2[1]`."
+  },
+  {
+    "id": "tool-ghidra-02",
+    "lesson": "tool:ghidra",
+    "tags": [
+      "cross-reference",
+      "workflow"
+    ],
+    "type": "mcq",
+    "prompt": "You found the string `Correct! MIH{...}` in Window > Defined Strings. What is the fastest way to the code that prints it?",
+    "options": [
+      "Double-click the string, then follow its XREF in the listing",
+      "Scroll the listing from the entry point",
+      "Run the program in Ghidra's debugger",
+      "Search memory for the bytes `E8`"
+    ],
+    "answer": 0,
+    "why": [
+      "The XREF shows every place that references the string. Following it lands in the function using it.",
+      "Scrolling from the entry point is slow and passes runtime startup code first.",
+      "Running is not needed to find a static reference.",
+      "`E8` is a call opcode and matches thousands of places."
+    ],
+    "explain": "Strings to XREF to function is the core static workflow."
+  },
+  {
+    "id": "tool-ghidra-03",
+    "lesson": "tool:ghidra",
+    "tags": [
+      "shortcuts"
+    ],
+    "type": "mcq",
+    "prompt": "Which Ghidra key renames the function or label at the cursor (default keys)?",
+    "options": [
+      "L",
+      "N",
+      "X",
+      "F5"
+    ],
+    "answer": 0,
+    "why": [
+      "Ghidra's cheat sheet lists `L` for add/edit label and rename function or variable.",
+      "`N` is IDA's rename key, not Ghidra's default.",
+      "`X` is IDA's cross reference key.",
+      "`F5` is IDA's decompile key."
+    ],
+    "explain": "Know both tools' keys: Ghidra uses `L` to rename and `G` to go to an address."
+  },
+  {
+    "id": "tool-ghidra-04",
+    "lesson": "tool:ghidra",
+    "tags": [
+      "packer",
+      "decompiler"
+    ],
+    "type": "mcq",
+    "prompt": "Ghidra shows only a short, strange loop at the entry point and almost no functions for a sample DiE calls packed. What is the best next step?",
+    "options": [
+      "Unpack it at runtime with a debugger, dump it, then load the dump in Ghidra",
+      "Keep renaming the stub until it makes sense",
+      "Trust the decompiler output as the real program",
+      "Change Ghidra's language to ARM"
+    ],
+    "answer": 0,
+    "why": [
+      "The real code exists only in memory after the stub runs. Dumping it gives Ghidra something to analyse.",
+      "The stub is not the program's logic.",
+      "Decompiling the stub only shows the unpacker.",
+      "The file is x86; the wrong language makes it worse."
+    ],
+    "explain": "Static tools see what is on disk. Packed code must be unpacked first."
+  },
+  {
+    "id": "tool-ida-free-01",
+    "lesson": "tool:ida-free",
+    "tags": [
+      "jcc",
+      "zf"
+    ],
+    "type": "mcq",
+    "prompt": "IDA shows `call _strcmp` then `test eax, eax` then `jnz short loc_4014CC`, where `loc_4014CC` prints `Wrong password`. When is the jump taken?",
+    "options": [
+      "When strcmp returns non-zero, so the strings differ",
+      "When strcmp returns zero, so the strings match",
+      "Always",
+      "Never"
+    ],
+    "answer": 0,
+    "why": [
+      "`test eax, eax` sets ZF only when EAX is 0. `jnz` jumps when ZF is 0, meaning EAX was not 0.",
+      "A zero result sets ZF, so `jnz` does not jump and the success path runs.",
+      "`jnz` is conditional.",
+      "It is taken whenever the strings differ."
+    ],
+    "explain": "`strcmp` returns 0 for equal strings. `jnz` after `test` means 'jump if different'."
+  },
+  {
+    "id": "tool-ida-free-02",
+    "lesson": "tool:ida-free",
+    "tags": [
+      "shortcuts"
+    ],
+    "type": "mcq",
+    "prompt": "In IDA, which key switches between graph view and text view?",
+    "options": [
+      "Space",
+      "Tab",
+      "X",
+      "G"
+    ],
+    "answer": 0,
+    "why": [
+      "Space toggles graph and linear (text) view.",
+      "Tab jumps to the pseudocode view.",
+      "X opens cross references.",
+      "G jumps to an address."
+    ],
+    "explain": "Space for graph or text, X for xrefs, N for rename, G for go to."
+  },
+  {
+    "id": "tool-ida-free-03",
+    "lesson": "tool:ida-free",
+    "tags": [
+      "decompiler",
+      "opsec"
+    ],
+    "type": "mcq",
+    "prompt": "You are in an offline lab VM with IDA Free. Pressing F5 gives no pseudocode. Why?",
+    "options": [
+      "IDA Free's decompiler is cloud-based and needs a network connection",
+      "F5 is not a valid IDA key",
+      "The sample is a .NET file",
+      "Auto-analysis deleted the functions"
+    ],
+    "answer": 0,
+    "why": [
+      "The free edition's x86/x64 decompiler runs in the cloud, so it fails offline.",
+      "F5 is the well-known pseudocode key.",
+      "Nothing says it is .NET; the issue is the cloud decompiler.",
+      "Auto-analysis does not delete functions."
+    ],
+    "explain": "Practise reading assembly and graphs so an offline lab does not stop you."
+  },
+  {
+    "id": "tool-ida-free-04",
+    "lesson": "tool:ida-free",
+    "tags": [
+      "cross-reference"
+    ],
+    "type": "mcq",
+    "prompt": "You are on the string `aOpenSesame` in IDA. Which key lists every place that uses it?",
+    "options": [
+      "X",
+      "N",
+      "Q",
+      "Esc"
+    ],
+    "answer": 0,
+    "why": [
+      "X opens the cross references to the item.",
+      "N renames it.",
+      "Q shows a value as hex.",
+      "Esc goes back to the previous position."
+    ],
+    "explain": "Cross references connect data to the code that uses it."
+  },
+  {
+    "id": "tool-procmon-01",
+    "lesson": "tool:procmon",
+    "tags": [
+      "persistence",
+      "run-key"
+    ],
+    "type": "mcq",
+    "prompt": "Procmon shows this event. What has the sample most likely done?",
+    "code": "notes_sync.exe  5120  RegSetValue  HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\NotesSync  SUCCESS",
+    "options": [
+      "Set itself to start at every logon of the user",
+      "Deleted a startup entry",
+      "Only read a registry value",
+      "Created a scheduled task"
+    ],
+    "answer": 0,
+    "why": [
+      "A successful `RegSetValue` under `CurrentVersion\\Run` registers a program to start at logon.",
+      "A delete would be `RegDeleteValue`.",
+      "Reading would be `RegQueryValue`.",
+      "Scheduled tasks live under TaskCache and the Tasks folder, not the Run key."
+    ],
+    "explain": "Filter on `RegSetValue` and look for Run, RunOnce, Services and TaskCache paths."
+  },
+  {
+    "id": "tool-procmon-02",
+    "lesson": "tool:procmon",
+    "tags": [
+      "procmon",
+      "workflow"
+    ],
+    "type": "mcq",
+    "prompt": "What is the correct order before starting a sample?",
+    "options": [
+      "Ctrl+E (stop), Ctrl+X (clear), Ctrl+L (filter), Ctrl+E (start), then run the sample",
+      "Run the sample, then start Procmon",
+      "Ctrl+L, run the sample, then Ctrl+X",
+      "Ctrl+X after the sample finishes, then read the events"
+    ],
+    "answer": 0,
+    "why": [
+      "Stop, clear, filter, then capture, so the log starts clean and the sample's first actions are recorded.",
+      "Starting Procmon after the sample loses its first actions.",
+      "Clearing after the run deletes the events you want.",
+      "Ctrl+X clears the display, so you would lose the run."
+    ],
+    "explain": "Procmon must be capturing before the sample starts."
+  },
+  {
+    "id": "tool-procmon-03",
+    "lesson": "tool:procmon",
+    "tags": [
+      "registry"
+    ],
+    "type": "mcq",
+    "prompt": "`RegOpenKey HKCU\\Software\\MIHx01\\Trainer01` has the result `NAME NOT FOUND`. What does it mean?",
+    "options": [
+      "The program looked for the key, but it does not exist",
+      "The program created the key",
+      "Procmon failed to record the event",
+      "The key exists but access was denied"
+    ],
+    "answer": 0,
+    "why": [
+      "`NAME NOT FOUND` means the path does not exist. The attempt itself is still useful evidence.",
+      "Creating a key would show `RegCreateKey` with `SUCCESS`.",
+      "The event was recorded; the result is the operation's outcome.",
+      "Access problems show `ACCESS DENIED`."
+    ],
+    "explain": "Failed lookups reveal what a program expects to find, such as config keys or analysis tools."
+  },
+  {
+    "id": "tool-procmon-04",
+    "lesson": "tool:procmon",
+    "tags": [
+      "process",
+      "child"
+    ],
+    "type": "mcq",
+    "prompt": "You filtered on `Process Name is notes_sync.exe` and see little activity, but Regshot shows many changes. What did you probably miss?",
+    "options": [
+      "A child process with another name that did the work",
+      "Procmon cannot see registry events",
+      "Regshot invents changes",
+      "The sample must be run twice"
+    ],
+    "answer": 0,
+    "why": [
+      "Droppers often start a second process. Check the process tree (Ctrl+T) and add its name to the filter.",
+      "Procmon records registry events by default.",
+      "Regshot reports real differences (plus some normal system noise).",
+      "Running twice is not the issue; the filter is."
+    ],
+    "explain": "Follow every process the sample starts, not only the first one."
+  },
+  {
+    "id": "tool-process-explorer-01",
+    "lesson": "tool:process-explorer",
+    "tags": [
+      "handle",
+      "mutex"
+    ],
+    "type": "mcq",
+    "prompt": "In Process Explorer's handle view you see `Mutant \\Sessions\\1\\BaseNamedObjects\\MIH-notes-sync-single`. What is it and why note it?",
+    "options": [
+      "A named mutex, often used so only one copy runs; the name is a good detection indicator",
+      "A registry key used for persistence",
+      "A network socket",
+      "A loaded DLL"
+    ],
+    "answer": 0,
+    "why": [
+      "`Mutant` is the kernel name for a mutex. Unique mutex names make good indicators.",
+      "Registry keys show as type `Key`.",
+      "Sockets show as file handles to network devices, not Mutant.",
+      "DLLs appear in DLL view (Ctrl+D), not as Mutant handles."
+    ],
+    "explain": "Handle view (Ctrl+H) shows mutexes, files, keys and more for the selected process."
+  },
+  {
+    "id": "tool-process-explorer-02",
+    "lesson": "tool:process-explorer",
+    "tags": [
+      "process",
+      "strings"
+    ],
+    "type": "mcq",
+    "prompt": "A string appears in Process Explorer's Strings tab under **Memory** but not under **Image**. What does it suggest?",
+    "options": [
+      "The string was built, unpacked or decoded at runtime",
+      "The file on disk is corrupted",
+      "The string belongs to another process",
+      "Process Explorer is showing a bug"
+    ],
+    "answer": 0,
+    "why": [
+      "Image strings come from the file on disk; memory strings come from the running process. A memory-only string was created at runtime.",
+      "A difference between disk and memory is normal for packed or encoding samples.",
+      "The tab shows the selected process only.",
+      "This difference is exactly what the comparison is for."
+    ],
+    "explain": "Comparing image and memory strings is a quick unpacking check."
+  },
+  {
+    "id": "tool-process-explorer-03",
+    "lesson": "tool:process-explorer",
+    "tags": [
+      "process",
+      "short-lived"
+    ],
+    "type": "mcq",
+    "prompt": "A sample starts a child process that exits within a second. You never see it in Process Explorer. Which tool records it reliably?",
+    "options": [
+      "Process Monitor",
+      "Regshot",
+      "HxD",
+      "Resource Hacker"
+    ],
+    "answer": 0,
+    "why": [
+      "Procmon records process create and exit events, even very short ones.",
+      "Regshot compares registry snapshots and has no process list.",
+      "HxD edits bytes.",
+      "Resource Hacker reads resources."
+    ],
+    "explain": "Process Explorer shows the present and polls. Procmon records history."
+  },
+  {
+    "id": "tool-process-explorer-04",
+    "lesson": "tool:process-explorer",
+    "tags": [
+      "shortcuts"
+    ],
+    "type": "mcq",
+    "prompt": "Which keys switch Process Explorer's lower pane to DLL view and to handle view?",
+    "options": [
+      "Ctrl+D for DLLs, Ctrl+H for handles",
+      "Ctrl+H for DLLs, Ctrl+D for handles",
+      "F7 and F8",
+      "Space and Tab"
+    ],
+    "answer": 0,
+    "why": [
+      "Ctrl+D shows DLLs and Ctrl+H shows handles of the selected process.",
+      "The keys are the other way round.",
+      "F7 and F8 are debugger stepping keys.",
+      "Space pauses updates; Tab is not a lower pane switch."
+    ],
+    "explain": "Ctrl+L shows or hides the lower pane, and Space pauses the display."
+  },
+  {
+    "id": "tool-regshot-01",
+    "lesson": "tool:regshot",
+    "tags": [
+      "regshot",
+      "workflow"
+    ],
+    "type": "mcq",
+    "prompt": "You ran the sample and only then opened Regshot. What can you still get from Regshot for that run?",
+    "options": [
+      "Nothing useful; the 1st shot must be taken before the sample runs",
+      "A full list of changes, Regshot detects the time automatically",
+      "Only the deleted keys",
+      "Only file changes"
+    ],
+    "answer": 0,
+    "why": [
+      "Regshot compares two snapshots. Without a 'before' snapshot there is no baseline to compare with.",
+      "It cannot rebuild the past state.",
+      "Deleted keys also need the before state.",
+      "File changes also need the before state."
+    ],
+    "explain": "Revert the VM and repeat: 1st shot, run, 2nd shot, compare."
+  },
+  {
+    "id": "tool-regshot-02",
+    "lesson": "tool:regshot",
+    "tags": [
+      "persistence",
+      "run-key"
+    ],
+    "type": "mcq",
+    "prompt": "Which line in a Regshot report is the strongest sign of persistence?",
+    "options": [
+      "Values added: ...\\CurrentVersion\\Run\\NotesSync: \"C:\\Users\\lab\\AppData\\Roaming\\NotesSync\\ns.exe\"",
+      "Values modified: HKLM\\SOFTWARE\\Microsoft\\Cryptography\\RNG\\Seed",
+      "Keys added: ...\\Software\\Classes\\Local Settings\\MuiCache",
+      "Files added: C:\\Windows\\Prefetch\\NOTES_SYNC.EXE-1A2B3C4D.pf"
+    ],
+    "answer": 0,
+    "why": [
+      "A new Run value that points to a dropped file makes the program start at every logon.",
+      "The RNG seed changes on normal Windows activity; it is noise.",
+      "MuiCache entries are created when programs run; they record use, not persistence.",
+      "Prefetch files are written by Windows for any program run."
+    ],
+    "explain": "Learn the normal noise of your VM so real changes stand out."
+  },
+  {
+    "id": "tool-regshot-03",
+    "lesson": "tool:regshot",
+    "tags": [
+      "regshot"
+    ],
+    "type": "mcq",
+    "prompt": "Why should you combine Regshot with Procmon?",
+    "options": [
+      "Regshot lists what changed but not which process changed it or when",
+      "Regshot cannot see HKLM",
+      "Procmon cannot see the registry",
+      "Regshot runs the sample for you"
+    ],
+    "answer": 0,
+    "why": [
+      "Regshot compares two points in time. Procmon gives the process, time and exact operation for each change.",
+      "Run as administrator and Regshot reads HKLM.",
+      "Procmon records registry operations by default.",
+      "Regshot does not run anything."
+    ],
+    "explain": "Regshot for the summary, Procmon for the proof."
+  },
+  {
+    "id": "tool-regshot-04",
+    "lesson": "tool:regshot",
+    "tags": [
+      "regshot",
+      "files"
+    ],
+    "type": "mcq",
+    "prompt": "Regshot shows registry changes but no dropped files, though Procmon shows a `WriteFile` in AppData. What setting did you miss?",
+    "options": [
+      "Scan dir, with the AppData folder listed",
+      "HTML output",
+      "The comment field",
+      "Clear 2nd shot"
+    ],
+    "answer": 0,
+    "why": [
+      "Regshot only compares folders that you list in Scan dir before the shots.",
+      "Output format does not change what is scanned.",
+      "The comment only names the report.",
+      "Clearing removes a shot; it does not add folder scanning."
+    ],
+    "explain": "Tick Scan dir and list the folders samples like to drop into, such as AppData and ProgramData."
+  },
+  {
+    "id": "tool-x32dbg-01",
+    "lesson": "tool:x32dbg",
+    "tags": [
+      "breakpoint",
+      "stepping"
+    ],
+    "type": "mcq",
+    "prompt": "You are paused on `call <msvcrt.strcmp>` in x32dbg. You want to run the whole call and stop on the next line. Which key?",
+    "options": [
+      "F8 (step over)",
+      "F7 (step into)",
+      "F9 (run)",
+      "Ctrl+F2 (restart)"
+    ],
+    "answer": 0,
+    "why": [
+      "Step over runs the called function and stops after it returns.",
+      "Step into enters `strcmp` itself, which you do not need.",
+      "Run continues until the next breakpoint or the end.",
+      "Restart reloads the program."
+    ],
+    "explain": "Step over Windows and C library calls; step into the sample's own functions."
+  },
+  {
+    "id": "tool-x32dbg-02",
+    "lesson": "tool:x32dbg",
+    "tags": [
+      "zf",
+      "jcc"
+    ],
+    "type": "mcq",
+    "prompt": "After `test eax, eax` with EAX = 1, you are on `jnz` to the failure path. Which change makes this one run take the success path?",
+    "options": [
+      "Set ZF to 1 in the registers pane",
+      "Set ZF to 0",
+      "Set CF to 1",
+      "Set EAX to 2"
+    ],
+    "answer": 0,
+    "why": [
+      "`jnz` jumps when ZF is 0. Setting ZF to 1 stops the jump, so execution falls through to the success path.",
+      "ZF is already 0 because EAX was not zero; the jump would still be taken.",
+      "`jnz` does not look at CF.",
+      "Changing EAX now does not change ZF, which was already set by `test`."
+    ],
+    "explain": "Flags decide conditional jumps. Flipping a flag changes one run; patching the opcode changes the file."
+  },
+  {
+    "id": "tool-x32dbg-03",
+    "lesson": "tool:x32dbg",
+    "tags": [
+      "bitness"
+    ],
+    "type": "mcq",
+    "prompt": "DiE says the sample is `PE32`. Which program should you start?",
+    "options": [
+      "x32dbg.exe",
+      "x64dbg.exe",
+      "Either; they are identical",
+      "WinDbg in kernel mode"
+    ],
+    "answer": 0,
+    "why": [
+      "`PE32` is 32-bit. x32dbg is the 32-bit debugger of the x64dbg project.",
+      "x64dbg is for 64-bit (`PE64`) targets.",
+      "They target different architectures.",
+      "Kernel debugging is not needed for a user-mode sample."
+    ],
+    "explain": "Match the debugger to the bitness. The launcher can choose for you."
+  },
+  {
+    "id": "tool-x32dbg-04",
+    "lesson": "tool:x32dbg",
+    "tags": [
+      "software-breakpoint",
+      "int3"
+    ],
+    "type": "mcq",
+    "prompt": "A sample checks its own code bytes and exits when they change. Which breakpoint type avoids changing memory?",
+    "options": [
+      "Hardware breakpoint",
+      "Software breakpoint (F2)",
+      "Run until selection",
+      "Memory breakpoint on the stack"
+    ],
+    "answer": 0,
+    "why": [
+      "Hardware breakpoints use the CPU debug registers and do not write to memory.",
+      "Software breakpoints write `0xCC` (int3) over the first byte of the instruction.",
+      "Run until selection places a temporary software breakpoint.",
+      "A memory breakpoint on the stack changes page protection and stops on stack access, not at your code."
+    ],
+    "explain": "x86 gives four hardware breakpoints (DR0 to DR3). Use them against self-checking code."
+  },
+  {
+    "id": "tool-x32dbg-05",
+    "lesson": "tool:x32dbg",
+    "tags": [
+      "jcc",
+      "opcode",
+      "patching"
+    ],
+    "type": "input",
+    "prompt": "The failure jump is `75 0E` (`jnz`). Which first byte (hex) makes it `jz` instead?",
+    "accept": [
+      "0x74"
+    ],
+    "format": "hex",
+    "explain": "Short `jz`/`je` is `74`, short `jnz`/`jne` is `75`. The offset byte `0E` stays the same."
+  },
+  {
+    "id": "tool-wireshark-01",
+    "lesson": "tool:wireshark",
+    "tags": [
+      "dns",
+      "filter"
+    ],
+    "type": "mcq",
+    "prompt": "Which display filter shows only the names a sample tried to look up?",
+    "options": [
+      "dns",
+      "http.request",
+      "tcp.port == 53",
+      "ip.addr == 0.0.0.0"
+    ],
+    "answer": 0,
+    "why": [
+      "`dns` shows DNS queries and responses, including each requested name.",
+      "`http.request` shows HTTP requests, not lookups.",
+      "DNS normally uses UDP port 53, so a TCP port filter misses most queries.",
+      "This address filter matches nothing useful."
+    ],
+    "explain": "Start with `dns`, then `http.request`, then follow streams."
+  },
+  {
+    "id": "tool-wireshark-02",
+    "lesson": "tool:wireshark",
+    "tags": [
+      "http",
+      "ioc"
+    ],
+    "type": "mcq",
+    "prompt": "Follow TCP Stream shows `User-Agent: NotesSync/1.0`. Why is this valuable?",
+    "options": [
+      "An unusual fixed User-Agent is a strong network indicator for detection",
+      "It proves the traffic is encrypted",
+      "It shows the process ID",
+      "It is the DNS server address"
+    ],
+    "answer": 0,
+    "why": [
+      "Custom User-Agent strings are easy to match in proxy and network logs.",
+      "It is plain text, so the traffic is not encrypted.",
+      "Packets do not carry process IDs.",
+      "It is an HTTP header, not an address."
+    ],
+    "explain": "Record domains, URIs, User-Agents and ports as network IOCs."
+  },
+  {
+    "id": "tool-wireshark-03",
+    "lesson": "tool:wireshark",
+    "tags": [
+      "safe-lab",
+      "network"
+    ],
+    "type": "mcq",
+    "prompt": "A sample shows no traffic at all in Wireshark. Which is a reasonable explanation to test?",
+    "options": [
+      "It detected the analysis tools or is waiting (sleeping) before it beacons",
+      "Wireshark cannot capture DNS",
+      "The sample has no imports",
+      "Npcap only captures HTTPS"
+    ],
+    "answer": 0,
+    "why": [
+      "Samples may check for `wireshark.exe` or sleep for a long time. Try FakeNet-NG's pcap, wait longer, or check for sleeps in the code.",
+      "Wireshark decodes DNS by default.",
+      "A packed sample can still use the network through runtime-resolved APIs.",
+      "Npcap captures all traffic on the interface."
+    ],
+    "explain": "No traffic is a result to explain, not proof of no network code."
+  },
+  {
+    "id": "tool-wireshark-04",
+    "lesson": "tool:wireshark",
+    "tags": [
+      "shortcuts"
+    ],
+    "type": "mcq",
+    "prompt": "Which key starts and stops a capture in Wireshark?",
+    "options": [
+      "Ctrl+E",
+      "Ctrl+K",
+      "F5",
+      "Ctrl+L"
+    ],
+    "answer": 0,
+    "why": [
+      "The Capture menu lists `Ctrl+E` for both start and stop.",
+      "`Ctrl+K` opens capture options.",
+      "`F5` refreshes interfaces.",
+      "`Ctrl+L` is Procmon's filter key, not a Wireshark capture key."
+    ],
+    "explain": "Ctrl+E is start/stop in both Wireshark and Procmon, a useful coincidence."
+  },
+  {
+    "id": "tool-hashing-01",
+    "lesson": "tool:hashing",
+    "tags": [
+      "sha256"
+    ],
+    "type": "input",
+    "prompt": "How many hex characters does a SHA-256 hash have?",
+    "accept": [
+      "64"
+    ],
+    "format": "number",
+    "explain": "SHA-256 is 256 bits = 32 bytes = 64 hex digits. MD5 has 32 and SHA-1 has 40."
+  },
+  {
+    "id": "tool-hashing-02",
+    "lesson": "tool:hashing",
+    "tags": [
+      "hash"
+    ],
+    "type": "mcq",
+    "prompt": "You rename `trainer01.exe` to `invoice.pdf.exe`. What happens to its SHA-256?",
+    "options": [
+      "It stays the same",
+      "It changes completely",
+      "Only the last 8 digits change",
+      "It becomes the hash of a PDF"
+    ],
+    "answer": 0,
+    "why": [
+      "A hash covers the file's bytes, not its name.",
+      "Only changing the content changes the hash.",
+      "Hashes do not change partially.",
+      "Renaming does not change the bytes."
+    ],
+    "explain": "File names are not evidence of identity. Hashes are."
+  },
+  {
+    "id": "tool-hashing-03",
+    "lesson": "tool:hashing",
+    "tags": [
+      "md5",
+      "sha256"
+    ],
+    "type": "mcq",
+    "prompt": "Which hash should be the main identifier in a modern report?",
+    "options": [
+      "SHA-256, with MD5 added only for lookups in older databases",
+      "MD5 only",
+      "CRC32",
+      "The file size"
+    ],
+    "answer": 0,
+    "why": [
+      "SHA-256 has no practical collisions. MD5 is still useful for searching older databases.",
+      "MD5 has known collision attacks.",
+      "CRC32 is a checksum, not a secure hash.",
+      "Many files share the same size."
+    ],
+    "explain": "Report SHA-256 first; list MD5 and SHA-1 as secondary values."
+  },
+  {
+    "id": "tool-hashing-04",
+    "lesson": "tool:hashing",
+    "tags": [
+      "get-filehash"
+    ],
+    "type": "mcq",
+    "prompt": "What does `Get-FileHash .\\trainer01.exe` compute when no algorithm is given?",
+    "options": [
+      "SHA256",
+      "MD5",
+      "SHA1",
+      "SHA512"
+    ],
+    "answer": 0,
+    "why": [
+      "The PowerShell documentation states SHA256 is the default.",
+      "MD5 needs `-Algorithm MD5`.",
+      "SHA1 needs `-Algorithm SHA1`.",
+      "SHA512 needs `-Algorithm SHA512`."
+    ],
+    "explain": "Name the algorithm in reports, and pass it explicitly for anything but SHA256."
+  },
+  {
+    "id": "tool-hashing-05",
+    "lesson": "tool:hashing",
+    "tags": [
+      "opsec"
+    ],
+    "type": "mcq",
+    "prompt": "You want to know if a lab sample is known. What is the OPSEC-safe choice?",
+    "options": [
+      "Search for the hash, and never upload the file",
+      "Upload the file to a public scanner",
+      "Email the sample to a colleague",
+      "Rename the file and upload it"
+    ],
+    "answer": 0,
+    "why": [
+      "A hash search reveals only interest in that hash. Uploading shares the sample.",
+      "Uploading publishes the sample to many parties.",
+      "Emailing spreads the sample outside the lab.",
+      "Renaming does not change the content or the risk."
+    ],
+    "explain": "Search by hash, never upload lab or work samples."
+  },
+  {
+    "id": "tool-fakenet-01",
+    "lesson": "tool:fakenet",
+    "tags": [
+      "dns",
+      "fakenet"
+    ],
+    "type": "mcq",
+    "prompt": "FakeNet-NG logs `Received A request for domain 'update.example.com'` and answers with a lab address. What happens next if the sample is a downloader?",
+    "options": [
+      "It connects to the fake address, and the HTTP listener logs its request",
+      "It stops, because the DNS answer is fake",
+      "It reaches the real update.example.com server",
+      "It deletes itself"
+    ],
+    "answer": 0,
+    "why": [
+      "The sample believes the answer and connects to the lab address, where FakeNet-NG's listener answers and logs.",
+      "Most samples cannot tell the answer is fake.",
+      "Traffic is diverted locally; it does not reach the real server.",
+      "Nothing in the log suggests self-deletion."
+    ],
+    "explain": "Fake DNS plus fake HTTP reveals the request without internet access."
+  },
+  {
+    "id": "tool-fakenet-02",
+    "lesson": "tool:fakenet",
+    "tags": [
+      "fakenet"
+    ],
+    "type": "mcq",
+    "prompt": "How should you stop FakeNet-NG so the pcap and report are saved?",
+    "options": [
+      "Press Ctrl+C, wait for the files, then press Enter",
+      "Close the console window",
+      "Reboot the VM",
+      "Kill fakenet.exe in Task Manager"
+    ],
+    "answer": 0,
+    "why": [
+      "The project says to press Ctrl+C, wait for the PCAP and report, then press Enter.",
+      "Closing the window can lose the report.",
+      "A reboot loses unsaved output.",
+      "Killing the process skips writing the files."
+    ],
+    "explain": "Clean shutdown writes `packets_<timestamp>.pcap` and `report_<timestamp>.html`."
+  },
+  {
+    "id": "tool-fakenet-03",
+    "lesson": "tool:fakenet",
+    "tags": [
+      "fakenet",
+      "process"
+    ],
+    "type": "mcq",
+    "prompt": "What can FakeNet-NG's Diverter lines show that a plain Wireshark capture cannot?",
+    "options": [
+      "The name and PID of the process that made each connection",
+      "The packet bytes",
+      "The destination port",
+      "The DNS name requested"
+    ],
+    "answer": 0,
+    "why": [
+      "FakeNet-NG runs on the same host and records which process sent the traffic.",
+      "Wireshark shows packet bytes too.",
+      "Wireshark shows ports too.",
+      "Wireshark shows DNS names too."
+    ],
+    "explain": "Process attribution links network activity to the sample."
+  },
+  {
+    "id": "tool-fakenet-04",
+    "lesson": "tool:fakenet",
+    "tags": [
+      "safe-lab"
+    ],
+    "type": "mcq",
+    "prompt": "Which statement about FakeNet-NG and isolation is true?",
+    "options": [
+      "FakeNet-NG simulates services but does not replace network isolation",
+      "FakeNet-NG makes it safe to bridge the VM to your home network",
+      "FakeNet-NG blocks all malware from running",
+      "FakeNet-NG needs no administrator rights"
+    ],
+    "answer": 0,
+    "why": [
+      "It answers requests locally. A sample with another route out could still escape, so keep the VM host-only.",
+      "Bridging exposes your real network.",
+      "It does not prevent execution.",
+      "It must run as administrator to divert traffic."
+    ],
+    "explain": "Isolation first, simulation second."
+  },
+  {
+    "id": "tool-cff-explorer-01",
+    "lesson": "tool:cff-explorer",
+    "tags": [
+      "dll",
+      "characteristics"
+    ],
+    "type": "input",
+    "prompt": "CFF Explorer shows File Header Characteristics `0x2102`. What is the value after you untick 'File is a DLL' (hex)?",
+    "accept": [
+      "0x0102",
+      "0x102"
+    ],
+    "format": "hex",
+    "explain": "The DLL flag is `0x2000`. `0x2102 - 0x2000 = 0x0102`. The 32-bit machine (`0x100`) and executable (`0x2`) flags stay."
+  },
+  {
+    "id": "tool-cff-explorer-02",
+    "lesson": "tool:cff-explorer",
+    "tags": [
+      "rva",
+      "va"
+    ],
+    "type": "input",
+    "prompt": "ImageBase is `0x400000`. CFF Explorer's Address Converter gets VA `0x401530`. What is the RVA (hex)?",
+    "accept": [
+      "0x1530"
+    ],
+    "format": "hex",
+    "explain": "RVA = VA - ImageBase = `0x401530 - 0x400000 = 0x1530`."
+  },
+  {
+    "id": "tool-cff-explorer-03",
+    "lesson": "tool:cff-explorer",
+    "tags": [
+      "dll",
+      "optional-header"
+    ],
+    "type": "mcq",
+    "prompt": "A colleague changed `DllCharacteristics` to turn a DLL into an EXE, and it still loads as a DLL. What went wrong?",
+    "options": [
+      "The DLL flag is in the File Header Characteristics, not in DllCharacteristics",
+      "DllCharacteristics must be set to 0x2000",
+      "CFF Explorer cannot save files",
+      "The file must be renamed to .exe only"
+    ],
+    "answer": 0,
+    "why": [
+      "IMAGE_FILE_DLL (`0x2000`) lives in the File Header Characteristics. DllCharacteristics holds ASLR, DEP and similar flags.",
+      "In DllCharacteristics, `0x2000` means something else entirely.",
+      "CFF Explorer saves edited files.",
+      "The extension alone does not change how the loader treats the file."
+    ],
+    "explain": "Two fields, similar names, different jobs."
+  },
+  {
+    "id": "tool-cff-explorer-04",
+    "lesson": "tool:cff-explorer",
+    "tags": [
+      "patching",
+      "hash"
+    ],
+    "type": "mcq",
+    "prompt": "After editing a header in CFF Explorer, which two steps belong in your notes?",
+    "options": [
+      "Save as a copy, and record the hashes of both the original and the edited file",
+      "Overwrite the original to save space",
+      "Upload the edited file to a public sandbox",
+      "Delete the original sample"
+    ],
+    "answer": 0,
+    "why": [
+      "Keeping both files with their hashes keeps your evidence clean and explains any later difference.",
+      "Overwriting destroys the original evidence.",
+      "Uploading breaks OPSEC.",
+      "Deleting the original loses the reference sample."
+    ],
+    "explain": "Edits make a new file. Treat it as a new sample with its own hash."
+  },
+  {
+    "id": "tool-dnspy-01",
+    "lesson": "tool:dnspy",
+    "tags": [
+      "dotnet",
+      "base64"
+    ],
+    "type": "mcq",
+    "prompt": "dnSpyEx shows `expected = Encoding.UTF8.GetString(Convert.FromBase64String(\"TUlIe2RvdG5ldF9pc19yZWFkYWJsZX0=\"))`. What is `expected`?",
+    "options": [
+      "MIH{dotnet_is_readable}",
+      "TUlIe2RvdG5ldF9pc19yZWFkYWJsZX0=",
+      "An encrypted value that needs a key",
+      "A file path"
+    ],
+    "answer": 0,
+    "why": [
+      "Base64-decoding the literal gives `MIH{dotnet_is_readable}`.",
+      "That is the encoded form, before `FromBase64String`.",
+      "Base64 is an encoding, not encryption; no key is needed.",
+      "The decoded text is a flag, not a path."
+    ],
+    "explain": "Decode simple encodings yourself, or break after the line and read Locals."
+  },
+  {
+    "id": "tool-dnspy-02",
+    "lesson": "tool:dnspy",
+    "tags": [
+      "shortcuts",
+      "debugger"
+    ],
+    "type": "mcq",
+    "prompt": "In dnSpyEx, which key sets a breakpoint on the current line?",
+    "options": [
+      "F9",
+      "F2",
+      "F5",
+      "F10"
+    ],
+    "answer": 0,
+    "why": [
+      "dnSpyEx uses Visual Studio style keys: F9 toggles a breakpoint.",
+      "F2 is the breakpoint key in x32dbg, not dnSpyEx.",
+      "F5 starts or continues debugging.",
+      "F10 steps over."
+    ],
+    "explain": "dnSpyEx: F5 start, F9 breakpoint, F10 over, F11 into, Shift+F11 out."
+  },
+  {
+    "id": "tool-dnspy-03",
+    "lesson": "tool:dnspy",
+    "tags": [
+      "dotnet",
+      "injection"
+    ],
+    "type": "mcq",
+    "prompt": "A .NET sample calls `Assembly.Load(byte[])` with bytes decrypted from a resource. What is the best way to get the hidden assembly?",
+    "options": [
+      "Break on the call in the debugger, then save the byte array from memory as a new file inside the VM",
+      "Search the strings of the outer file for the inner class names",
+      "Rename the resource",
+      "Open the outer file in Regshot"
+    ],
+    "answer": 0,
+    "why": [
+      "At the call, the decrypted bytes are in memory as the argument. Saving them gives the second assembly to decompile.",
+      "The inner assembly is encrypted on disk, so its names are not visible.",
+      "Renaming does not decrypt anything.",
+      "Regshot compares registry snapshots."
+    ],
+    "explain": "Let the sample decrypt its own payload, then catch it at the load call."
+  },
+  {
+    "id": "tool-dnspy-04",
+    "lesson": "tool:dnspy",
+    "tags": [
+      "tool-choice"
+    ],
+    "type": "mcq",
+    "prompt": "You need a .NET decompiler that also runs on Linux. Which tool fits?",
+    "options": [
+      "ILSpy",
+      "dnSpyEx",
+      "x32dbg",
+      "Resource Hacker"
+    ],
+    "answer": 0,
+    "why": [
+      "ILSpy's desktop UI runs on Windows, Linux and macOS, and `ilspycmd` runs on all three.",
+      "dnSpyEx is a Windows application.",
+      "x32dbg is a Windows native debugger.",
+      "Resource Hacker edits resources on Windows."
+    ],
+    "explain": "Pick the tool by format and platform: ILSpy for cross-platform decompiling, dnSpyEx for debugging on Windows."
+  },
+  {
+    "id": "tool-resource-hacker-01",
+    "lesson": "tool:resource-hacker",
+    "tags": [
+      "resource",
+      "dropper"
+    ],
+    "type": "mcq",
+    "prompt": "In Resource Hacker, `RCDATA 101` begins with `4D 5A 90 00`. What is it?",
+    "options": [
+      "An embedded PE file (EXE or DLL)",
+      "An icon",
+      "A version information block",
+      "A compressed ZIP archive"
+    ],
+    "answer": 0,
+    "why": [
+      "`4D 5A` is `MZ`, the start of a PE file. A program stored inside a program is a dropper pattern.",
+      "Icons start with an icon or bitmap header, not `MZ`.",
+      "Version info is shown as a VERSIONINFO script.",
+      "ZIP starts with `PK`."
+    ],
+    "explain": "Save it as `.bin`, hash it, and triage it as a new sample."
+  },
+  {
+    "id": "tool-resource-hacker-02",
+    "lesson": "tool:resource-hacker",
+    "tags": [
+      "import",
+      "resource"
+    ],
+    "type": "multi",
+    "prompt": "Which imports together suggest that a program reads one of its own resources? (choose all)",
+    "options": [
+      "FindResourceA",
+      "LoadResource",
+      "SizeofResource",
+      "GetAsyncKeyState"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Finds the resource by type and name.",
+      "Loads it so its data can be accessed.",
+      "Returns its size, often used before copying it out.",
+      "Reads the keyboard state, unrelated to resources."
+    ],
+    "explain": "With `CreateFileA` and `WriteFile` added, this is the classic resource dropper chain."
+  },
+  {
+    "id": "tool-resource-hacker-03",
+    "lesson": "tool:resource-hacker",
+    "tags": [
+      "version-info"
+    ],
+    "type": "mcq",
+    "prompt": "The Version Info says `CompanyName: Microsoft Corporation`, but the file has no signature and sits in AppData. How should you treat the version info?",
+    "options": [
+      "As an unverified claim by the author; it may be masquerading",
+      "As proof the file is from Microsoft",
+      "As proof the file is harmless",
+      "As a sign the file is .NET"
+    ],
+    "answer": 0,
+    "why": [
+      "Anyone can write any text into a version resource. Unsigned, in AppData, with a big brand name is a masquerading pattern.",
+      "Only a valid signature from the publisher is evidence of origin.",
+      "Text in a resource says nothing about behaviour.",
+      "Version info exists in native and .NET files alike."
+    ],
+    "explain": "Metadata goes in the report, but always as 'claims to be'."
+  },
+  {
+    "id": "tool-resource-hacker-04",
+    "lesson": "tool:resource-hacker",
+    "tags": [
+      "opsec",
+      "resource"
+    ],
+    "type": "mcq",
+    "prompt": "You extracted an embedded executable. How should you save it?",
+    "options": [
+      "With a harmless extension such as `.bin`, then hash and analyse it in the VM",
+      "As `.exe` on the desktop so it is easy to test",
+      "Inside the host's Downloads folder",
+      "Do not save it, just describe it"
+    ],
+    "answer": 0,
+    "why": [
+      "A non-executable extension prevents accidental double-clicks. Hashing it starts a new triage.",
+      "A ready-to-click `.exe` invites accidents.",
+      "Samples must never be copied to the host.",
+      "The embedded payload is often the most important evidence."
+    ],
+    "explain": "Every extracted payload is a new sample. Treat it like one."
+  }
+]

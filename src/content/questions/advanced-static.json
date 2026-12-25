@@ -1,0 +1,627 @@
+[
+  {
+    "id": "disassembler-workflow-01",
+    "lesson": "disassembler-workflow",
+    "tags": [
+      "cross-reference",
+      "ida-free"
+    ],
+    "type": "mcq",
+    "prompt": "In IDA you are on the string `aInvalidToken`. Which key shows the code that uses it?",
+    "options": [
+      "X",
+      "N",
+      "G",
+      "Space"
+    ],
+    "answer": 0,
+    "why": [
+      "X lists the cross-references to the item under the cursor.",
+      "N renames the item.",
+      "G jumps to an address or name you type.",
+      "Space switches between graph and text view."
+    ],
+    "explain": "Strings window, double click, X, Enter: the fastest path from a message to its check."
+  },
+  {
+    "id": "disassembler-workflow-02",
+    "lesson": "disassembler-workflow",
+    "tags": [
+      "entry-point",
+      "crt-startup"
+    ],
+    "type": "mcq",
+    "prompt": "Why is reading forward from the entry point (`start`) usually a poor first step?",
+    "options": [
+      "The entry point is compiler startup code. The program's own logic is in main and the functions it calls",
+      "The entry point is always encrypted",
+      "IDA cannot show the entry point",
+      "The entry point is in a DLL"
+    ],
+    "answer": 0,
+    "why": [
+      "start sets up the runtime, builds argc and argv, calls main and then exit. That code is generic.",
+      "Only packed samples hide their real code, and even then the stub is readable.",
+      "IDA names it `start` and shows it like any other function.",
+      "The entry point belongs to the program image itself."
+    ],
+    "explain": "Start from strings, imports and main, then follow xrefs."
+  },
+  {
+    "id": "disassembler-workflow-03",
+    "lesson": "disassembler-workflow",
+    "tags": [
+      "ida-free",
+      "control-flow-graph"
+    ],
+    "type": "mcq",
+    "prompt": "Which IDA key switches a function between graph view and text view?",
+    "options": [
+      "Space",
+      "Tab",
+      "Esc",
+      "F5"
+    ],
+    "answer": 0,
+    "why": [
+      "Space toggles the IDA View between graph and linear text.",
+      "Tab switches between related views such as pseudocode and disassembly.",
+      "Esc goes back to the previous location.",
+      "F5 opens the decompiler where one is available."
+    ],
+    "explain": "Graph view shows the shape of a function. Text view shows addresses and neighbouring code."
+  },
+  {
+    "id": "disassembler-workflow-04",
+    "lesson": "disassembler-workflow",
+    "tags": [
+      "cross-reference",
+      "global"
+    ],
+    "type": "mcq",
+    "prompt": "The xrefs to `dword_403010` show three entries with types `r`, `r` and `w`. What do they mean?",
+    "options": [
+      "Two reads and one write of that global",
+      "Two returns and one wait",
+      "Two references from resources and one from the registry",
+      "Two relocations and one weak symbol"
+    ],
+    "answer": 0,
+    "why": [
+      "r = read, w = write. The write may change the value seen by the reads.",
+      "These letters describe data access types.",
+      "Xref types say how the code uses the address, not where the data came from.",
+      "Relocations are listed elsewhere, not as xref types."
+    ],
+    "explain": "Before trusting a global's initial value, look at every write."
+  },
+  {
+    "id": "disassembler-workflow-05",
+    "lesson": "disassembler-workflow",
+    "tags": [
+      "entry-point",
+      "crt-startup"
+    ],
+    "type": "mcq",
+    "prompt": "Inside `start` you see three pushes, a `call sub_401090`, then `push eax` / `call _exit`. What is `sub_401090` most likely?",
+    "options": [
+      "main(argc, argv, envp)",
+      "printf",
+      "The TLS callback",
+      "The import resolver"
+    ],
+    "answer": 0,
+    "why": [
+      "The startup passes three arguments to main and gives its return value to exit.",
+      "printf is called with a format string, not right before exit with three arguments.",
+      "TLS callbacks run before the entry point and are not called from start.",
+      "The Windows loader resolves imports before start runs."
+    ],
+    "explain": "Rename it main and continue from there."
+  },
+  {
+    "id": "disassembler-workflow-06",
+    "lesson": "disassembler-workflow",
+    "tags": [
+      "ida-free",
+      "renaming"
+    ],
+    "type": "mcq",
+    "prompt": "What kind of item has the IDA default name `off_402180`?",
+    "options": [
+      "A pointer (offset) stored in data",
+      "A function",
+      "A jump target inside a function",
+      "A string"
+    ],
+    "answer": 0,
+    "why": [
+      "off_ marks data that holds an address, for example a vtable or a jump table.",
+      "Functions are sub_.",
+      "Jump targets are loc_.",
+      "Strings get a name from their text, starting with a."
+    ],
+    "explain": "Default names carry type hints: sub_, loc_, off_, dword_, byte_, unk_, a...."
+  },
+  {
+    "id": "disassembler-workflow-07",
+    "lesson": "disassembler-workflow",
+    "tags": [
+      "flirt",
+      "ida-free"
+    ],
+    "type": "mcq",
+    "prompt": "In IDA's navigation band, a region is light blue. What does that tell you?",
+    "options": [
+      "Library code recognised by signatures: usually not where the sample's logic is",
+      "The sample's own code: start here",
+      "Encrypted data",
+      "Imported functions"
+    ],
+    "answer": 0,
+    "why": [
+      "FLIRT matched these functions to known libraries.",
+      "The program's own functions are dark blue.",
+      "Data shows in grey. IDA does not know whether data is encrypted.",
+      "Imports (external symbols) show in pink."
+    ],
+    "explain": "Stay in the dark blue part when looking for the sample's behaviour."
+  },
+  {
+    "id": "disassembler-workflow-08",
+    "lesson": "disassembler-workflow",
+    "tags": [
+      "image-base",
+      "entry-point"
+    ],
+    "type": "input",
+    "prompt": "A PE has ImageBase `0x00400000` and BaseOfCode `0x1000`. At which VA does the code section start (hex)?",
+    "accept": [
+      "0x00401000"
+    ],
+    "format": "hex",
+    "explain": "VA = ImageBase + RVA = 0x00400000 + 0x1000. Small MSVC programs often have their own functions near there."
+  },
+  {
+    "id": "disassembler-workflow-09",
+    "lesson": "disassembler-workflow",
+    "tags": [
+      "renaming",
+      "comments"
+    ],
+    "type": "multi",
+    "prompt": "Which are good habits in a disassembler? (choose all)",
+    "options": [
+      "Wait for auto-analysis to finish before trusting xrefs",
+      "Rename a function as soon as you know its role, with ? if you are guessing",
+      "Add comments with what you think a block does",
+      "Read every function line by line from the entry point"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "why": [
+      "Incomplete analysis means missing functions and xrefs.",
+      "Names spread to every call site and make the next reading faster.",
+      "Comments keep your reasoning, including doubts.",
+      "That wastes time in startup and library code. Big picture first."
+    ],
+    "explain": "Work outward from strings and imports, and save the line-by-line reading for the functions that matter."
+  },
+  {
+    "id": "control-flow-graphs-01",
+    "lesson": "control-flow-graphs",
+    "tags": [
+      "basic-block"
+    ],
+    "type": "mcq",
+    "prompt": "What is a basic block?",
+    "options": [
+      "A run of instructions with one entry at the top and one exit at the bottom",
+      "Any function without loops",
+      "All code between two calls",
+      "A group of 16 bytes of code"
+    ],
+    "answer": 0,
+    "why": [
+      "Control can only enter at the first instruction and leave after the last one.",
+      "A function usually has many blocks.",
+      "Calls do not end blocks in IDA or Ghidra.",
+      "Blocks are defined by control flow, not by size."
+    ],
+    "explain": "Blocks start at the function start, at every jump target and after every jump."
+  },
+  {
+    "id": "control-flow-graphs-02",
+    "lesson": "control-flow-graphs",
+    "tags": [
+      "basic-block",
+      "control-flow-graph"
+    ],
+    "type": "input",
+    "prompt": "How many basic blocks does this code have (decimal)?",
+    "code": "    cmp eax, 5\n    jle L1\n    mov ebx, 1\n    jmp L2\nL1:\n    mov ebx, 2\nL2:\n    ret",
+    "accept": [
+      "4"
+    ],
+    "format": "number",
+    "explain": "Block 1: cmp / jle. Block 2: mov ebx, 1 / jmp. Block 3: L1. Block 4: L2. A diamond: if/else."
+  },
+  {
+    "id": "control-flow-graphs-03",
+    "lesson": "control-flow-graphs",
+    "tags": [
+      "control-flow-graph",
+      "ida-free"
+    ],
+    "type": "mcq",
+    "prompt": "In IDA graph view, a block ends with `jnz short loc_401040`. What does the green edge mean?",
+    "options": [
+      "ZF = 0: the jump to loc_401040 is taken",
+      "ZF = 1: execution falls through",
+      "The C condition of the if is true",
+      "The edge is part of a loop"
+    ],
+    "answer": 0,
+    "why": [
+      "Green means the conditional jump is taken, here when ZF = 0.",
+      "The fall-through is the red edge.",
+      "Compilers often invert the C condition, so green is not reliably the C true branch.",
+      "Colour says taken or not taken. Direction (up) says loop."
+    ],
+    "explain": "Derive the meaning from the jump instruction, then map it to the source idea."
+  },
+  {
+    "id": "control-flow-graphs-04",
+    "lesson": "control-flow-graphs",
+    "tags": [
+      "loop",
+      "back-edge"
+    ],
+    "type": "mcq",
+    "prompt": "An edge goes from block B5 up to block B2, which comes earlier and dominates B5. What is it?",
+    "options": [
+      "A back edge: B2 is a loop header",
+      "An early return",
+      "A switch case",
+      "A call to another function"
+    ],
+    "answer": 0,
+    "why": [
+      "Jumping back to a block that every path to B5 passes through forms a loop.",
+      "Returns go to the exit block, not upward into the body.",
+      "Switch edges leave one dispatch block toward several case blocks.",
+      "Calls are not edges in a function's CFG."
+    ],
+    "explain": "Find back edges first when you open an unknown function."
+  },
+  {
+    "id": "control-flow-graphs-05",
+    "lesson": "control-flow-graphs",
+    "tags": [
+      "short-circuit"
+    ],
+    "type": "mcq",
+    "prompt": "Block B1 ends `cmp eax, 0` / `jle FAIL`, its red edge goes to B2, which ends `cmp ebx, 0` / `jle FAIL`, and B2's red edge goes to the success block. Which C condition guards the success block?",
+    "options": [
+      "eax > 0 && ebx > 0",
+      "eax > 0 || ebx > 0",
+      "eax <= 0 && ebx <= 0",
+      "eax == ebx"
+    ],
+    "answer": 0,
+    "why": [
+      "Both tests must fall through. Either failing test jumps to FAIL.",
+      "With ||, the first passing test would jump straight to success.",
+      "Those are the conditions that lead to FAIL.",
+      "Each value is compared with 0, not with the other."
+    ],
+    "explain": "Two blocks in a row that share one failure target is the shape of &&."
+  },
+  {
+    "id": "control-flow-graphs-06",
+    "lesson": "control-flow-graphs",
+    "tags": [
+      "control-flow-graph",
+      "data-flow"
+    ],
+    "type": "input",
+    "prompt": "With `a = 0x50`, which value of `b` (hex) makes this function return 1?",
+    "code": "cmp dword ptr [ebp+8], 40h     ; a\njl  low\nmov eax, [ebp+8]\nsub eax, 10h\ncmp [ebp+0Ch], eax              ; b\njne fail\njmp ok\nlow:\ncmp dword ptr [ebp+0Ch], 7\njne fail\nok:\nmov eax, 1\njmp out\nfail:\nxor eax, eax\nout:",
+    "accept": [
+      "0x40"
+    ],
+    "format": "hex",
+    "explain": "0x50 >= 0x40, so jl is not taken. The function needs b == a - 0x10 = 0x40. Values of a below 0x40 would need b = 7."
+  },
+  {
+    "id": "control-flow-graphs-07",
+    "lesson": "control-flow-graphs",
+    "tags": [
+      "basic-block",
+      "call"
+    ],
+    "type": "mcq",
+    "prompt": "Does a `call` instruction end a basic block in IDA's graph?",
+    "options": [
+      "No, unless the callee never returns (like exit)",
+      "Yes, always",
+      "Only calls to imports",
+      "Only indirect calls"
+    ],
+    "answer": 0,
+    "why": [
+      "The call returns to the next instruction, so the block continues.",
+      "Calls are treated as part of the block.",
+      "Import calls also return.",
+      "Indirect calls also return to the next instruction."
+    ],
+    "explain": "That is why one block can contain several API calls in a row."
+  },
+  {
+    "id": "control-flow-graphs-08",
+    "lesson": "control-flow-graphs",
+    "tags": [
+      "control-flow-graph",
+      "jcc"
+    ],
+    "type": "mcq",
+    "prompt": "`if (x > 10) { A }` compiles to `cmp eax, 10` / `jle skip` / A / `skip:`. On which edge of the first block is A?",
+    "options": [
+      "The red edge (fall-through)",
+      "The green edge (jump taken)",
+      "A blue back edge",
+      "No edge, A is in the same block"
+    ],
+    "answer": 0,
+    "why": [
+      "jle is taken when x <= 10 and skips A. When x > 10 the CPU falls through into A.",
+      "The green edge goes to skip.",
+      "Nothing loops here.",
+      "A starts a new block because it follows a conditional jump."
+    ],
+    "explain": "Green or red describes the jump, not the C condition."
+  },
+  {
+    "id": "control-flow-graphs-09",
+    "lesson": "control-flow-graphs",
+    "tags": [
+      "jump-table",
+      "switch"
+    ],
+    "type": "mcq",
+    "prompt": "One block ends with `jmp ds:off_4011C0[eax*4]` and has seven out edges. What is it?",
+    "options": [
+      "A switch dispatched through a jump table",
+      "A loop with seven iterations",
+      "Seven early returns",
+      "A call to seven functions"
+    ],
+    "answer": 0,
+    "why": [
+      "An indirect jump through a table of code addresses selects one case.",
+      "Loops have a back edge, not a table.",
+      "Returns end with ret.",
+      "jmp does not return, and the targets are inside the function."
+    ],
+    "explain": "Look for the guard block before it (cmp / ja default) to get the number of cases."
+  },
+  {
+    "id": "data-flow-reasoning-01",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "stack-frame",
+      "data-flow"
+    ],
+    "type": "input",
+    "prompt": "What is the value of `[ebp-0Ch]` at the end (hex)?",
+    "code": "mov dword ptr [ebp-4], 10h\nmov dword ptr [ebp-8], 5\nmov eax, [ebp-4]\nsub eax, [ebp-8]\nmov [ebp-0Ch], eax\nshl dword ptr [ebp-0Ch], 1\nmov ecx, [ebp-8]\nadd [ebp-0Ch], ecx",
+    "accept": [
+      "0x1B"
+    ],
+    "format": "hex",
+    "explain": "0x10 - 5 = 0xB. Shift left by 1: 0x16. Add 5: 0x1B. The last two steps change memory directly."
+  },
+  {
+    "id": "data-flow-reasoning-02",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "password-check"
+    ],
+    "type": "input",
+    "prompt": "A check loop does `movzx eax, byte ptr [esi+ecx]` / `add al, 5` / `cmp al, [edi+ecx]`. The first stored byte at EDI is `0x52`. Which input byte passes the first round (hex)?",
+    "accept": [
+      "0x4D"
+    ],
+    "format": "hex",
+    "explain": "input + 5 == 0x52, so input = 0x52 - 5 = 0x4D ('M'). Undo the transformation on the stored value."
+  },
+  {
+    "id": "data-flow-reasoning-03",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "indirect-call",
+      "function-pointer"
+    ],
+    "type": "mcq",
+    "prompt": "The only write to `dword_403040` is `mov dword_403040, eax` right after `GetProcAddress(hKernel32, \"WriteFile\")`. Later the code runs `call dword_403040`. What is called?",
+    "options": [
+      "WriteFile",
+      "GetProcAddress",
+      "An unknown function that cannot be found statically",
+      "The function at address 0x00403040"
+    ],
+    "answer": 0,
+    "why": [
+      "The global holds the address GetProcAddress returned for WriteFile.",
+      "GetProcAddress only looked the address up.",
+      "The single write tells you the value statically.",
+      "0x00403040 is where the pointer is stored. The call goes through it."
+    ],
+    "explain": "Rename it p_WriteFile and give it the WriteFile prototype so the pushes get names."
+  },
+  {
+    "id": "data-flow-reasoning-04",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "vtable",
+      "indirect-call"
+    ],
+    "type": "mcq",
+    "prompt": "`mov ecx, esi` / `mov eax, [ecx]` / `call dword ptr [eax+0Ch]`. Where do you find the target?",
+    "options": [
+      "Entry 3 (offset 0Ch) of the vtable whose address the constructor stored in the object's first field",
+      "At address 0x0000000C",
+      "In the import table at offset 0Ch",
+      "In ECX + 0Ch"
+    ],
+    "answer": 0,
+    "why": [
+      "[ecx] is the vtable pointer. Entries are 4 bytes, so offset 0Ch is index 3, counting from 0.",
+      "0Ch is added to the vtable address in EAX.",
+      "Imports are called through their own IAT slots, not through an object.",
+      "The code adds 0Ch to [ecx] (the vtable), not to ECX itself."
+    ],
+    "explain": "Find the constructor's `mov dword ptr [reg], offset off_...` and read that table in .rdata."
+  },
+  {
+    "id": "data-flow-reasoning-05",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "windows-api",
+      "data-flow"
+    ],
+    "type": "mcq",
+    "prompt": "Before `call ds:CreateFileW`, the pushes for dwDesiredAccess and dwCreationDisposition are `40000000h` and `2`. What does the call do?",
+    "options": [
+      "Creates the file for writing, overwriting it if it exists",
+      "Opens an existing file for reading only",
+      "Deletes the file",
+      "Opens the file only if it already exists, for writing"
+    ],
+    "answer": 0,
+    "why": [
+      "0x40000000 is GENERIC_WRITE and 2 is CREATE_ALWAYS.",
+      "Reading is GENERIC_READ (0x80000000), and opening only is OPEN_EXISTING (3).",
+      "Deleting uses DeleteFileW.",
+      "That would be disposition 3 (OPEN_EXISTING)."
+    ],
+    "explain": "Now trace lpFileName backwards to learn which file it is."
+  },
+  {
+    "id": "data-flow-reasoning-06",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "registry",
+      "windows-api"
+    ],
+    "type": "mcq",
+    "prompt": "`push 80000002h` is the last push before `call ds:RegOpenKeyExA`. Which hive is opened?",
+    "options": [
+      "HKEY_LOCAL_MACHINE",
+      "HKEY_CURRENT_USER",
+      "HKEY_CLASSES_ROOT",
+      "HKEY_USERS"
+    ],
+    "answer": 0,
+    "why": [
+      "0x80000002 is HKLM, machine-wide. Writing there usually needs admin rights.",
+      "HKCU is 0x80000001.",
+      "HKCR is 0x80000000.",
+      "HKU is 0x80000003."
+    ],
+    "explain": "The last push is hKey, the first parameter."
+  },
+  {
+    "id": "data-flow-reasoning-07",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "cross-reference",
+      "global"
+    ],
+    "type": "mcq",
+    "prompt": "A check compares input with `dword_403000`, which is `0x0000002A` in `.data`. Its xrefs show one write in an init function called from main. What do you do before answering 0x2A?",
+    "options": [
+      "Read the write: it may store a different value before the check runs",
+      "Nothing, the .data value is final",
+      "Patch the compare",
+      "Ignore the write because writes happen after reads"
+    ],
+    "answer": 0,
+    "why": [
+      "The run time value is whatever the last write before the compare stored.",
+      "The initial value only holds if no write runs first.",
+      "Patching does not tell you the right input.",
+      "Order depends on the call sequence. Check it."
+    ],
+    "explain": "If the written value depends on run time data, confirm it with a breakpoint on the compare."
+  },
+  {
+    "id": "data-flow-reasoning-08",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "password-check",
+      "data-flow"
+    ],
+    "type": "input",
+    "prompt": "The code runs `call _atoi` on the input, then `shl eax, 2` / `sub eax, 6` / `cmp eax, 76h` / `jnz fail`. Which number (decimal) must the input be?",
+    "accept": [
+      "31"
+    ],
+    "format": "number",
+    "explain": "x * 4 - 6 = 0x76 = 118, so x * 4 = 124 and x = 31."
+  },
+  {
+    "id": "data-flow-reasoning-09",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "code-vs-data",
+      "disassembler"
+    ],
+    "type": "mcq",
+    "prompt": "IDA shows `db 55h, 8Bh, 0ECh, 83h, 0ECh, 10h` outside any function, and an `off_` table elsewhere points to it. What should you do?",
+    "options": [
+      "Press C to make it code (push ebp / mov ebp, esp / sub esp, 10h), then P to create a function",
+      "Press A to make it a string",
+      "Leave it, it is random data",
+      "Press U to delete it"
+    ],
+    "answer": 0,
+    "why": [
+      "55 8B EC is a classic prologue. The function is only reached through a pointer, so analysis missed it.",
+      "These bytes are not printable text.",
+      "A prologue and a pointer to it are strong signs of code.",
+      "U undefines, it does not help here."
+    ],
+    "explain": "Functions reached only through pointers (callbacks, vtables, thread starts) are often missed by auto-analysis."
+  },
+  {
+    "id": "data-flow-reasoning-10",
+    "lesson": "data-flow-reasoning",
+    "tags": [
+      "callee-saved",
+      "data-flow"
+    ],
+    "type": "multi",
+    "prompt": "ESI, EBX and ECX are loaded with useful values, then `call ds:Sleep` runs. Which still hold their values after it? (choose all)",
+    "options": [
+      "ESI",
+      "EBX",
+      "ECX",
+      "EAX"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "why": [
+      "ESI is callee-saved.",
+      "EBX is callee-saved.",
+      "ECX is volatile and may be changed by the API.",
+      "EAX is volatile and receives the return value."
+    ],
+    "explain": "This lets you keep tracking ESI, EDI and EBX across long API sequences without re-tracing them."
+  }
+]
